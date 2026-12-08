@@ -21,7 +21,7 @@ Resultado: `docs/research.md` completo y `content/routes/*.json` con los datos.
 - [x] Ruta 11: ídem (La Plata, Magdalena, Punta Indio, Pipinas, General Conesa...)
 - [ ] Tramo final en Pinamar, cuadra por cuadra (rotonda, avenidas, calles)
 - [x] Puntos de partida en Zona Norte (San Isidro y Martínez; se suman otros en `partidas.json`)
-- [ ] Tren Constitución - Pinamar: recorrido, estaciones, fechas de suspensión y cancelación
+- [x] Tren Constitución - Pinamar: recorrido, estaciones, fechas de suspensión y cancelación
 - [x] Geometría desde OpenStreetMap (con atribución); Google Maps solo como referencia
 
 ## Fase 2. Núcleo jugable sin arte

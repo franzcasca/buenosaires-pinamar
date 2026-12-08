@@ -1,0 +1,31 @@
+{
+	"id": "tren",
+	"name": "Tren Constitución - Pinamar",
+	"selectable": false,
+	"status": "cancelado",
+	"summary": "Servicio de larga distancia de la línea Roca, de Constitución a la estación Divisadero de Pinamar, con transbordo en General Guido. Ya no existe: aparece en la elección de rutas grisado, con sello de cancelado y sus fechas.",
+	"dates": {
+		"divisadero_opened": "1996-12-07",
+		"interrupted_2011": "2011-07",
+		"restarted": "2021-01-25",
+		"suspension_announced": "2025-03-28",
+		"suspended_from": "2025-04-01",
+		"cancellation_reported": "2026-04-06"
+	},
+	"dates_note": "El último viaje fue el 31 de marzo de 2025 o antes: la suspensión rigió desde el 1 de abril. La cancelación definitiva no tuvo anuncio oficial: el 6 de abril de 2026 enelSubte informó que Trenes Argentinos cedía los coches motores del ramal al Tren Patagónico, y la empresa no lo desmintió ni lo confirmó.",
+	"stations": [
+		{"id": "constitucion", "name": "Constitución", "pos": [-58.38057, -34.62826]},
+		{"id": "dolores", "name": "Dolores", "pos": [-57.6875, -36.30309]},
+		{"id": "general_guido", "name": "General Guido", "pos": [-57.79123, -36.65604], "note": "Transbordo: Constitución - General Guido y General Guido - Divisadero son dos tramos."},
+		{"id": "santo_domingo", "name": "Santo Domingo", "pos": null, "note": "Parada agregada en 2021. Sin coordenadas en OSM: a ubicar."},
+		{"id": "general_madariaga", "name": "General Madariaga", "pos": null, "note": "Sin coordenadas en OSM: a ubicar."},
+		{"id": "divisadero_de_pinamar", "name": "Divisadero de Pinamar", "pos": [-56.8932, -37.10162], "note": "RP 74, km 1,4. Posición aproximada sobre la ruta."}
+	],
+	"stations_note": "Paradas según notas sobre el horario oficial de 2023-2024 (el PDF no se pudo leer directamente). El tren de Constitución a General Guido es el de Mar del Plata y puede tener más paradas (Chascomús, Lezama, Castelli): a confirmar.",
+	"attribution": {
+		"text": "Coordenadas de estaciones: © colaboradores de OpenStreetMap, ODbL 1.0 (openstreetmap.org/copyright).",
+		"url": "https://www.openstreetmap.org/copyright",
+		"retrieved": "2026-12-08"
+	},
+	"sources": ["docs/research.md"]
+}

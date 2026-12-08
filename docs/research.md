@@ -131,14 +131,41 @@ dónde están los peajes, no cuánto cuestan.
 
 ## Tren Constitución - Pinamar
 
-- Servicio de Trenes Argentinos de Constitución a Pinamar, por General Guido y
-  la estación Divisadero de Pinamar.
-- Último viaje a fines de marzo de 2025. Suspendido desde el **1 de abril de
-  2025** por "cuestiones de seguridad operacional". La reactivación dependía de
-  que FEPSA volviera a autorizar el paso de trenes de pasajeros.
-- Cancelado de forma definitiva después de más de un año de suspensión. Sus
-  coches motores se cedieron al Tren Patagónico. Fecha exacta del anuncio: a
-  confirmar.
+Datos en `content/routes/tren.json`.
+
+**Recorrido:** línea Roca, de Constitución a General Guido (el tren de Mar del
+Plata, por Chascomús y Dolores) y de ahí un ramal a General Madariaga y
+Divisadero de Pinamar, con transbordo en General Guido. Pasajes por tramo.
+Divisadero de Pinamar está sobre la RP 74, km 1,4, a 345 km de Constitución.
+
+**Paradas confirmadas:** Constitución, Dolores, General Guido (transbordo),
+Santo Domingo, General Madariaga, Divisadero de Pinamar. El tramo hasta
+General Guido puede tener más paradas: el horario oficial es un PDF que no se
+pudo leer y queda a confirmar.
+
+**Fechas:**
+
+| Fecha | Hecho |
+|---|---|
+| Agosto de 1949 | Primer servicio a Pinamar (hasta diciembre de 1967) |
+| 7 de diciembre de 1996 | Inauguración de Divisadero de Pinamar (Ferrobaires) |
+| Julio de 2011 | Se interrumpe tras un choque cerca de Lezama |
+| Julio de 2015 | Vuelve una vez por semana; a los 30 días lo frena la inundación del Salado |
+| 25 de enero de 2021 | Trenes Argentinos lo reactiva, diario |
+| Abril de 2024 | Baja a tres veces por semana |
+| 28 de marzo de 2025 | Se anuncia la suspensión por "cuestiones de seguridad operacional" |
+| **1 de abril de 2025** | Deja de circular. El último viaje fue el 31 de marzo o antes |
+| **6 de abril de 2026** | enelSubte publica la cesión de los coches al Tren Patagónico: fin definitivo |
+
+**La fecha del "anuncio" de cancelación:** no hubo un anuncio oficial con
+fecha. El 6 de abril de 2026 enelSubte informó, con documentos internos, que
+Trenes Argentinos Operaciones cedía los coches motores CAF Serie 593
+("Camellos") del ramal al Tren Patagónico de Río Negro. La empresa declinó
+confirmarlo, pero dijo que no hay obras previstas para reactivar el ramal. El
+Destape tituló ese mismo día que Trenes Argentinos "anunció" la decisión,
+aunque el cuerpo de su nota cita a enelSubte. Infobonaerenses y La Quinta
+Digital lo dieron por confirmado unos días después. Para el juego: **suspendido
+el 1/4/2025, cancelado el 6/4/2026**.
 
 ## Destino en Pinamar
 
@@ -168,6 +195,12 @@ Rutas:
   peajes, paradores) y [OSRM](https://project-osrm.org/) (ruteo)
 
 Tren:
+- [enelSubte: Adiós Pinamar, ceden los cochemotores al Tren Patagónico (6/4/2026)](https://enelsubte.com/noticias/adios-pinamar-trenes-argentinos-le-cede-los-cochemotores-del-ramal-a-tren-patagonico/)
+- [enelSubte: Otro tren menos, eliminan el servicio a Pinamar (28/3/2025)](https://enelsubte.com/noticias/otro-tren-menos-cancelan-el-servicio-a-pinamar/)
+- [Infobonaerenses: confirman el cierre definitivo](https://infobonaerenses.com.ar/nota/43089/confirman-el-cierre-definitivo-del-tren-que-une-buenos-aires-con-pinamar/)
+- [La Quinta Digital: confirman el cierre definitivo](https://laquintadigital.com.ar/nota/9521/confirman-el-cierre-definitivo-del-tren-que-unia-buenos-aires-y-pinamar)
+- [Tiempo Argentino: eliminan el servicio a Pinamar](https://www.tiempoar.com.ar/ta_article/otro-tren-menos-eliminan-el-servicio-a-pinamar/)
+- [Trenes Argentinos: horario y tarifario Pinamar, abril de 2024 (PDF)](https://argentina.gob.ar/sites/default/files/horario_y_tarifario_ld_pinamar_08_04_2024_tar_06_05_2024_vs_00_1080_x_1920.pdf)
 - [El Pionero: cancelan definitivamente el tren a Pinamar](https://elpionero.com.ar/nota/cancelan-definitivamente-el-tren-a-pinamar-y-transfieren-las-formaciones-a-la-pa)
 - [El Destape: adiós definitivo al tren a Pinamar](https://www.eldestapeweb.com/sociedad/trenes-argentinos/adios-definitivo-al-tren-a-pinamar-trenes-argentinos-anuncio-que-pasara-con-las-formaciones-que-completaban-el-recorrido-202646181849)
 - [Costa de Noticias: desde abril deja de funcionar el tren a Pinamar](https://costadenoticias.com/sociedad/2025/03/28/desde-abril-dejaria-de-funcionar-el-servicio-de-trenes-a-pinamar/)
