@@ -1,0 +1,184 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/play/game_view.gd" id="1_game"]
+[ext_resource type="Theme" path="res://game/ui/theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://game/play/face_icon.gd" id="3_face"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_die"]
+bg_color = Color(1, 1, 1, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.13, 0.22, 0.36, 1)
+corner_radius_top_left = 28
+corner_radius_top_right = 28
+corner_radius_bottom_right = 28
+corner_radius_bottom_left = 28
+shadow_color = Color(0, 0, 0, 0.25)
+shadow_size = 12
+
+[node name="GameView" type="Node2D"]
+script = ExtResource("1_game")
+
+[node name="Tokens" type="Node2D" parent="."]
+unique_name_in_owner = true
+
+[node name="Ui" type="CanvasLayer" parent="."]
+layer = 3
+
+[node name="Root" type="Control" parent="Ui"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = ExtResource("2_theme")
+
+[node name="SkipArea" type="Control" parent="Ui/Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DiePanel" type="PanelContainer" parent="Ui/Root"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(200, 200)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -200.0
+offset_right = 100.0
+offset_bottom = 0.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_die")
+
+[node name="DieNumber" type="Label" parent="Ui/Root/DiePanel"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+theme_override_font_sizes/font_size = 120
+text = "6"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TurnPanel" type="PanelContainer" parent="Ui/Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 16.0
+offset_top = -284.0
+offset_right = -16.0
+offset_bottom = -16.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="Column" type="VBoxContainer" parent="Ui/Root/TurnPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Said" type="Label" parent="Ui/Root/TurnPanel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.3, 0.3, 1)
+theme_override_font_sizes/font_size = 22
+autowrap_mode = 3
+
+[node name="Who" type="HBoxContainer" parent="Ui/Root/TurnPanel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TurnFace" type="Control" parent="Ui/Root/TurnPanel/Column/Who"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_face")
+
+[node name="TurnLabel" type="Label" parent="Ui/Root/TurnPanel/Column/Who"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+theme_override_font_sizes/font_size = 40
+text = "Le toca a ..."
+autowrap_mode = 3
+
+[node name="RollButton" type="Button" parent="Ui/Root/TurnPanel/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "Tirar el dado"
+
+[node name="WinPanel" type="ColorRect" parent="Ui/Root"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.96, 0.89, 0.72, 0.94)
+
+[node name="Column" type="VBoxContainer" parent="Ui/Root/WinPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 48.0
+offset_right = -48.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="WinFace" type="Control" parent="Ui/Root/WinPanel/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 220)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("3_face")
+
+[node name="WinLabel" type="Label" parent="Ui/Root/WinPanel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+theme_override_font_sizes/font_size = 60
+text = "¡Ganó!"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Arrived" type="Label" parent="Ui/Root/WinPanel/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+text = "Llegó primero a la casa."
+horizontal_alignment = 1
+
+[node name="Again" type="Button" parent="Ui/Root/WinPanel/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+text = "Jugar de nuevo"
+
+[node name="Menu" type="Button" parent="Ui/Root/WinPanel/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+text = "Menú"

@@ -4,7 +4,7 @@
 extends Node
 
 ## Scenes played, one after the other
-const SCENES: Array[String] = ["res://game/main.tscn", "res://game/play/setup_view.tscn", "res://game/map/map_view.tscn"]
+const SCENES: Array[String] = ["res://game/main.tscn", "res://game/play/setup_view.tscn", "res://game/map/map_view.tscn", "res://game/play/game_view.tscn"]
 ## Frames played per scene when no number is given
 const FRAMES := 120
 

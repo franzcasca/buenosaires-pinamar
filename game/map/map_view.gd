@@ -15,6 +15,11 @@ const FIT_INSETS := Vector4(24, 100, 24, 64)
 
 ## Colors and sizes
 @export var style: MapStyle
+## Screen pixels at the bottom covered by a panel of the screen that shows
+## the map (the game's turn panel): the trip fits above it, and the credit too
+var bottom_space := 0.0
+## Whether the test dot button shows (only when looking at the map alone)
+var show_walk := true
 
 ## Where everything goes, in map pixels
 var layout: MapLayout
@@ -32,6 +37,10 @@ func _ready() -> void:
 	(%Follow as Button).pressed.connect(_on_follow_pressed)
 	(%WalkTimer as Timer).timeout.connect(_on_walk_step)
 	(%Camera as MapCamera).tapped.connect(_on_map_tapped)
+	(%Follow as Button).visible = show_walk
+	var credit := %Attribution as Label
+	credit.offset_top -= bottom_space
+	credit.offset_bottom -= bottom_space
 	var boards: Array[Board] = []
 	var credits: Array[String] = []
 	for route_id in BoardBuilder.route_ids():
@@ -85,16 +94,17 @@ func _process(_delta: float) -> void:
 	names.show_at(zoom)
 
 
-## Part of a screen of this size left for the map by FIT_INSETS
-static func fit_area(screen: Vector2) -> Rect2:
-	return Rect2(FIT_INSETS.x, FIT_INSETS.y, screen.x - FIT_INSETS.x - FIT_INSETS.z, screen.y - FIT_INSETS.y - FIT_INSETS.w)
+## Part of a screen of this size left for the map by FIT_INSETS, and by a
+## panel this tall at the bottom
+static func fit_area(screen: Vector2, bottom: float = 0.0) -> Rect2:
+	return Rect2(FIT_INSETS.x, FIT_INSETS.y, screen.x - FIT_INSETS.x - FIT_INSETS.z, screen.y - FIT_INSETS.y - FIT_INSETS.w - bottom)
 
 
 ## Zoom that fits the whole trip on this screen size
 func fit_zoom(screen: Vector2) -> float:
 	if layout == null or layout.bounds.size.x <= 0.0 or layout.bounds.size.y <= 0.0:
 		return 1.0
-	var area := fit_area(screen)
+	var area := fit_area(screen, bottom_space)
 	return minf(area.size.x / layout.bounds.size.x, area.size.y / layout.bounds.size.y)
 
 
@@ -106,13 +116,21 @@ func fit_all(glide: bool = false) -> void:
 	var screen := get_viewport_rect().size
 	var zoom := fit_zoom(screen)
 	# The trip's center goes to the center of the free area
-	var center := layout.bounds.get_center() - (fit_area(screen).get_center() - screen / 2.0) / zoom
+	var center := layout.bounds.get_center() - (fit_area(screen, bottom_space).get_center() - screen / 2.0) / zoom
 	camera.stop_following()
 	if glide:
 		camera.glide_to(center, zoom)
 	else:
 		camera.zoom = Vector2(zoom, zoom)
 		camera.position = center
+
+
+## Index in layout.boards of the board of this route, or -1
+func board_index(route_id: String) -> int:
+	for b in layout.boards.size():
+		if layout.boards[b].route.id == route_id:
+			return b
+	return -1
 
 
 ## The map point of the tile drawn closest to a map point, if it is within

@@ -1,83 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/play/setup_view.gd" id="1_setup"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_button"]
-bg_color = Color(1, 0.98, 0.93, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.13, 0.22, 0.36, 0.35)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_button_on"]
-bg_color = Color(0.13, 0.22, 0.36, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_button_off"]
-bg_color = Color(0.9, 0.87, 0.8, 1)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_row"]
-bg_color = Color(1, 0.97, 0.9, 1)
-corner_radius_top_left = 14
-corner_radius_top_right = 14
-corner_radius_bottom_right = 14
-corner_radius_bottom_left = 14
-content_margin_left = 14.0
-content_margin_top = 14.0
-content_margin_right = 14.0
-content_margin_bottom = 14.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_edit"]
-bg_color = Color(1, 1, 1, 1)
-border_width_bottom = 3
-border_color = Color(0.13, 0.22, 0.36, 0.5)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-content_margin_left = 12.0
-content_margin_top = 8.0
-content_margin_right = 12.0
-content_margin_bottom = 8.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBox_empty"]
-
-[sub_resource type="Theme" id="Theme_setup"]
-default_font_size = 28
-Button/colors/font_color = Color(0.13, 0.22, 0.36, 1)
-Button/colors/font_hover_color = Color(0.13, 0.22, 0.36, 1)
-Button/colors/font_pressed_color = Color(1, 1, 1, 1)
-Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
-Button/colors/font_focus_color = Color(0.13, 0.22, 0.36, 1)
-Button/colors/font_disabled_color = Color(0.13, 0.22, 0.36, 0.35)
-Button/styles/normal = SubResource("StyleBox_button")
-Button/styles/hover = SubResource("StyleBox_button")
-Button/styles/pressed = SubResource("StyleBox_button_on")
-Button/styles/hover_pressed = SubResource("StyleBox_button_on")
-Button/styles/disabled = SubResource("StyleBox_button_off")
-Button/styles/focus = SubResource("StyleBox_empty")
-LineEdit/colors/font_color = Color(0.13, 0.22, 0.36, 1)
-LineEdit/styles/normal = SubResource("StyleBox_edit")
-LineEdit/styles/focus = SubResource("StyleBox_empty")
-PanelContainer/styles/panel = SubResource("StyleBox_row")
+[ext_resource type="Theme" path="res://game/ui/theme.tres" id="2_theme"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_train"]
 bg_color = Color(0.85, 0.82, 0.76, 1)
@@ -109,7 +33,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = SubResource("Theme_setup")
+theme = ExtResource("2_theme")
 script = ExtResource("1_setup")
 
 [node name="Background" type="ColorRect" parent="."]

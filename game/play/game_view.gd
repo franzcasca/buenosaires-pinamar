@@ -1,0 +1,231 @@
+## The race on the map. Before each turn a sign says whose turn it is, so the
+## phone goes to the right hands; the die rolls, the car hops tile by tile with
+## the camera behind it (a tap ends the move at once), a mandatory stop holds
+## it and the first car at the house wins.
+class_name GameView
+extends Node2D
+
+## Scene of the map under the cars
+const MAP_SCENE := "res://game/map/map_view.tscn"
+## Scene of "Jugar de nuevo"
+const SETUP_SCENE := "res://game/play/setup_view.tscn"
+## Scene of "Menú"
+const MAIN_SCENE := "res://game/main.tscn"
+## Seconds a hop from one tile to the next takes
+const HOP_TIME := 0.25
+## Seconds the die spins before showing its number
+const ROLL_TIME := 0.6
+## Seconds the number shows before the car moves
+const SHOW_ROLL_TIME := 0.4
+## Screen pixels between cars sharing a tile
+const SPREAD := 16.0
+## Screen pixels the turn panel takes at the bottom
+const PANEL_HEIGHT := 300.0
+
+## The race being played
+var race: Match
+## The map under the cars
+var map: MapView
+## One car per player, in turn order
+var tokens: Array[PlayerToken] = []
+
+## The turn being shown, or null
+var _turn: MatchTurn
+## Tiles of the turn still to hop
+var _hops: Array[int] = []
+var _roll_tween: Tween
+var _starts: Array[StartPlace] = []
+
+
+func _ready() -> void:
+	race = Match.next if Match.next != null else demo_match()
+	Match.next = null
+	_starts = StartPlace.load_all()
+	map = (load(MAP_SCENE) as PackedScene).instantiate() as MapView
+	map.bottom_space = PANEL_HEIGHT
+	map.show_walk = false
+	add_child(map)
+	move_child(map, 0)
+	for player in race.players:
+		var token := PlayerToken.new()
+		token.setup(player)
+		%Tokens.add_child(token)
+		tokens.append(token)
+	(%RollButton as Button).pressed.connect(roll)
+	(%SkipArea as Control).gui_input.connect(_on_skip_input)
+	(%Again as Button).pressed.connect(func() -> void: get_tree().change_scene_to_file(SETUP_SCENE))
+	(%Menu as Button).pressed.connect(func() -> void: get_tree().change_scene_to_file(MAIN_SCENE))
+	(%WinPanel as Control).visible = false
+	(%DiePanel as Control).visible = false
+	(%SkipArea as Control).visible = false
+	_place_tokens()
+	_show_sign("")
+
+
+## Two players, one on each route, for when the game opens without setup
+static func demo_match() -> Match:
+	var players: Array[Player] = []
+	var names: Array[String] = ["Ana", "Beto"]
+	var route_ids := BoardBuilder.route_ids()
+	for i in names.size():
+		var player := Player.new()
+		player.name = names[i]
+		player.color = Faces.color(i)
+		player.board = BoardBuilder.load_board(route_ids[i % route_ids.size()])
+		players.append(player)
+	return Match.create(players)
+
+
+func _process(delta: float) -> void:
+	if not _hops.is_empty():
+		var token := tokens[_turn.player]
+		token.hop_to = _hops[0]
+		token.hop += delta / HOP_TIME
+		if token.hop >= 1.0:
+			token.tile = int(_hops.pop_front())
+			token.hop = 0.0
+			token.hop_to = -1
+			if _hops.is_empty():
+				_end_move()
+	_place_tokens()
+
+
+## The map camera
+func camera() -> MapCamera:
+	return map.get_node("%Camera") as MapCamera
+
+
+## Rolls for the player whose turn it is and moves their car
+func roll() -> void:
+	if race.is_over() or _turn != null:
+		return
+	show_turn(race.take_turn())
+
+
+## Shows a turn already played on the race: the die, then the car hopping
+func show_turn(turn: MatchTurn) -> void:
+	_turn = turn
+	(%RollButton as Button).disabled = true
+	(%SkipArea as Control).visible = true
+	var die := %DieNumber as Label
+	(%DiePanel as Control).visible = true
+	var token := tokens[turn.player]
+	%Tokens.move_child(token, -1)
+	camera().follow(token)
+	_roll_tween = create_tween()
+	var spins := 6
+	for i in spins:
+		_roll_tween.tween_callback(func() -> void: die.text = str(randi_range(1, 6))).set_delay(ROLL_TIME / spins)
+	_roll_tween.tween_callback(func() -> void: die.text = str(turn.roll))
+	_roll_tween.tween_interval(SHOW_ROLL_TIME)
+	_roll_tween.tween_callback(_start_hops)
+
+
+## Ends the move shown at once: the car jumps to where it stops
+func finish_move() -> void:
+	if _turn == null:
+		return
+	if _roll_tween != null:
+		_roll_tween.kill()
+	var token := tokens[_turn.player]
+	token.tile = _turn.last_tile() if not _turn.path.is_empty() else token.tile
+	token.hop = 0.0
+	token.hop_to = -1
+	_hops.clear()
+	_end_move()
+
+
+## Where a car rests on its tile, before spreading cars that share it
+func token_base(token: PlayerToken, at_tile: int) -> Vector2:
+	var zoom := camera().zoom.x
+	if at_tile == 0:
+		var place := StartPlace.find(_starts, token.player.start_id)
+		if place != null:
+			return map.layout.projection.to_map(place.pos)
+	var b := map.board_index(token.player.board.route.id)
+	return map.layout.tile_position(b, at_tile, zoom, map.style.shared_offset)
+
+
+func _start_hops() -> void:
+	(%DiePanel as Control).visible = false
+	_hops = _turn.path.duplicate()
+	if _hops.is_empty():
+		_end_move()
+
+
+func _end_move() -> void:
+	var turn := _turn
+	_turn = null
+	(%SkipArea as Control).visible = false
+	(%DiePanel as Control).visible = false
+	camera().stop_following()
+	var player := race.players[turn.player]
+	if turn.won:
+		_show_winner(player)
+		return
+	var tile := player.board.tiles[player.tile]
+	var said := "%s sacó %d" % [player.name, turn.roll]
+	if tile.type == BoardTile.MANDATORY_STOP:
+		said += " y se frena en %s: parada obligatoria." % tile.name
+	elif not tile.name.is_empty():
+		said += " y está en %s." % tile.name
+	else:
+		said += "."
+	_show_sign(said)
+
+
+## The sign for the player whose turn it is, under what just happened
+func _show_sign(said: String) -> void:
+	var player := race.current_player()
+	(%Said as Label).text = said
+	(%Said as Label).visible = not said.is_empty()
+	(%TurnLabel as Label).text = "Le toca a %s" % player.name
+	var face := %TurnFace as FaceIcon
+	face.color = player.color
+	face.photo = Faces.texture(player.face)
+	face.letter = player.name.left(1).to_upper()
+	(%RollButton as Button).disabled = false
+	var token := tokens[race.current]
+	%Tokens.move_child(token, -1)
+	camera().glide_to(token_base(token, token.tile), maxf(camera().zoom.x, map.style.mid_zoom * 1.5))
+
+
+func _show_winner(player: Player) -> void:
+	(%TurnPanel as Control).visible = false
+	(%WinPanel as Control).visible = true
+	(%WinLabel as Label).text = "¡Ganó %s!" % player.name
+	var face := %WinFace as FaceIcon
+	face.color = player.color
+	face.photo = Faces.texture(player.face)
+	face.letter = player.name.left(1).to_upper()
+
+
+## Puts every car on its tile, spreading the ones that share a spot
+func _place_tokens() -> void:
+	if map == null or map.layout == null:
+		return
+	var zoom := camera().zoom.x
+	var bases: Array[Vector2] = []
+	for token in tokens:
+		var base := token_base(token, token.tile)
+		if token.hop_to >= 0:
+			base = base.lerp(token_base(token, token.hop_to), token.hop)
+		bases.append(base)
+	for i in tokens.size():
+		var together: Array[int] = []
+		if tokens[i].hop_to < 0:
+			for j in tokens.size():
+				if tokens[j].hop_to < 0 and bases[j].distance_to(bases[i]) * zoom < 2.0:
+					together.append(j)
+		var offset := Vector2.ZERO
+		if together.size() > 1:
+			var angle := TAU * together.find(i) / together.size() - PI / 2.0
+			offset = Vector2.from_angle(angle) * SPREAD / zoom
+		tokens[i].position = bases[i] + offset
+
+
+func _on_skip_input(event: InputEvent) -> void:
+	var pressed := (event is InputEventMouseButton and (event as InputEventMouseButton).pressed) \
+		or (event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed)
+	if pressed:
+		finish_move()

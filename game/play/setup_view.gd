@@ -7,7 +7,7 @@ extends Control
 ## Scene the back button returns to
 const MAIN_SCENE := "res://game/main.tscn"
 ## Scene that plays the race
-const GAME_SCENE := "res://game/map/map_view.tscn"
+const GAME_SCENE := "res://game/play/game_view.tscn"
 ## Train route file, shown but not playable
 const TRAIN_PATH := "res://content/routes/tren.json"
 ## Fewest and most players
