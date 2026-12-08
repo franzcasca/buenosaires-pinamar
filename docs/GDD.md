@@ -5,7 +5,8 @@
 Un juego de tablero digital, competitivo, para jugar en familia en un mismo
 celular. Cada jugador viaja de Zona Norte (Buenos Aires) a Pinamar en auto.
 Gana el primero que llega a la casa. No hace falta la tirada justa: si le
-sobran pasos, llega igual. La partida termina ahí.
+sobran pasos, llega igual. La partida termina al cerrar esa ronda: si otro
+llega en la misma ronda, empatan.
 
 Mecánicas inspiradas en juegos de tablero de carrera clásicos: tablero por
 regiones, dos caminos con riesgos distintos, paradas con ruleta, cartas que se
@@ -16,9 +17,9 @@ no entra está en "Más adelante".
 
 ## Partida
 
-- **Jugadores:** de 1 a 4, por turnos, pasándose el celular. Cada uno con su
-  nombre, su cara (fotos de la familia en `content/private/caras/`; sin
-  foto, su color con la inicial) y desde dónde sale. Al empezar se elige,
+- **Jugadores:** de 1 a 4, por turnos, pasándose el celular. Cada uno elige
+  quién es de la lista de personajes (de ahí salen su nombre y su cara),
+  con quiénes viaja y desde dónde sale. Al empezar se elige,
   para todos, el modo: "Viaje completo" o "Juego rápido". Antes de cada
   turno un cartel dice a quién le toca, para que el celular llegue a las
   manos correctas.
@@ -38,18 +39,21 @@ no entra está en "Más adelante".
 
 ## Personajes
 
-Planeado, todavía no está en el juego (ver "Personajes" en el plan).
-
-- **Cada jugador elige quién es** de una lista de personajes. Cualquiera
-  puede elegir a cualquiera.
-- **La lista son datos:** nombre, cara y relaciones (pareja, padres). La de
-  la familia vive en `content/private/personajes.json` y sus fotos en
-  `content/private/caras/`; el repo trae solo personajes genéricos.
-- **Desplegable:** la elección es un desplegable con todos los personajes y,
-  al final, "Nuevo". Es la única forma de sumar a alguien (un invitado):
-  nombre y foto opcional, y queda guardado para las próximas partidas.
-- **Acompañantes:** cada auto lleva hasta 4, de la misma lista. Qué hacen
-  en el juego queda por decidir.
+- **Cada jugador elige quién es** de una lista de personajes, con un
+  desplegable. Cualquiera puede elegir a cualquiera.
+- **La lista son datos:** nombre, rol y relaciones (pareja, padres, orden
+  entre hermanos, o una relación libre), con claves en castellano. La de la
+  familia vive en `content/private/personajes.json` y, si existe, reemplaza
+  a la genérica de `content/personajes.json`. La cara de cada uno es
+  `content/private/caras/<id>.png` (o .jpg); sin foto, el color del
+  jugador con la inicial.
+- **Acompañantes:** cada auto lleva hasta 4, de la misma lista ("+
+  Acompañante"; "Nadie" lo saca). Nadie va en dos autos, ni como jugador
+  ni como acompañante: lo que eligió otro auto aparece gris. No cambian
+  ninguna regla: se ven sus caras en el cartel del turno, y las tarjetas de
+  los casilleros los van a nombrar.
+- **"Nuevo"** (planeado): al final del desplegable, para sumar a un
+  invitado con nombre y foto opcional, guardado para las próximas partidas.
 
 ## Tablero
 
@@ -230,7 +234,9 @@ juegos de karts con los objetos que reparten según el puesto.
 
 ## Victoria
 
-Gana el primero que llega a la casa.
+Gana el primero que llega a la casa. Los que le siguen en esa ronda juegan
+su turno igual, y si alguno también llega, empata. La partida termina al
+cerrar la ronda y el cartel final muestra a todos los ganadores.
 
 ## Equilibrio
 

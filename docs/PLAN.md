@@ -34,6 +34,7 @@ alcance está en el GDD.
 - [x] Partida jugable: 1 a 4 jugadores, caras, ruta, dado, llegada y ganador
 - [x] Salida (día y hora) y tránsito como modificador del dado (el mazo, con las cartas)
 - [x] Un tablero con bifurcación en Hudson (la ruta se elige ahí), el doble de casilleros y dos modos: viaje completo y juego rápido
+- [x] Peajes que se pagan con el dado, acompañantes y empate en la misma ronda
 - [ ] Casilleros, ruleta de las paradas y mano de 3 cartas
 - [ ] Contenido genérico editable a mano y `docs/personalizar.md`
 - [ ] APK de Android y primera partida en familia (30 a 45 minutos)
@@ -43,11 +44,11 @@ alcance está en el GDD.
 Ver "Personajes" en el GDD. La lista de la familia (17 personas, con sus
 relaciones) está en `content/private/personajes.json`, fuera del repo.
 
-- [ ] Personajes como datos: genéricos versionados y los privados encima si existen
-- [ ] Elegir jugador con un desplegable de personajes; la última opción es "Nuevo"
-- [ ] "Nuevo": nombre y foto opcional, queda en la lista para la próxima
+- [x] Personajes como datos: genéricos versionados; los privados, si existen, los reemplazan
+- [x] Elegir jugador con un desplegable de personajes
+- [ ] "Nuevo", al final del desplegable: nombre y foto opcional, queda en la lista para la próxima
 - [ ] Caras reales desde `content/private/caras/` (cuando estén las fotos)
-- [ ] Acompañantes: hasta 4 por auto, de la misma lista
+- [x] Acompañantes: hasta 4 por auto, de la misma lista, nadie en dos autos
 
 ## Situaciones de la familia
 
