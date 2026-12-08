@@ -203,6 +203,20 @@ Fuentes: [Central de Pasajes: Retiro - Pinamar](https://www.centraldepasajes.com
 [Plataforma10: terminal de Pinamar](https://www.plataforma10.com.ar/terminales-de-omnibus/terminal-de-pinamar),
 [Rutatlántica](https://www.rutatlantica.com.ar/), [El Águila](https://elaguila.com.ar/).
 
+## Remontada: cómo lo hacen los juegos de karts
+
+Los juegos de Mario Kart reparten los objetos según el puesto: el primero
+recibe objetos flojos y los de atrás, los fuertes. En Mario Kart 8 la cuenta
+no es el puesto sino la distancia al primero; en Mario Kart 7 y Wii, el
+puesto. Además, los autos de la computadora aceleran o frenan según cómo va
+el jugador ("rubber banding"). Nintendo no publica los números: lo que se
+sabe sale de análisis de jugadores. El juego toma la idea de la distancia al
+primero y la aplica al dado, la ruleta y las cartas.
+
+Fuentes: [Super Mario Wiki: probabilidades de objetos en Mario Kart 8](https://www.mariowiki.com/Mario_Kart_8_item_probability_distributions),
+[Mario Kart 7](https://mariowiki.com/Mario_Kart_7_item_probability_distributions),
+[Game Developer: rubber banding as a design requirement](https://gamedeveloper.com/design/rubber-banding-as-a-design-requirement).
+
 ## Peajes: tarifas
 
 Auto sin acoplado, diciembre de 2026 (La Nación, 3/12/2026): Samborombón y

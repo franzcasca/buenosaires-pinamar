@@ -102,6 +102,26 @@ texto en archivos de `content/`, que se editan a mano (también desde una
 planilla). El juego trae un juego genérico, escrito desde la investigación del
 recorrido, para reemplazar después. Lo personal va en `content/private/`.
 
+## Remontada
+
+Las carreras tienen que ser parejas hasta el final: el primer puesto cambia
+seguido e ir último no significa haber perdido. Para eso el juego favorece en
+secreto a los de atrás y complica un poco al de adelante, como hacen los
+juegos de karts con los objetos que reparten según el puesto.
+
+- **Se mide la distancia al primero**, en casilleros (no el puesto): estar
+  último pegado al resto no ayuda; estar muy atrás, sí.
+- **El dado:** sigue mostrando de 1 a 6, pero las chances cambian. El
+  primero saca números bajos un poco más seguido (promedio cerca de 3,2); el
+  que va muy atrás, números altos (promedio cerca de 3,9). En el medio, dado
+  parejo.
+- **La ruleta:** los resultados buenos pesan más para los de atrás y los
+  malos para el primero.
+- **Las cartas:** el primero recibe cartas más flojas; los de atrás, más
+  atajos y cartas contra el primero.
+- **Invisible:** no se muestra en ningún lado. La fuerza es un número en
+  `content/` (0 la apaga) y solo actúa con 2 jugadores o más.
+
 ## Victoria
 
 Gana el primero que llega a la casa.
@@ -109,7 +129,8 @@ Gana el primero que llega a la casa.
 ## Equilibrio
 
 Elegir ruta no decide la partida: más casilleros en la Ruta 11 contra menos
-atascos. Se ajusta jugando; el simulador queda para más adelante.
+atascos. La remontada se ajusta jugando: que el primero cambie seguido, sin
+que ir adelante dé lo mismo. Se ajusta jugando; el simulador queda para más adelante.
 
 ## Pantalla y plataforma
 
