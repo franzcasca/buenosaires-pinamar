@@ -4,7 +4,9 @@
 ## it, the fork holds it until its player picks a route (Ruta 2, Ruta 11, or
 ## the train, greyed out) and the first car at the house wins. Where the
 ## car stops it may draw a card: it shows over the map until "Seguir", then
-## the car moves if the card says so.
+## the car moves if the card says so. The turn panel shows the player's hand:
+## touching a card shows it big, to play it ("Jugar") before rolling or go
+## back ("Volver").
 class_name GameView
 extends Node2D
 
@@ -25,7 +27,9 @@ const SPREAD := 16.0
 ## Screen pixels between car pieces sharing a tile
 const CAR_SPREAD := 30.0
 ## Screen pixels the turn panel takes at the bottom
-const PANEL_HEIGHT := 340.0
+const PANEL_HEIGHT := 440.0
+## Height of a small card of the hand in the turn panel
+const HAND_CARD_HEIGHT := 84.0
 ## Screen pixels the fork panel takes at the bottom
 const FORK_PANEL_HEIGHT := 580.0
 ## Side of the winner's face; smaller for a tie
@@ -50,6 +54,8 @@ var _roll_tween: Tween
 ## Whether the card of the turn being shown was already shown
 var _card_seen := false
 var _starts: Array[StartPlace] = []
+## The hand card shown big, or null
+var _hand_card: HandCard
 
 
 func _ready() -> void:
@@ -77,6 +83,9 @@ func _ready() -> void:
 	(%SkipArea as Control).visible = false
 	(%CardPanel as Control).visible = false
 	(%CardOk as Button).pressed.connect(close_card)
+	(%HandPanel as Control).visible = false
+	(%HandBack as Button).pressed.connect(close_hand)
+	(%HandPlay as Button).pressed.connect(func() -> void: play_hand())
 	(%ForkPanel as Control).visible = false
 	_show_train()
 	_place_tokens()
@@ -117,9 +126,103 @@ func camera() -> MapCamera:
 
 ## Rolls for the player whose turn it is and moves their car
 func roll() -> void:
-	if race.is_over() or _turn != null or race.awaiting_route():
+	if race.is_over() or _turn != null or race.awaiting_route() or _hand_card != null:
 		return
 	show_turn(race.take_turn())
+
+
+## Shows a card of the current player's hand big: what it does, "Jugar"
+## when it can be played now (or why not) and "Volver"
+func open_hand(card: HandCard) -> void:
+	if _turn != null or race.is_over():
+		return
+	_hand_card = card
+	(%HandName as Label).text = card.name
+	(%HandText as Label).text = card.text
+	var note := hand_note(card)
+	(%HandNote as Label).text = note
+	(%HandNote as Label).visible = not note.is_empty()
+	(%HandPlay as Button).visible = card.target == HandCard.SELF and race.can_play(card)
+	(%HandPanel as Control).visible = true
+	(%RollButton as Button).disabled = true
+
+
+## Closes the card shown big without playing it
+func close_hand() -> void:
+	_hand_card = null
+	(%HandPanel as Control).visible = false
+	(%RollButton as Button).disabled = race.is_over()
+
+
+## Plays the hand card shown big, on player target for one against another
+## car, and shows what it did. False when it can't be played.
+func play_hand(target: int = -1) -> bool:
+	if _hand_card == null:
+		return false
+	var played := race.play_card(_hand_card, target)
+	if played == null:
+		return false
+	close_hand()
+	_card_seen = false
+	_turn = played
+	(%RollButton as Button).disabled = true
+	_set_hand_disabled(true)
+	(%SkipArea as Control).visible = true
+	var token := tokens[played.player]
+	%Tokens.move_child(token, -1)
+	camera().follow(token)
+	_hops = played.path.duplicate()
+	if _hops.is_empty():
+		_hops_done()
+	return true
+
+
+## Why a hand card can't be played now, or what it is for; empty when it
+## can be played
+func hand_note(card: HandCard) -> String:
+	if card.target == HandCard.HELD:
+		if card.effect == HandCard.PAY_TOLL:
+			return "Se usa en un peaje: \"%s\"." % pay_text(card)
+		return "Se usa sola cuando hace falta."
+	if race.played:
+		return "Ya jugaste una carta en este turno."
+	if race.awaiting_route():
+		return "Primero hay que elegir por dónde seguir."
+	if card.target == HandCard.SELF and not race.can_play(card):
+		return "En el peaje no: primero hay que pagar."
+	if card.target == HandCard.OTHER:
+		return "Contra otro auto: elegir a quién viene en el próximo paso."
+	return ""
+
+
+## The button that pays a toll with a money card, like "Pagar con la plata
+## de Tomi"
+static func pay_text(card: HandCard) -> String:
+	return "Pagar con la %s%s" % [card.name.left(1).to_lower(), card.name.substr(1)]
+
+
+## The current player's hand as small cards in the turn panel; hidden when
+## it is empty
+func _show_hand(player: Player) -> void:
+	var row := %HandRow
+	for child: Node in row.get_children():
+		row.remove_child(child)
+		child.queue_free()
+	row.visible = not player.hand.is_empty()
+	for card in player.hand:
+		var button := Button.new()
+		button.text = card.name
+		button.custom_minimum_size.y = HAND_CARD_HEIGHT
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.add_theme_font_size_override("font_size", 20)
+		button.pressed.connect(open_hand.bind(card))
+		row.add_child(button)
+
+
+func _set_hand_disabled(disabled: bool) -> void:
+	for child: Node in %HandRow.get_children():
+		(child as Button).disabled = disabled
 
 
 ## Shows a turn already played on the race: at a toll, first the roll to
@@ -127,6 +230,7 @@ func roll() -> void:
 func show_turn(turn: MatchTurn) -> void:
 	_turn = turn
 	(%RollButton as Button).disabled = true
+	_set_hand_disabled(true)
 	(%SkipArea as Control).visible = true
 	(%DiePanel as Control).visible = true
 	var note := %DieNote as Label
@@ -302,6 +406,9 @@ func _end_move() -> void:
 	if race.is_over():
 		_show_winners()
 		return
+	if turn.played != null:
+		_end_play(turn)
+		return
 	if turn.won:
 		_show_sign("¡%s llegó a la casa! Los demás terminan la ronda: si alguno llega, empatan." % player.name)
 		return
@@ -336,10 +443,46 @@ func _end_move() -> void:
 		_show_sign(said)
 
 
-## The sign for the player whose turn it is, under what just happened
-func _show_sign(said: String) -> void:
+## After a hand card did its part: what it did and, unless it ended the
+## turn, the same player's sign again, to roll
+func _end_play(turn: MatchTurn) -> void:
+	var said := "%s jugó %s. %s" % [race.players[turn.by].name, turn.played.name, play_effect_text(turn)]
+	if turn.won:
+		said += " ¡%s llegó a la casa!" % race.players[turn.player].name
+	if race.awaiting_route():
+		_show_fork(said)
+	else:
+		_show_sign(said, false)
+
+
+## What a hand card did, in a short line
+func play_effect_text(turn: MatchTurn) -> String:
+	var target := race.players[turn.player]
+	match turn.played.effect:
+		HandCard.MOVE:
+			if turn.path.is_empty():
+				return "No se mueve."
+			return ("Avanza %d." if turn.played.value > 0 else "Vuelve %d.") % turn.path.size()
+		HandCard.LOSE_TURN:
+			if turn.guarded != null:
+				return "%s lo salva: %s no pierde el turno." % [turn.guarded.name, target.name]
+			return "%s pierde el próximo turno." % target.name
+		HandCard.TO_STOP:
+			var tile := target.board.tiles[turn.path[-1] if not turn.path.is_empty() else target.tile]
+			var said := "%s va a %s." % [target.name, tile.name if not tile.name.is_empty() else "la parada"]
+			var effect := card_effect_text(turn)
+			return said + (" " + effect if not effect.is_empty() else "")
+	return ""
+
+
+## The sign for the player whose turn it is, under what just happened and,
+## with_skipped, who lost the turns that just went by
+func _show_sign(said: String, with_skipped: bool = true) -> void:
 	var player := race.current_player()
-	for index in race.skipped:
+	var skipped: Array[int] = []
+	if with_skipped:
+		skipped = race.skipped
+	for index in skipped:
 		said += ("\n" if not said.is_empty() else "") + "%s pierde este turno." % race.players[index].name
 	(%Said as Label).text = said
 	(%Said as Label).visible = not said.is_empty()
@@ -352,6 +495,7 @@ func _show_sign(said: String) -> void:
 		toll.text = "En el %s: necesita %d o más para pasar" % [tile.name, tile.pay]
 	(%RollButton as Button).text = "Tirar para pagar" if toll.visible else "Tirar el dado"
 	_show_companions(player)
+	_show_hand(player)
 	var face := %TurnFace as FaceIcon
 	face.color = player.color
 	face.photo = Faces.texture(player.face)

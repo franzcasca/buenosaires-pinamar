@@ -200,6 +200,12 @@ visible = false
 layout_mode = 2
 theme_override_constants/separation = 6
 
+[node name="HandRow" type="HBoxContainer" parent="Ui/Root/TurnPanel/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
 [node name="RollButton" type="Button" parent="Ui/Root/TurnPanel/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 88)
@@ -334,6 +340,7 @@ horizontal_alignment = 1
 unique_name_in_owner = true
 custom_minimum_size = Vector2(500, 0)
 layout_mode = 2
+theme_override_colors/font_color = Color(0.15, 0.15, 0.15, 1)
 theme_override_font_sizes/font_size = 28
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -352,6 +359,82 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
 text = "Seguir"
+
+[node name="HandPanel" type="PanelContainer" parent="Ui/Root"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -260.0
+offset_right = 280.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="Column" type="VBoxContainer" parent="Ui/Root/HandPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="HandName" type="Label" parent="Ui/Root/HandPanel/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+theme_override_font_sizes/font_size = 34
+text = "Conozco un atajo"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="HandText" type="Label" parent="Ui/Root/HandPanel/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.15, 0.15, 0.15, 1)
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="HandNote" type="Label" parent="Ui/Root/HandPanel/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.3, 0.3, 1)
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Targets" type="HBoxContainer" parent="Ui/Root/HandPanel/Column"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="HandButtons" type="HBoxContainer" parent="Ui/Root/HandPanel/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="HandBack" type="Button" parent="Ui/Root/HandPanel/Column/HandButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Volver"
+
+[node name="HandPlay" type="Button" parent="Ui/Root/HandPanel/Column/HandButtons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Jugar"
 
 [node name="WinPanel" type="ColorRect" parent="Ui/Root"]
 unique_name_in_owner = true

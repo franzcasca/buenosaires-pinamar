@@ -316,3 +316,68 @@ func test_a_lost_turn_shows_on_the_sign() -> void:
 	game.finish_move()
 	assert_str((game.get_node("%TurnLabel") as Label).text).is_equal("Le toca a P1")
 	assert_str((game.get_node("%Said") as Label).text).ends_with("P0 pierde este turno.")
+
+
+## A race on Ruta 2 with the hand cards of content/ and decks that do nothing
+func _hand_race(count: int) -> Match:
+	var rules := CardRules.load_rules()
+	for deck_name in rules.decks:
+		rules.decks[deck_name] = []
+	var players: Array[Player] = []
+	for i in count:
+		var player := Player.new()
+		player.name = "P%d" % i
+		player.color = Faces.color(i)
+		player.take_route(BoardBuilder.load_board("ruta2"))
+		players.append(player)
+	return Match.create(players, CatchUp.new(), null, {}, rules)
+
+
+func _deal(race: Match, who: int, id: String, p_name: String = "") -> HandCard:
+	var card := race.cards.hand[id].dealt(p_name if not p_name.is_empty() else race.cards.hand[id].name)
+	race.players[who].hand.append(card)
+	return card
+
+
+func test_a_shortcut_is_played_from_the_big_card() -> void:
+	var race := _hand_race(2)
+	var shortcut := _deal(race, 0, "shortcut")
+	var game := _game(race)
+	var row := game.get_node("%HandRow") as Control
+	assert_bool(row.visible).is_true()
+	assert_str((row.get_child(0) as Button).text).is_equal("Conozco un atajo")
+	game.open_hand(shortcut)
+	assert_bool((game.get_node("%HandPanel") as Control).visible).is_true()
+	assert_bool((game.get_node("%HandPlay") as Button).visible).is_true()
+	assert_bool((game.get_node("%RollButton") as Button).disabled).is_true()
+	assert_bool(game.play_hand()).is_true()
+	game.finish_move()
+	assert_int(game.tokens[0].tile).is_equal(3)
+	assert_str((game.get_node("%TurnLabel") as Label).text).is_equal("Le toca a P0")
+	assert_str((game.get_node("%Said") as Label).text).is_equal("P0 jugó Conozco un atajo. Avanza 3.")
+	assert_bool((game.get_node("%HandRow") as Control).visible).is_false()
+	assert_bool((game.get_node("%RollButton") as Button).disabled).is_false()
+
+
+func test_a_held_card_is_not_played() -> void:
+	var race := _hand_race(2)
+	var flask := _deal(race, 0, "flask")
+	var money := _deal(race, 0, "money", "Plata de Tomi")
+	var game := _game(race)
+	game.open_hand(flask)
+	assert_bool((game.get_node("%HandPlay") as Button).visible).is_false()
+	assert_str((game.get_node("%HandNote") as Label).text).is_equal("Se usa sola cuando hace falta.")
+	game.close_hand()
+	assert_bool((game.get_node("%HandPanel") as Control).visible).is_false()
+	assert_bool((game.get_node("%RollButton") as Button).disabled).is_false()
+	game.open_hand(money)
+	assert_str((game.get_node("%HandNote") as Label).text).is_equal("Se usa en un peaje: \"Pagar con la plata de Tomi\".")
+
+
+func test_no_roll_while_a_card_is_open() -> void:
+	var race := _hand_race(2)
+	var game := _game(race)
+	game.open_hand(_deal(race, 0, "shortcut"))
+	game.roll()
+	assert_object(game._turn).is_null()
+	assert_int(race.players[0].tile).is_equal(0)
