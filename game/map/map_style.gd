@@ -12,6 +12,9 @@ extends Resource
 @export var ruta11 := Color(0.85, 0.47, 0.17)
 ## Any other route line
 @export var other_route := Color(0.4, 0.4, 0.4)
+## The road both routes share: Zona Norte to the fork, Esquina de Crotto to
+## the house
+@export var shared_road := Color(0.35, 0.35, 0.38)
 ## Width of a route line
 @export var line_width := 6.0
 
@@ -37,8 +40,6 @@ extends Resource
 @export var tile_radius := 9.0
 ## Radius of the start, the house and the mandatory stops
 @export var big_tile_radius := 14.0
-## How far each route's tiles move to its side of a shared road
-@export var shared_offset := 9.0
 
 ## Text of named places
 @export var label := Color(0.13, 0.22, 0.36)

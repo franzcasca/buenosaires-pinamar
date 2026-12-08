@@ -137,13 +137,12 @@ func finish_move() -> void:
 
 ## Where a car rests on its tile, before spreading cars that share it
 func token_base(token: PlayerToken, at_tile: int) -> Vector2:
-	var zoom := camera().zoom.x
 	if at_tile == 0:
 		var place := StartPlace.find(_starts, token.player.start_id)
 		if place != null:
 			return map.layout.projection.to_map(place.pos)
 	var b := map.board_index(token.player.board.route.id)
-	return map.layout.tile_position(b, at_tile, zoom, map.style.shared_offset)
+	return map.layout.tile_position(b, at_tile)
 
 
 ## The traffic of the player whose turn it is and what it does to the die

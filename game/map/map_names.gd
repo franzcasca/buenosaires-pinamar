@@ -25,8 +25,6 @@ class Name:
 	var text: String
 	## The place it names, in map pixels
 	var point: Vector2
-	## Screen pixels the place is moved by (tiles on a shared road)
-	var shift: Vector2
 	## Screen pixels between the place and the text
 	var gap: float
 	## Whether the text goes to the left of the place
@@ -66,9 +64,7 @@ func setup(layout: MapLayout, p_style: MapStyle) -> void:
 				continue
 			seen[tile.stop_id] = true
 			var entry := _name(tile.name, layout.tile_points[b][tile.index], style.label, style.label_size, MID)
-			entry.shift = layout.tile_sides[b][tile.index] * style.shared_offset
 			entry.gap = style.tile_size(tile.type) + style.label_gap
-			entry.left = entry.shift.x < 0.0
 			if tile.type in [BoardTile.START, BoardTile.MANDATORY_STOP]:
 				entry.level = FAR
 				names.append(entry)
@@ -78,14 +74,14 @@ func setup(layout: MapLayout, p_style: MapStyle) -> void:
 				var region := board.route.region_names.get(tile.region, "") as String
 				if not region.is_empty():
 					var far := _name(region, entry.point, style.label, style.label_size, FAR)
-					far.shift = entry.shift
 					far.gap = entry.gap
 					far.left = entry.left
 					far.hide_from = MID
 					names.append(far)
 	for b in layout.boards.size():
 		var route := layout.boards[b].route
-		var point := layout.projection.to_map(route.position_at_km(route.total_km * 0.3))
+		var own := layout.boards[b].own_km()
+		var point := layout.projection.to_map(route.position_at_km((own.x + own.y) / 2.0))
 		var route_name := _name(route.name, point, style.route_color(route.id), style.route_label_size, FAR)
 		route_name.gap = style.line_width + style.label_gap
 		route_name.left = b == 0
@@ -136,7 +132,7 @@ func show_at(zoom: float) -> void:
 ## the left of it or to the right
 func text_box(entry: Name, place: Vector2, left: bool) -> Rect2:
 	var text_size := font.get_string_size(entry.text, HORIZONTAL_ALIGNMENT_LEFT, -1, entry.size)
-	var anchor := place + entry.shift
+	var anchor := place
 	var x := anchor.x - entry.gap - text_size.x if left else anchor.x + entry.gap
 	return Rect2(x, anchor.y - text_size.y / 2.0, text_size.x, text_size.y)
 

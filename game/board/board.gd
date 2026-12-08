@@ -28,3 +28,27 @@ func tiles_of_type(type: String) -> Array[BoardTile]:
 		if tile.type == type:
 			found.append(tile)
 	return found
+
+
+## The fork tile, where the trunk ends, or null
+func fork_tile() -> BoardTile:
+	var found := tiles_of_type(BoardTile.FORK)
+	return found[0] if not found.is_empty() else null
+
+
+## Km of the stretch only this route has: from the fork to the first tile of
+## the shared tail. The whole road when the board has no fork.
+func own_km() -> Vector2:
+	var fork := fork_tile()
+	if fork == null:
+		return Vector2(0.0, route.total_km)
+	var tail := tail_tile()
+	return Vector2(fork.km, tail.km if tail != null else route.total_km)
+
+
+## The first tile of the tail shared to the house, or null
+func tail_tile() -> BoardTile:
+	for tile in tiles:
+		if tile.segment == BoardBuilder.TAIL:
+			return tile
+	return null

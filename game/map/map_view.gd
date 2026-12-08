@@ -20,6 +20,9 @@ const FIT_INSETS := Vector4(24, 100, 24, 64)
 var bottom_space := 0.0
 ## Whether the test dot button shows (only when looking at the map alone)
 var show_walk := true
+## Boards to draw, set before the map enters the tree; empty loads every
+## route in the full game
+var boards: Array[Board] = []
 
 ## Where everything goes, in map pixels
 var layout: MapLayout
@@ -41,13 +44,12 @@ func _ready() -> void:
 	var credit := %Attribution as Label
 	credit.offset_top -= bottom_space
 	credit.offset_bottom -= bottom_space
-	var boards: Array[Board] = []
+	if boards.is_empty():
+		var loaded := BoardBuilder.load_boards()
+		for route_id in loaded:
+			boards.append(loaded[route_id])
 	var credits: Array[String] = []
-	for route_id in BoardBuilder.route_ids():
-		var board := BoardBuilder.load_board(route_id)
-		if board == null:
-			continue
-		boards.append(board)
+	for board in boards:
 		if not board.route.attribution.is_empty() and board.route.attribution not in credits:
 			credits.append(board.route.attribution)
 	(%Attribution as Label).text = "\n".join(PackedStringArray(credits))
@@ -55,17 +57,10 @@ func _ready() -> void:
 		push_error("The map has no board to draw")
 		return
 	layout = MapLayout.build(boards)
-	# The last board is drawn first, so the first one's line stays on top
-	for b in range(boards.size() - 1, -1, -1):
-		var line := Line2D.new()
-		line.points = layout.roads[b]
-		line.default_color = style.route_color(boards[b].route.id)
-		line.joint_mode = Line2D.LINE_JOINT_ROUND
-		line.begin_cap_mode = Line2D.LINE_CAP_ROUND
-		line.end_cap_mode = Line2D.LINE_CAP_ROUND
-		line.antialiased = true
-		%Roads.add_child(line)
-		_lines.append(line)
+	for b in boards.size():
+		_add_line(layout.own_roads[b], style.route_color(boards[b].route.id))
+	for road in layout.shared_roads:
+		_add_line(road, style.shared_road)
 	var tiles := %Tiles as MapTiles
 	tiles.layout = layout
 	tiles.style = style
@@ -74,6 +69,19 @@ func _ready() -> void:
 	camera.area = layout.bounds
 	camera.min_zoom = fit_zoom(get_viewport_rect().size) * 0.8
 	fit_all()
+
+
+## Adds a road line of this color
+func _add_line(points: PackedVector2Array, color: Color) -> void:
+	var line := Line2D.new()
+	line.points = points
+	line.default_color = color
+	line.joint_mode = Line2D.LINE_JOINT_ROUND
+	line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	line.end_cap_mode = Line2D.LINE_CAP_ROUND
+	line.antialiased = true
+	%Roads.add_child(line)
+	_lines.append(line)
 
 
 func _process(_delta: float) -> void:
@@ -140,7 +148,7 @@ func tile_near(map_point: Vector2, zoom: float) -> Vector2:
 	var best_distance := TAP_REACH / zoom
 	for b in layout.boards.size():
 		for tile in layout.boards[b].tiles:
-			var point := layout.tile_position(b, tile.index, zoom, style.shared_offset)
+			var point := layout.tile_position(b, tile.index)
 			var distance := point.distance_to(map_point)
 			if distance <= best_distance:
 				best = point

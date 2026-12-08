@@ -9,7 +9,7 @@ func _map() -> MapView:
 
 func test_draws_a_line_per_route_and_the_credit() -> void:
 	var map := _map()
-	assert_int(map.get_node("%Roads").get_child_count()).is_equal(2)
+	assert_int(map.get_node("%Roads").get_child_count()).is_equal(4)
 	assert_int(map.layout.boards.size()).is_equal(2)
 	assert_str((map.get_node("%Attribution") as Label).text).contains("OpenStreetMap")
 
@@ -29,7 +29,7 @@ func test_a_tap_near_a_tile_finds_it() -> void:
 	var map := _map()
 	var zoom := 1.0
 	var atalaya := map.layout.boards[0].find_tile("atalaya")
-	var point := map.layout.tile_position(0, atalaya.index, zoom, map.style.shared_offset)
+	var point := map.layout.tile_position(0, atalaya.index)
 	assert_vector(map.tile_near(point + Vector2(10, 5), zoom)).is_equal(point)
 	assert_vector(map.tile_near(point + Vector2(400, 0), zoom)).is_equal(Vector2.INF)
 

@@ -117,6 +117,16 @@ func position_at_km(km: float) -> Vector2:
 	return points[low].lerp(points[high], weight)
 
 
+## The road from one km to another, as (lon, lat) points, both ends included
+func points_between(from_km: float, to_km: float) -> PackedVector2Array:
+	var result := PackedVector2Array([position_at_km(from_km)])
+	for i in points.size():
+		if _point_km[i] > from_km and _point_km[i] < to_km:
+			result.append(points[i])
+	result.append(position_at_km(to_km))
+	return result
+
+
 ## Fills _point_km with the length along the line, scaled to total_km.
 ## Longitude is shortened by the cosine of the latitude so both axes are
 ## roughly the same unit.
