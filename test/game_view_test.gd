@@ -306,7 +306,7 @@ func test_a_card_shows_then_moves_the_car() -> void:
 
 
 func test_a_lost_turn_shows_on_the_sign() -> void:
-	var race := _card_race({"text": "Pinchadura", "kind": "bad", "effect": "lose_turn", "cause": "flat"})
+	var race := _card_race({"text": "Pinchadura", "kind": "bad", "effect": "lose_turn", "cause": "pinchadura"})
 	var game := _game(race)
 	game.show_turn(race.move_current(1))
 	game.finish_move()
@@ -341,7 +341,7 @@ func _deal(race: Match, who: int, id: String, p_name: String = "") -> HandCard:
 
 func test_a_shortcut_is_played_from_the_big_card() -> void:
 	var race := _hand_race(2)
-	var shortcut := _deal(race, 0, "shortcut")
+	var shortcut := _deal(race, 0, "atajo")
 	var game := _game(race)
 	var row := game.get_node("%HandRow") as Control
 	assert_bool(row.visible).is_true()
@@ -361,8 +361,8 @@ func test_a_shortcut_is_played_from_the_big_card() -> void:
 
 func test_a_held_card_is_not_played() -> void:
 	var race := _hand_race(2)
-	var flask := _deal(race, 0, "flask")
-	var money := _deal(race, 0, "money", "Plata de Tomi")
+	var flask := _deal(race, 0, "termo")
+	var money := _deal(race, 0, "plata", "Plata de Tomi")
 	var game := _game(race)
 	game.open_hand(flask)
 	assert_bool((game.get_node("%HandPlay") as Button).visible).is_false()
@@ -377,7 +377,7 @@ func test_a_held_card_is_not_played() -> void:
 func test_no_roll_while_a_card_is_open() -> void:
 	var race := _hand_race(2)
 	var game := _game(race)
-	game.open_hand(_deal(race, 0, "shortcut"))
+	game.open_hand(_deal(race, 0, "atajo"))
 	game.roll()
 	assert_object(game._turn).is_null()
 	assert_int(race.players[0].tile).is_equal(0)
@@ -385,7 +385,7 @@ func test_no_roll_while_a_card_is_open() -> void:
 
 func test_a_card_against_another_picks_who_by_face() -> void:
 	var race := _hand_race(3)
-	var flat := _deal(race, 0, "flat")
+	var flat := _deal(race, 0, "pinchadura")
 	var game := _game(race)
 	game.open_hand(flat)
 	var targets := game.get_node("%Targets") as Control
@@ -402,7 +402,7 @@ func test_a_card_against_another_picks_who_by_face() -> void:
 
 func test_who_cant_be_sent_to_a_stop_is_grey() -> void:
 	var race := _hand_race(2)
-	var pee := _deal(race, 0, "pee")
+	var pee := _deal(race, 0, "pis")
 	var game := _game(race)
 	game.open_hand(pee)
 	var option := (game.get_node("%Targets") as Control).get_child(0)
@@ -412,9 +412,9 @@ func test_who_cant_be_sent_to_a_stop_is_grey() -> void:
 
 func test_a_fourth_card_asks_which_to_drop() -> void:
 	var race := _hand_race(2)
-	race.cards.decks[CardRules.LUCK] = [TileCard.from_entry({"text": "Plata", "effect": "card", "card": "money"})]
+	race.cards.decks[CardRules.LUCK] = [TileCard.from_entry({"text": "Plata", "effect": "card", "card": "plata"})]
 	for i in 3:
-		_deal(race, 0, "shortcut")
+		_deal(race, 0, "atajo")
 	var luck := race.players[0].board.tiles_of_type(BoardTile.LUCK)[0].index
 	race.players[0].tile = luck - 1
 	var game := _game(race)
@@ -435,7 +435,7 @@ func test_a_fourth_card_asks_which_to_drop() -> void:
 func test_money_pays_the_toll_from_the_turn_panel() -> void:
 	var race := _hand_race(2)
 	race.players[0].tile = race.players[0].board.tiles_of_type(BoardTile.TOLL)[0].index
-	_deal(race, 0, "money", "Plata de Tomi")
+	_deal(race, 0, "plata", "Plata de Tomi")
 	var game := _game(race)
 	var pay := game.get_node("%PayButton") as Button
 	assert_bool(pay.visible).is_true()

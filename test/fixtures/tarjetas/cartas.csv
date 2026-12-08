@@ -1,0 +1,6 @@
+id,nombre,texto,para,tipo,efecto,valor,causa,peso
+plata,Plata de {acompañante},,sola,,pagar peaje,,,
+rara,Rara,,todos,,,,,
+sin_nombre,,Sin nombre,,,,,,
+,Sin id,,,,,,,
+plata,Otra plata,,sola,,pagar_peaje,,,

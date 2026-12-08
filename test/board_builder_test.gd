@@ -76,7 +76,7 @@ func test_stops_need_a_known_wheel() -> void:
 	anchor.name = "X"
 	anchor.type = BoardTile.STOP
 	assert_str(anchor.check()).contains("wheel")
-	anchor.wheel = "fuel"
+	anchor.wheel = "nafta"
 	assert_str(anchor.check()).is_empty()
 	anchor.type = "teleport"
 	assert_str(anchor.check()).contains("unknown type")
@@ -177,7 +177,7 @@ func test_luck_and_misfortune_are_spread_per_stretch() -> void:
 		for tile in boards[route_id].tiles:
 			if tile.type in BoardTile.SPREAD_TYPES:
 				assert_bool(tile.stop_id.is_empty() or tile.place).is_true()
-				assert_str(tile.deck()).is_equal(tile.type)
+				assert_str(tile.deck()).is_equal(BoardTile.LUCK_DECK if tile.type == BoardTile.LUCK else BoardTile.MISFORTUNE_DECK)
 
 
 func test_filler_takes_real_place_names() -> void:
@@ -237,7 +237,7 @@ func test_places_leave_room_for_invented_stops() -> void:
 func test_landing_draws_from_the_stop_or_nothing() -> void:
 	var board := BoardBuilder.load_board("ruta2")
 	assert_str(board.find_tile("atalaya").deck()).is_equal("atalaya")
-	assert_str(board.find_tile("dolores").deck()).is_equal("fuel")
+	assert_str(board.find_tile("dolores").deck()).is_equal("nafta")
 	assert_str(board.find_tile("peaje_samborombon").deck()).is_empty()
 	assert_str(board.find_tile("hudson").deck()).is_empty()
 	assert_str(board.tiles[0].deck()).is_empty()

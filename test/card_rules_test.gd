@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 
-const FIXTURE := "res://test/fixtures/tarjetas/con_errores.json"
+const FIXTURE: Array[String] = ["res://test/fixtures/tarjetas"]
+const PRIVATE := "res://test/fixtures/tarjetas_privadas"
 const DRAWS := 6000
 
 
@@ -28,7 +29,7 @@ func test_the_cards_of_content_load() -> void:
 		assert_bool(rules.has_deck(deck_name)).is_true()
 	for wheel in BoardTile.WHEELS:
 		assert_bool(rules.has_deck(wheel)).override_failure_message("No deck '%s'" % wheel).is_true()
-	assert_array(rules.hand.keys()).contains(["shortcut", "flask", "spare", "money", "flat", "pee", "jam"])
+	assert_array(rules.hand.keys()).contains(["atajo", "termo", "auxilio", "plata", "pinchadura", "pis", "atasco"])
 	assert_bool(rules.toll_fails.is_empty()).is_false()
 
 
@@ -38,12 +39,44 @@ func test_wrong_cards_are_skipped() -> void:
 	for tile_card: TileCard in rules.decks[CardRules.LUCK]:
 		texts.append(tile_card.text)
 	assert_array(texts).is_equal(["Bueno", "Malo", "Plata"])
-	assert_bool(rules.decks.has("broken")).is_false()
-	assert_array(rules.hand.keys()).is_equal(["money"])
+	assert_array(rules.decks.keys()).is_equal([CardRules.LUCK, CardRules.MISFORTUNE])
+	assert_array(rules.hand.keys()).is_equal(["plata"])
+	assert_str(rules.hand["plata"].name).is_equal("Plata de {acompañante}")
 	assert_array(rules.toll_fails).is_equal(["Uno"])
+
+
+func test_spanish_words_become_effects() -> void:
+	var rules := CardRules.load_rules(FIXTURE)
 	var first: TileCard = rules.decks[CardRules.LUCK][0]
+	assert_str(first.kind).is_equal(TileCard.GOOD)
 	assert_str(first.effect).is_equal(TileCard.MOVE)
 	assert_int(first.value).is_equal(2)
+	var second: TileCard = rules.decks[CardRules.LUCK][1]
+	assert_str(second.effect).is_equal(TileCard.LOSE_TURN)
+	assert_str(second.cause).is_equal("espera")
+	var back: TileCard = rules.decks[CardRules.MISFORTUNE][0]
+	assert_str(back.kind).is_equal(TileCard.BAD)
+	assert_int(back.value).is_equal(-3)
+	assert_float(back.weight).is_equal(0.5)
+	var money := rules.hand["plata"]
+	assert_str(money.target).is_equal(HandCard.HELD)
+	assert_str(money.effect).is_equal(HandCard.PAY_TOLL)
+
+
+func test_a_private_file_replaces_the_generic_one() -> void:
+	var dirs: Array[String] = [FIXTURE[0], PRIVATE]
+	var rules := CardRules.load_rules(dirs)
+	assert_array(rules.toll_fails).is_equal(["Privado"])
+	assert_array(rules.hand.keys()).is_equal(["plata"])
+	assert_int(rules.decks[CardRules.LUCK].size()).is_equal(3)
+
+
+func test_missing_files_give_no_cards() -> void:
+	var dirs: Array[String] = ["res://test/fixtures/no_such_folder"]
+	var rules := CardRules.load_rules(dirs)
+	assert_bool(rules.decks.is_empty()).is_true()
+	assert_bool(rules.hand.is_empty()).is_true()
+	assert_str(rules.toll_fail(_rng(1))).is_equal("No le alcanza.")
 
 
 func test_draw_from_an_empty_deck_is_null() -> void:
@@ -67,7 +100,7 @@ func test_no_catch_up_keeps_the_weights() -> void:
 
 func test_deal_picks_a_hand_card() -> void:
 	var rules := CardRules.load_rules()
-	assert_str(rules.deal(_rng(1), CatchUp.new(), 0.0, "money").id).is_equal("money")
+	assert_str(rules.deal(_rng(1), CatchUp.new(), 0.0, "plata").id).is_equal("plata")
 	assert_object(rules.deal(_rng(1), CatchUp.new(), 0.0, "nope")).is_null()
 	assert_bool(rules.hand.has(rules.deal(_rng(3), CatchUp.new(), 0.5).id)).is_true()
 
@@ -84,7 +117,7 @@ func test_texts_name_the_player_and_a_companion() -> void:
 
 
 func test_a_dealt_card_keeps_its_name() -> void:
-	var money := CardRules.load_rules().hand["money"]
+	var money := CardRules.load_rules().hand["plata"]
 	var dealt := money.dealt("Plata de Tomi")
 	assert_str(dealt.name).is_equal("Plata de Tomi")
 	assert_str(dealt.effect).is_equal(HandCard.PAY_TOLL)

@@ -1,19 +1,28 @@
-## The cards of the game (GDD, "Casilleros" and "Cartas"), from
-## content/tarjetas.json: the deck of each luck, misfortune and stop tile,
-## the hand cards and why a toll could not be paid. A card is not drawn in
-## advance: it is picked when a car lands, for whoever lands, with the hidden
-## catch-up in its weight. A wrong card is warned about and skipped.
+## The cards of the game (GDD, "Casilleros" and "Cartas"), from CSV files
+## of content/: the deck of each luck, misfortune and stop tile
+## (tarjetas.csv), the hand cards (cartas.csv) and why a toll could not be
+## paid (peaje.csv). Each file is read from the last folder of the list
+## that has it, so one in content/private replaces the generic one. A card
+## is not drawn in advance: it is picked when a car lands, for whoever
+## lands, with the hidden catch-up in its weight. A wrong card is warned
+## about and skipped.
 class_name CardRules
 extends RefCounted
 
-## Cards file
-const PATH := "res://content/tarjetas.json"
+## Folders read by default; a file in a later one replaces the earlier one
+const DIRS: Array[String] = ["res://content", "res://content/private"]
+## Tile cards: lista, texto, tipo, efecto, valor, causa, carta, peso
+const TILE_FILE := "tarjetas.csv"
+## Hand cards: id, nombre, texto, para, tipo, efecto, valor, causa, peso
+const HAND_FILE := "cartas.csv"
+## Why a toll could not be paid: motivo
+const TOLL_FILE := "peaje.csv"
 ## Deck of the luck tiles
-const LUCK := "luck"
+const LUCK := BoardTile.LUCK_DECK
 ## Deck of the misfortune tiles
-const MISFORTUNE := "misfortune"
+const MISFORTUNE := BoardTile.MISFORTUNE_DECK
 ## Deck added to misfortune for a player who left in a jam
-const JAMMED := "jammed"
+const JAMMED := "atascado"
 ## Placeholder for the player's name in a text
 const PLAYER_TAG := "{jugador}"
 ## Placeholder for someone riding with the player, or the player alone
@@ -27,46 +36,52 @@ var hand: Dictionary[String, HandCard] = {}
 var toll_fails: Array[String] = []
 
 
-## Reads the cards file
-static func load_rules(path: String = PATH) -> CardRules:
+## Reads the cards files, each from the last of these folders that has it
+static func load_rules(dirs: Array[String] = DIRS) -> CardRules:
 	var rules := CardRules.new()
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not parsed is Dictionary:
-		push_warning("Can't read %s: no cards" % path)
-		return rules
-	var data := parsed as Dictionary
-	var hand_data: Variant = data.get("hand", {})
-	if hand_data is Dictionary:
-		for id: Variant in hand_data:
-			var problem: Array[String] = []
-			var hand_card := HandCard.from_entry(str(id), (hand_data as Dictionary)[id], problem)
-			if hand_card == null:
-				push_warning("Hand card '%s' skipped in %s: %s" % [id, path, problem[0]])
-				continue
+	var table := _table(dirs, HAND_FILE)
+	for index in table.rows.size():
+		var problem: Array[String] = []
+		var hand_card := HandCard.from_row(table.rows[index], problem)
+		if hand_card == null:
+			push_warning("Hand card skipped (%s): %s" % [table.place(index), problem[0]])
+		elif rules.hand.has(hand_card.id):
+			push_warning("Hand card skipped (%s): id '%s' twice" % [table.place(index), hand_card.id])
+		else:
 			rules.hand[hand_card.id] = hand_card
-	var deck_data: Variant = data.get("decks", {})
-	if deck_data is Dictionary:
-		for deck_name: Variant in deck_data:
+	table = _table(dirs, TILE_FILE)
+	for index in table.rows.size():
+		var deck_name := CsvTable.to_word(str(table.rows[index].get("lista", "")))
+		var problem: Array[String] = []
+		var tile_card := TileCard.from_row(table.rows[index], problem)
+		if deck_name.is_empty():
+			problem.insert(0, "needs a 'lista'")
+		elif tile_card != null and tile_card.effect == TileCard.CARD and not tile_card.card.is_empty() and not rules.hand.has(tile_card.card):
+			problem.append("no hand card '%s'" % tile_card.card)
+		if not problem.is_empty():
+			push_warning("Card skipped (%s): %s" % [table.place(index), problem[0]])
+			continue
+		if not rules.decks.has(deck_name):
 			var cards: Array[TileCard] = []
-			var entries: Variant = (deck_data as Dictionary)[deck_name]
-			if not entries is Array:
-				push_warning("Deck '%s' skipped in %s: not a list" % [deck_name, path])
-				continue
-			for entry: Variant in entries as Array:
-				var problem: Array[String] = []
-				var tile_card := TileCard.from_entry(entry, problem)
-				if tile_card != null and tile_card.effect == TileCard.CARD and not tile_card.card.is_empty() and not rules.hand.has(tile_card.card):
-					problem.append("no hand card '%s'" % tile_card.card)
-					tile_card = null
-				if tile_card == null:
-					push_warning("Card skipped in deck '%s' of %s: %s" % [deck_name, path, problem[0]])
-					continue
-				cards.append(tile_card)
-			rules.decks[str(deck_name)] = cards
-	for text: Variant in data.get("toll_fails", []):
-		if not str(text).strip_edges().is_empty():
-			rules.toll_fails.append(str(text).strip_edges())
+			rules.decks[deck_name] = cards
+		rules.decks[deck_name].append(tile_card)
+	table = _table(dirs, TOLL_FILE)
+	for row in table.rows:
+		var text := str(row.get("motivo", ""))
+		if not text.is_empty():
+			rules.toll_fails.append(text)
 	return rules
+
+
+## The table of this file from the last folder that has it; empty (with a
+## warning) when none has it
+static func _table(dirs: Array[String], file: String) -> CsvTable:
+	for index in range(dirs.size() - 1, -1, -1):
+		var table := CsvTable.load_file(dirs[index].path_join(file))
+		if table != null:
+			return table
+	push_warning("No %s in %s" % [file, ", ".join(PackedStringArray(dirs))])
+	return CsvTable.new()
 
 
 ## Whether there are cards to draw in this deck

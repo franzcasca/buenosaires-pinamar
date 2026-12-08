@@ -1,0 +1,8 @@
+id,nombre,texto,para,tipo,efecto,valor,causa,peso
+atajo,Conozco un atajo,Avanzás 3 casilleros.,uno,buena,avanzar,3,,
+termo,Termo lleno,Te ahorra una espera: no perdés el turno.,sola,neutra,salva,,espera,
+auxilio,Rueda de auxilio,"Si pinchás, no perdés el turno.",sola,neutra,salva,,pinchadura,
+plata,Plata de {acompañante},Paga un peaje sin tirar.,sola,neutra,pagar_peaje,,,0.5
+pinchadura,Pinchadura,Otro auto pincha y pierde un turno.,otro,buena,perder_turno,,pinchadura,
+pis,Hay que parar a hacer pis,Otro auto va a la parada más cercana y saca su tarjeta.,otro,buena,a_la_parada,,,
+atasco,Tránsito atascado,Otro auto queda atascado y pierde un turno.,otro,buena,perder_turno,,espera,

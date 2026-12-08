@@ -1,0 +1,11 @@
+lista;texto;tipo;efecto;valor;causa;carta;peso
+Suerte;Bueno;buena;Avanzar;2;;;
+suerte;Malo;mala;perder turno;;espera;;
+suerte;;buena;;;;;
+suerte;Efecto raro;;volar;;;;
+suerte;Moverse cero;;avanzar;;;;
+suerte;Carta que no existe;;carta;;;nope;
+suerte;Plata;buena;carta;;;plata;
+suerte;Peso raro;buena;nada;;;;mucho
+;Sin lista;buena;nada;;;;
+desgracia;Atrás;mala;volver;3;;;0,5

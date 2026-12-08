@@ -180,7 +180,7 @@ turno", "Sacaron la foto y nada más". El texto puede nombrar a uno de los
 acompañantes. Lo que hace: nada, avanzar o volver (nunca detrás de un peaje o
 la bifurcación), perder un turno, tirar de nuevo o ganar una carta. Al que
 salió con tránsito atascado, cerca de Buenos Aires, la desgracia le puede
-traer "Tránsito atascado: pierde un turno". Todo en `content/tarjetas.json`.
+traer "Tránsito atascado: pierde un turno". Todo en `content/tarjetas.csv`.
 Suerte y desgracia se reparten sobre el relleno, con cantidades por tramo en
 `tablero.json`.
 
@@ -188,7 +188,7 @@ Suerte y desgracia se reparten sobre el relleno, con cantidades por tramo en
 
 **Hoy:** el peaje se paga tirando (ver "Peaje"), o sin tirar con una carta
 de plata ("Pagar con la plata de ..."). Cuando no alcanza, el juego dice por
-qué, distinto cada vez (`toll_fails` en `tarjetas.json`). Lo de abajo está
+qué, distinto cada vez (`content/peaje.csv`). Lo de abajo está
 planeado, para sumar. No solo se pagan los peajes: muchas paradas también
 cobran. Nafta, comida, souvenirs, puestos de quesos ruteros; el baño, a
 veces (50 % de chance de que haya que pagarlo). Varios de estos puestos
@@ -215,7 +215,7 @@ Máximo 3 en la mano. Se ganan con las tarjetas de los casilleros (suerte y
 algunas paradas). Con una cuarta, el jugador elige cuál deja. Se ven como 3
 cartas chicas en el panel del turno; tocando una se ve grande, con "Jugar" o
 "Volver". Se juega una por turno, antes de tirar, y después se tira igual.
-Todas están en `content/tarjetas.json`.
+Todas están en `content/cartas.csv`.
 
 - **Para uno:** "Conozco un atajo" (avanza 3; lo frenan los mismos
   casilleros que al dado, no saca tarjeta donde cae, y en un peaje no se

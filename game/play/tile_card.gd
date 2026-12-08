@@ -1,5 +1,5 @@
 ## A card drawn when a car lands on a luck, misfortune or stop tile: what
-## happens and what it does, from content/tarjetas.json.
+## happens and what it does, from content/tarjetas.csv.
 class_name TileCard
 extends RefCounted
 
@@ -23,6 +23,14 @@ const NEUTRAL := "neutral"
 const BAD := "bad"
 ## Kinds of card
 const KINDS: Array[String] = [GOOD, NEUTRAL, BAD]
+## Words of 'tipo' in the cards files to KINDS
+const KIND_WORDS: Dictionary[String, String] = {"buena": GOOD, "neutra": NEUTRAL, "mala": BAD}
+## Words of 'efecto' in content/tarjetas.csv to EFFECTS ("volver" is MOVE
+## backwards)
+const EFFECT_WORDS: Dictionary[String, String] = {
+	"nada": NONE, "avanzar": MOVE, "volver": MOVE, "perder_turno": LOSE_TURN,
+	"tirar_de_nuevo": ROLL_AGAIN, "carta": CARD,
+}
 
 ## Text shown; may say {jugador} or {acompañante}
 var text: String
@@ -38,6 +46,29 @@ var cause: String
 var card: String
 ## Relative chance among the cards of its deck
 var weight := 1.0
+
+
+## A card from a row of content/tarjetas.csv (texto, tipo, efecto, valor,
+## causa, carta, peso), or null (with the reason in problem[0]) when it is
+## wrong
+static func from_row(row: Dictionary, problem: Array[String] = []) -> TileCard:
+	var entry := {"text": str(row.get("texto", ""))}
+	var row_kind := CsvTable.to_word(str(row.get("tipo", "")))
+	if not row_kind.is_empty():
+		entry["kind"] = KIND_WORDS.get(row_kind, row_kind)
+	var row_effect := CsvTable.to_word(str(row.get("efecto", "")))
+	if not row_effect.is_empty():
+		entry["effect"] = EFFECT_WORDS.get(row_effect, row_effect)
+	var row_value := CsvTable.to_number(str(row.get("valor", "")))
+	var row_weight := CsvTable.to_number(str(row.get("peso", "")), 1.0)
+	if is_nan(row_value) or is_nan(row_weight):
+		problem.append("'valor' and 'peso' must be numbers")
+		return null
+	entry["value"] = -absf(row_value) if row_effect == "volver" else row_value
+	entry["weight"] = row_weight
+	entry["cause"] = CsvTable.to_word(str(row.get("causa", "")))
+	entry["card"] = CsvTable.to_word(str(row.get("carta", "")))
+	return from_entry(entry, problem)
 
 
 ## A card from one entry of a deck, or null (with the reason in problem[0])

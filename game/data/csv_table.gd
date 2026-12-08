@@ -103,6 +103,12 @@ static func to_number(text: String, fallback: float = 0.0) -> float:
 	return clean.to_float() if clean.is_valid_float() else NAN
 
 
+## A word of a cell as the code compares it: trimmed, in lower case and
+## with "_" for spaces, so "Perder turno" is "perder_turno"
+static func to_word(text: String) -> String:
+	return "_".join(text.strip_edges().to_lower().split(" ", false))
+
+
 ## Whether these bytes are valid UTF-8
 static func is_utf8(bytes: PackedByteArray) -> bool:
 	var index := 0

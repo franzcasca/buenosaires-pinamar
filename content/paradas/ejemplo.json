@@ -1,8 +1,8 @@
 {
-	"note": "Paradas inventadas de ejemplo. Cada archivo .json de esta carpeta (y de content/private/paradas) se suma al tablero al empezar. Cada parada lleva 'name', 'route' (ruta2, ruta11 o las dos: [\"ruta2\", \"ruta11\"]) y 'km' (desde Martínez, ver content/routes). Opcionales: 'type' (stop si no se pone, road o mandatory_stop) y 'wheel', la ruleta que gira si es parada (bathroom, fuel, photo, grill, toll, atalaya o pipinas). Toma el lugar del casillero de relleno más cercano entre las dos paradas que la rodean; si no queda ninguno libre, o si hay un error, se avisa y no se suma. Si cae en el tramo compartido (hasta Hudson o desde Esquina de Crotto), aparece en las dos rutas.",
+	"note": "Paradas inventadas de ejemplo. Cada archivo .json de esta carpeta (y de content/private/paradas) se suma al tablero al empezar. Cada parada lleva 'name', 'route' (ruta2, ruta11 o las dos: [\"ruta2\", \"ruta11\"]) y 'km' (desde Martínez, ver content/routes). Opcionales: 'type' (stop si no se pone, road o mandatory_stop) y 'wheel', la ruleta que gira si es parada (baño, nafta, foto, parrilla, atalaya o pipinas: las listas de content/tarjetas.csv). Toma el lugar del casillero de relleno más cercano entre las dos paradas que la rodean; si no queda ninguno libre, o si hay un error, se avisa y no se suma. Si cae en el tramo compartido (hasta Hudson o desde Esquina de Crotto), aparece en las dos rutas.",
 	"stops": [
-		{"name": "Puesto de quesos y salames", "route": "ruta2", "km": 178.0, "wheel": "grill"},
-		{"name": "Estación de servicio con baño", "route": "ruta11", "km": 100.0, "wheel": "bathroom"},
+		{"name": "Puesto de quesos y salames", "route": "ruta2", "km": 178.0, "wheel": "parrilla"},
+		{"name": "Estación de servicio con baño", "route": "ruta11", "km": 100.0, "wheel": "baño"},
 		{"name": "Vaca en el medio del camino", "route": ["ruta2", "ruta11"], "km": 350.0, "type": "road"}
 	]
 }

@@ -1,6 +1,6 @@
 ## A card a player keeps in their hand (up to 3) and plays for themselves,
 ## against another car, or that works by itself when needed. From
-## content/tarjetas.json.
+## content/cartas.csv.
 class_name HandCard
 extends RefCounted
 
@@ -24,8 +24,15 @@ const PAY_TOLL := "pay_toll"
 const GUARD := "guard"
 ## What a hand card may do
 const EFFECTS: Array[String] = [MOVE, LOSE_TURN, TO_STOP, PAY_TOLL, GUARD]
+## Words of 'para' in content/cartas.csv to TARGETS
+const TARGET_WORDS: Dictionary[String, String] = {"uno": SELF, "otro": OTHER, "sola": HELD}
+## Words of 'efecto' in content/cartas.csv to EFFECTS
+const EFFECT_WORDS: Dictionary[String, String] = {
+	"avanzar": MOVE, "perder_turno": LOSE_TURN, "a_la_parada": TO_STOP,
+	"pagar_peaje": PAY_TOLL, "salva": GUARD,
+}
 
-## Id in content/tarjetas.json, like "shortcut"
+## Id in content/cartas.csv, like "atajo"
 var id: String
 ## Name shown; may say {jugador} or {acompañante} until it is dealt
 var name: String
@@ -44,6 +51,32 @@ var value: int
 var cause: String
 ## Relative chance when a random card is dealt
 var weight := 1.0
+
+
+## A card from a row of content/cartas.csv (id, nombre, texto, para, tipo,
+## efecto, valor, causa, peso), or null (with the reason in problem[0])
+## when it is wrong
+static func from_row(row: Dictionary, problem: Array[String] = []) -> HandCard:
+	var card_id := CsvTable.to_word(str(row.get("id", "")))
+	if card_id.is_empty():
+		problem.append("needs an 'id'")
+		return null
+	var entry := {"name": str(row.get("nombre", "")), "text": str(row.get("texto", "")).strip_edges()}
+	var words: Dictionary[String, Dictionary] = {"para": TARGET_WORDS, "tipo": TileCard.KIND_WORDS, "efecto": EFFECT_WORDS}
+	var keys: Dictionary[String, String] = {"para": "target", "tipo": "kind", "efecto": "effect"}
+	for column in keys:
+		var word := CsvTable.to_word(str(row.get(column, "")))
+		if not word.is_empty():
+			entry[keys[column]] = words[column].get(word, word)
+	var row_value := CsvTable.to_number(str(row.get("valor", "")))
+	var row_weight := CsvTable.to_number(str(row.get("peso", "")), 1.0)
+	if is_nan(row_value) or is_nan(row_weight):
+		problem.append("'valor' and 'peso' must be numbers")
+		return null
+	entry["value"] = row_value
+	entry["weight"] = row_weight
+	entry["cause"] = CsvTable.to_word(str(row.get("causa", "")))
+	return from_entry(card_id, entry, problem)
 
 
 ## A card from its id and entry, or null (with the reason in problem[0])

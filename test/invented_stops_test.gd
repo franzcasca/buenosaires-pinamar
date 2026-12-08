@@ -12,7 +12,7 @@ func test_invented_stop_takes_a_road_tile() -> void:
 	assert_bool(tile.invented).is_true()
 	assert_str(tile.name).is_equal("Mirador de prueba")
 	assert_str(tile.type).is_equal(BoardTile.STOP)
-	assert_str(tile.wheel).is_equal("photo")
+	assert_str(tile.wheel).is_equal("foto")
 	assert_int(tile.region).is_equal(3)
 	assert_float(tile.km).is_equal(100.0)
 	assert_float(tile.pos.distance_to(board.route.position_at_km(100.0))).is_less(0.0001)

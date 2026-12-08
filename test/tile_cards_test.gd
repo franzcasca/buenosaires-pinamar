@@ -53,7 +53,7 @@ func test_going_back_stops_after_the_fork() -> void:
 
 
 func test_a_lost_turn_is_skipped_next_round() -> void:
-	var race := _race(2, {"text": "Cola", "kind": "bad", "effect": "lose_turn", "cause": "wait"}, [CardRules.MISFORTUNE])
+	var race := _race(2, {"text": "Cola", "kind": "bad", "effect": "lose_turn", "cause": "espera"}, [CardRules.MISFORTUNE])
 	_before(race, BoardTile.MISFORTUNE)
 	var turn := race.move_current(1)
 	assert_bool(turn.lost_turn).is_true()
@@ -68,9 +68,9 @@ func test_a_lost_turn_is_skipped_next_round() -> void:
 
 
 func test_a_guard_card_saves_the_turn() -> void:
-	var race := _race(2, {"text": "Cola", "kind": "bad", "effect": "lose_turn", "cause": "wait"}, [CardRules.MISFORTUNE])
-	var flask := race.cards.hand["flask"].dealt("Termo lleno")
-	var spare := race.cards.hand["spare"].dealt("Rueda de auxilio")
+	var race := _race(2, {"text": "Cola", "kind": "bad", "effect": "lose_turn", "cause": "espera"}, [CardRules.MISFORTUNE])
+	var flask := race.cards.hand["termo"].dealt("Termo lleno")
+	var spare := race.cards.hand["auxilio"].dealt("Rueda de auxilio")
 	race.players[0].hand.append_array([spare, flask])
 	_before(race, BoardTile.MISFORTUNE)
 	var turn := race.move_current(1)
@@ -89,7 +89,7 @@ func test_roll_again_keeps_the_turn() -> void:
 
 
 func test_a_card_gives_money_with_a_companion_name() -> void:
-	var race := _race(1, {"text": "Plata", "kind": "good", "effect": "card", "card": "money"})
+	var race := _race(1, {"text": "Plata", "kind": "good", "effect": "card", "card": "plata"})
 	var tomi := Character.new()
 	tomi.name = "Tomi"
 	race.players[0].companions.append(tomi)
@@ -99,7 +99,7 @@ func test_a_card_gives_money_with_a_companion_name() -> void:
 	assert_array(race.players[0].hand).is_equal([turn.gained])
 	# With a full hand the player drops one
 	for i in 2:
-		race.players[0].hand.append(race.cards.hand["shortcut"])
+		race.players[0].hand.append(race.cards.hand["atajo"])
 	race.players[0].tile = luck - 1
 	turn = race.move_current(1)
 	assert_bool(turn.hand_full).is_true()
@@ -111,7 +111,7 @@ func test_a_card_gives_money_with_a_companion_name() -> void:
 
 
 func test_the_jam_card_only_for_who_left_in_a_jam_near_town() -> void:
-	var race := _race(2, {"text": "Atascado", "kind": "bad", "effect": "lose_turn", "cause": "wait"}, [CardRules.JAMMED])
+	var race := _race(2, {"text": "Atascado", "kind": "bad", "effect": "lose_turn", "cause": "espera"}, [CardRules.JAMMED])
 	var jam := Departure.new()
 	jam.level = DepartureRules.JAMMED
 	race.players[0].departure = jam

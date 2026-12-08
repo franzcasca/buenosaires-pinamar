@@ -28,10 +28,14 @@ const MISFORTUNE := "misfortune"
 const TYPES: Array[String] = [START, FINISH, ROAD, STOP, MANDATORY_STOP, GRAVEL, FORK, TOLL]
 ## Types the builder spreads over plain filler, with the counts of the layout
 const SPREAD_TYPES: Array[String] = [LUCK, MISFORTUNE]
+## List of cards drawn on a luck tile (content/tarjetas.csv)
+const LUCK_DECK := "suerte"
+## List of cards drawn on a misfortune tile
+const MISFORTUNE_DECK := "desgracia"
 ## Types that need a wheel
 const TYPES_WITH_WHEEL: Array[String] = [STOP, MANDATORY_STOP]
-## Wheels a stop may spin (their texts come in a later step)
-const WHEELS: Array[String] = ["bathroom", "fuel", "photo", "grill", "atalaya", "pipinas"]
+## Wheels a stop may spin: the list of cards it draws from (content/tarjetas.csv)
+const WHEELS: Array[String] = ["baño", "nafta", "foto", "parrilla", "atalaya", "pipinas"]
 
 ## Position on the board, from 0 (start) to the last tile (finish)
 var index: int
@@ -63,11 +67,13 @@ var segment: String
 var key: String
 
 
-## Deck of the card drawn on landing here: the stop's wheel, "luck" or
-## "misfortune"; empty when landing draws nothing
+## Deck of the card drawn on landing here: the stop's wheel, LUCK_DECK or
+## MISFORTUNE_DECK; empty when landing draws nothing
 func deck() -> String:
-	if type in SPREAD_TYPES:
-		return type
+	if type == LUCK:
+		return LUCK_DECK
+	if type == MISFORTUNE:
+		return MISFORTUNE_DECK
 	if type in TYPES_WITH_WHEEL:
 		return wheel
 	return ""
