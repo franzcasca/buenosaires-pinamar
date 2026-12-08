@@ -76,6 +76,7 @@ func _ready() -> void:
 	map = (load(MAP_SCENE) as PackedScene).instantiate() as MapView
 	map.bottom_space = PANEL_HEIGHT
 	map.show_walk = false
+	map.on_back = ask_quit
 	for route_id in race.boards:
 		map.boards.append(race.boards[route_id])
 	add_child(map)
@@ -98,11 +99,24 @@ func _ready() -> void:
 	(%HandBack as Button).pressed.connect(close_hand)
 	(%HandPlay as Button).pressed.connect(func() -> void: play_hand())
 	(%PayButton as Button).pressed.connect(pay_with_money)
+	(%QuitPanel as Control).visible = false
+	(%KeepPlaying as Button).pressed.connect(func() -> void: (%QuitPanel as Control).visible = false)
+	(%QuitToMenu as Button).pressed.connect(func() -> void: get_tree().change_scene_to_file(MAIN_SCENE))
 	(%ForkPanel as Control).visible = false
 	_show_train()
 	_place_tokens()
 	_sign_rng.randomize()
 	_show_sign("")
+
+
+## "Volver" or back: after the race, straight to the title; during it, asks
+## first, and back again closes the question
+func ask_quit() -> void:
+	var panel := %QuitPanel as Control
+	if (%WinPanel as Control).visible:
+		get_tree().change_scene_to_file(MAIN_SCENE)
+	else:
+		panel.visible = not panel.visible
 
 
 ## Two players in the full trip, for when the game opens without setup

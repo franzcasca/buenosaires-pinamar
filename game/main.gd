@@ -11,6 +11,7 @@ const SETUP_SCENE := "res://game/play/setup_view.tscn"
 func _ready() -> void:
 	(%PlayButton as Button).pressed.connect(_on_play_pressed)
 	(%MapButton as Button).pressed.connect(_on_map_pressed)
+	GoBack.attach(self, get_tree().quit)
 
 
 func _on_play_pressed() -> void:

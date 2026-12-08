@@ -510,3 +510,62 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
 text = "Menú"
+
+[node name="QuitPanel" type="ColorRect" parent="Ui/Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.45)
+
+[node name="QuitCard" type="PanelContainer" parent="Ui/Root/QuitPanel"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -200.0
+offset_right = 280.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="Column" type="VBoxContainer" parent="Ui/Root/QuitPanel/QuitCard"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="QuitTitle" type="Label" parent="Ui/Root/QuitPanel/QuitCard/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+theme_override_font_sizes/font_size = 40
+text = "¿Salir de la partida?"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="QuitText" type="Label" parent="Ui/Root/QuitPanel/QuitCard/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+text = "La partida se pierde."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="KeepPlaying" type="Button" parent="Ui/Root/QuitPanel/QuitCard/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+text = "Seguir jugando"
+
+[node name="QuitToMenu" type="Button" parent="Ui/Root/QuitPanel/QuitCard/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+text = "Salir al menú"

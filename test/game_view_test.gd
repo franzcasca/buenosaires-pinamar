@@ -511,3 +511,17 @@ func test_the_pee_card_gives_the_other_the_urge() -> void:
 	assert_str((game.get_node("%Said") as Label).text).starts_with("P0 jugó Hay que parar a hacer pis. A P1 le toca: Ganas de hacer pis de P1.")
 	assert_object(race.players[1].urge).is_not_null()
 	assert_str((game.get_node("%TurnLabel") as Label).text).is_equal("Le toca a P0")
+
+
+func test_back_asks_before_leaving_the_race() -> void:
+	var game := _game()
+	var panel := game.get_node("%QuitPanel") as Control
+	assert_bool(panel.visible).is_false()
+	(game.map.get_node("%Back") as Button).pressed.emit()
+	assert_bool(panel.visible).is_true()
+	(game.get_node("%KeepPlaying") as Button).pressed.emit()
+	assert_bool(panel.visible).is_false()
+	(game.map.get_node("GoBack") as GoBack).notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_bool(panel.visible).is_true()
+	(game.map.get_node("GoBack") as GoBack).notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	assert_bool(panel.visible).is_false()

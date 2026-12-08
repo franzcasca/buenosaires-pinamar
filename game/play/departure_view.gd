@@ -40,8 +40,16 @@ func _ready() -> void:
 	(%HourLess as Button).pressed.connect(func() -> void: pick(picked_day, posmod(picked_hour - 1, 24)))
 	(%HourMore as Button).pressed.connect(func() -> void: pick(picked_day, posmod(picked_hour + 1, 24)))
 	(%Back as Button).pressed.connect(func() -> void: get_tree().change_scene_to_file(SETUP_SCENE))
+	GoBack.attach(self, _on_go_back)
 	(%Next as Button).pressed.connect(next)
 	_show()
+
+
+## Back goes to the setup only while "Volver" shows (before anyone picks);
+## later it does nothing, so a choice is not lost by mistake
+func _on_go_back() -> void:
+	if (%Back as Control).visible:
+		get_tree().change_scene_to_file(SETUP_SCENE)
 
 
 ## The departure rules of the race

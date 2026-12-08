@@ -36,6 +36,7 @@ func _ready() -> void:
 	(%Less as Button).pressed.connect(func() -> void: set_player_count(player_count() - 1))
 	(%More as Button).pressed.connect(func() -> void: set_player_count(player_count() + 1))
 	(%Back as Button).pressed.connect(func() -> void: get_tree().change_scene_to_file(MAIN_SCENE))
+	GoBack.attach(self, func() -> void: get_tree().change_scene_to_file(MAIN_SCENE))
 	(%Start as Button).pressed.connect(_on_start_pressed)
 	_build_modes()
 	set_player_count(2)

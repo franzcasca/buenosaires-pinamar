@@ -326,7 +326,12 @@ que ir adelante dé lo mismo. Se ajusta jugando; el simulador queda para más ad
 ## Pantalla y plataforma
 
 Vertical (720x1280), para un celular que se pasa de mano en mano. Exportación
-a Android.
+a Android; más adelante también en PC.
+
+El botón "atrás" de Android (Escape en la PC) hace lo mismo que "Volver" de
+cada pantalla. En la partida pregunta antes de salir ("¿Salir de la
+partida?"), y en el título cierra el juego. En la salida, una vez que alguien
+eligió, no hace nada, para no perder lo elegido.
 
 ## Más adelante
 

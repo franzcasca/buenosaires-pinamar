@@ -23,6 +23,9 @@ var show_walk := true
 ## Boards to draw, set before the map enters the tree; empty loads every
 ## route in the full game
 var boards: Array[Board] = []
+## What "Volver" and back do instead of going to the title, if set (the
+## game asks first)
+var on_back: Callable
 
 ## Where everything goes, in map pixels
 var layout: MapLayout
@@ -36,6 +39,7 @@ var _walk_tile := -1
 func _ready() -> void:
 	(%Background as ColorRect).color = style.background
 	(%Back as Button).pressed.connect(_on_back_pressed)
+	GoBack.attach(self, _on_back_pressed)
 	(%WholeTrip as Button).pressed.connect(fit_all.bind(true))
 	(%Follow as Button).pressed.connect(_on_follow_pressed)
 	(%WalkTimer as Timer).timeout.connect(_on_walk_step)
@@ -196,4 +200,7 @@ func _on_walk_step() -> void:
 
 
 func _on_back_pressed() -> void:
+	if on_back.is_valid():
+		on_back.call()
+		return
 	get_tree().change_scene_to_file(MAIN_SCENE)
