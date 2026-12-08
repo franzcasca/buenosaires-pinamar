@@ -47,7 +47,7 @@ Martínez.**
 | km | Lugar | Ruta (km oficial) |
 |---:|---|---|
 | 54 | Hudson: salida a la Autovía 2 | Autopista |
-| 62 | Rotonda de Juan María Gutiérrez | RP 2 (km 34) |
+| 62 | Rotonda de Alpargatas (Juan María Gutiérrez) | RP 2 (km 34) |
 | 70 | El Pato | RP 2 (km 39) |
 | 76 | El Peligro | RP 2 (km 45) |
 | 88 | Ángel Etcheverry | RP 2 (km 59) |
@@ -129,6 +129,146 @@ Ruta 2. OSRM estima 5 h 53 min de manejo contra 5 h 03 min de la Ruta 2.
   General Lavalle, San Clemente, Mar de Ajó y Pinar del Sol hasta Pinamar
   (RP 11 km 393). Son unos 143 km contra 87 por Madariaga, y no se usa en el
   juego.
+
+## La rotonda de Alpargatas
+
+Es la misma rotonda de Juan María Gutiérrez, donde empieza la Autovía 2: se
+cruzan la RP 2, la RP 36 (Av. Calchaquí), la RP 1 y el acceso desde Hudson
+(RN A004), en el límite entre Berazategui y Florencio Varela. El nombre viene
+de la fábrica de Alpargatas que está al lado (en OSM, `Alpargatas S.A.`, a
+450 m). OSM la registra como lugar con el nombre "Rotonda de Alpargatas". En
+el juego el casillero se llama así. Solo la pasa la Ruta 2: la Ruta 11 sigue
+por la autopista hasta La Plata.
+
+## Nombres reales para el relleno
+
+Lugares reales al costado del camino, para darle nombre a los casilleros de
+relleno. Salen de OSM (consultas a Overpass, diciembre de 2026): pueblos,
+parajes, estaciones, arroyos, canales y ríos que el camino cruza, lagunas,
+reservas y cruces con otras rutas. Km de cada ruta (los de
+`content/routes/`), y entre paréntesis la distancia al camino cuando pasa
+de 500 m. Van por tramo del tablero, con cuántos casilleros de relleno tiene
+hoy en el viaje completo. No hay nada inventado: donde no aparece nada, el
+relleno sigue sin nombre.
+
+**Tronco (compartido).**
+
+- Zona Norte a Puente Saavedra (2): Florida (5; 900 m), apeaderos Padilla y
+  Juan B. Justo (6,5).
+- Puente Saavedra a Paseo del Bajo (3): Arroyo Medrano (10,8), Ciudad
+  Universitaria (12), Aeroparque (al costado de Lugones), Retiro (21).
+- Paseo del Bajo al peaje Hudson (5): Riachuelo (27), Dock Sud (29), Reserva
+  Natural Saladita Sur (31), Quilmes (40,6), Arroyo Jiménez (44,3),
+  Berazategui (47), Plátanos (51).
+
+**Ruta 2.**
+
+- Hudson a la rotonda de Alpargatas (2): Juan María Gutiérrez, pueblo y
+  estación (62).
+- Rotonda al peaje Samborombón (6): Arroyo Baldovino (65), El Pato, cruce de
+  la RP 36 (70), El Peligro (75), Ángel Etcheverry y cruce de la RP 215 (88),
+  Arroyo Abascay (97), paraje El Chajá (100), Samborombón, pueblo y parador
+  (120).
+- Peaje Samborombón a Atalaya (3): Río Samborombón (122), arroyo El Chajá
+  (125), acceso a Gándara, RP 59 (133).
+- Atalaya a Chascomús (1): cruce de la RP 20 (146), Laguna de Chascomús (a
+  unos 3 km).
+- Chascomús a Castelli (7): Arroyo San Felipe (154), Adela (165), Monasterio
+  (174), Lezama (186,5), Río Salado (197), Guerrero, estación y castillo
+  (198), Centro Guerrero (208).
+- Castelli a la parrilla de Dolores (3): Laguna Sevigné y Sevigné, con su
+  quesería (226), Los Sauquitos (234), Laguna La Picaza (234).
+- Parrilla a Dolores (1): Laguna de Inclán (236,6), Canal Inclán (238,5).
+- Dolores a Esquina de Crotto (6): Canal A (249), Sol de Mayo (249), La
+  Noria (255; 500 m), Canal El Pescadero (263), Canal El Tordillo (269,6).
+
+**Ruta 11.**
+
+- Hudson a City Bell (2): Arroyo Baldovino (56), Parque Pereyra Iraola
+  (reserva de biosfera; la autopista la cruza), Arroyo Pereyra (59), Pereyra
+  (60,6; 700 m), Canal Villa Elisa (63,6).
+- City Bell a La Plata (2): Arroyo La Guardia (66,5), República de los Niños
+  en Gonnet (68; 2 km), Ringuelet (70), Canal del Gato (71,5), Tolosa (76).
+- La Plata a Magdalena (8): Villa Elvira (84,6), Arroyo Maldonado (86),
+  Lomas de Copello (92), Paraje La Hermosura (94), Arroyo El Pescado (98),
+  acceso a La Balandra (100), Los Naranjos (106), El Pino (108), acceso a
+  General Mansilla (108,6), Arroyo Espinillo (117).
+- Magdalena a Punta del Indio (6): cruce de la RP 20 (130), Reserva Natural
+  El Destino (146), Parque Costero del Sur (reserva de biosfera), Paraje El
+  Sarandí (164), arroyos Tingazú (165), Casilla (167) y Villoldo (168).
+- Punta del Indio a Pipinas (8): acceso a Verónica (177), Punta Piedras
+  (187), Faro Punta Piedras (192; 450 m), Rancho Barreto (207; 1 km), cruce
+  de la RP 36 (213). En Pipinas, el cohete Tronador II.
+- Pipinas a Boca del Salado (4): de vuelta en el cruce (231), Luján del Río
+  (246), Río Samborombón (247), cruce de la RP 58 (249).
+- Boca del Salado a Cerro de la Gloria (5): Refugio de Vida Silvestre Bahía
+  de Samborombón, Canal Aliviador (262), El Manantial (263; 850 m), Canal 15
+  (278).
+- Cerro de la Gloria a Esquina de Crotto (6): Canal El Porteño (283,5),
+  Canal Santa María (292), Las Víboras y su arroyo (303), Canal 9 (305),
+  Arroyo Hondo (308,5), canales A y El Tordillo (313).
+
+**Final (compartido; km de la Ruta 2).**
+
+- Esquina de Crotto al peaje La Huella (2): El Médano (270,5), Don Miguel
+  (279).
+- La Huella a General Conesa (2): Villa Roch (289), Puente de Hierro Rojo
+  (289,5), Canal 1 (289,5).
+- Conesa a General Madariaga (7): Canal Guido al Mar (306), Canal 2 (321),
+  Arroyo del Chancho (325), Juan Chico (348; 1,6 km), Laguna La Larga (354;
+  600 m).
+- Madariaga a Divisadero (4): empalme con la RP 74 (363), Santa Yola (369).
+
+Notas: los canales numerados son los de desagüe de la cuenca del Salado; son
+reales aunque suenen raros. Se dejaron afuera las estancias y chacras
+privadas, los barrios cerrados y los comercios (como en las parrillas, en el
+juego van con nombre genérico).
+
+## Caminos secundarios
+
+Rutas reales que unen o desvían los caminos del juego. Salen de OSM (vías
+con número de ruta, a menos de 250 m de cada recorrido); el estado de las de
+tierra no está confirmado.
+
+**Uniones entre la Ruta 2 y la Ruta 11:**
+
+| Camino | En la Ruta 2 | En la Ruta 11 | Notas |
+|---|---|---|---|
+| RP 13 (Av. 520, Camino Rivadavia) | Abasto, km 85 | La Plata, km 74,5 | Asfalto |
+| RP 215 (Av. 44) | Etcheverry, km 88,5 | La Plata | Asfalto; sigue a Brandsen |
+| RP 1 y RP 14 (Camino General Belgrano) | Rotonda de Alpargatas, km 60 a 63 | La Plata | Asfalto; alternativa a la autopista |
+| Camino 055-01 | El Peligro, km 75 | Villa Elisa, km 62,4 | Mitad tierra |
+| RP 36 | El Pato, km 70 | Cruce a Pipinas, km 213 | Asfalto, 155 km en total; evita el ripio |
+| RP 20 | Chascomús, km 146 | Magdalena, km 130 | Mezcla de asfalto y tierra; hay pedidos para pavimentar 55 km |
+| RP 58 | Chascomús, km 152 | km 249, antes del puente del Salado | Parte de tierra |
+| RP 63 | Dolores | Esquina de Crotto | Ya es parte de la Ruta 2 |
+
+Además, la Ruta 11 se une con la RP 36 (no con la Ruta 2) por el acceso a
+General Mansilla (km 108,6), el camino 134-01 (km 161) y el acceso a Verónica
+(km 177, asfaltado).
+
+**Desvíos sobre un mismo camino:**
+
+- **Por Calchaquí, sin la autopista:** la RP 36 empieza en el Puente
+  Pueyrredón (Avellaneda) y baja por la Av. Calchaquí (Quilmes, Florencio
+  Varela) hasta la rotonda de Alpargatas. Esquiva el peaje Hudson, con
+  semáforos y tránsito de ciudad. Llega a la Ruta 2; para la Ruta 11 hay que
+  seguir por la RP 1 o la RP 14 hasta La Plata.
+- **Dolores por la Autovía 2:** seguir hasta Las Armas y tomar la RP 74, con
+  el peaje de Madariaga (ver Ruta 2, arriba).
+- **Conesa por la costa:** la RP 11 Interbalnearia por San Clemente y Mar de
+  Ajó (ver Ruta 11, arriba).
+- Entre Castelli o Lezama y la Ruta 11 no aparece ningún camino numerado
+  completo: los caminos 137-01 y 020-01 (Puente La Postrera sobre el Salado)
+  salen hacia el este y no llegan.
+
+Fuentes: [OpenStreetMap](https://www.openstreetmap.org/copyright) (consultas a
+Overpass), [Wikipedia: Provincial Route 36](https://en.wikipedia.org/wiki/Provincial_Route_36_(Buenos_Aires)),
+[El Cronista: la RP 36 como alternativa a la Ruta 2](https://www.cronista.com/informacion-gral/no-es-la-ruta-2-el-atajo-para-no-gastar-tanto-en-peaje-y-ganar-tiempo-en-tu-viaje-a-mar-del-plata),
+[Infozona: gestiones por la Ruta 20](https://www.infozona.com.ar/chascomus-gestiones-conjuntas-magdalena-punta-indio-acondicionar-la-ruta-20/),
+[Provincia: repavimentación de la RP 11 en Magdalena](https://gba.gob.ar/infraestructura/noticias/magdalena_avanza_la_repavimentaci%C3%B3n_en_la_ruta_11),
+[Ruta0: cruce RP 11 y RP 58](https://www.ruta0.com/estado-de-rutas/ciudad/cruce-rp-11-y-rp-58/),
+[Provincia: repavimentación de la rotonda Gutiérrez](https://www.gba.gob.ar/infraestructura/noticias/comienzan_los_trabajos_de_repavimentaci%C3%B3n_de_la_rotonda_guti%C3%A9rrez).
 
 ## Parrillas y talleres
 

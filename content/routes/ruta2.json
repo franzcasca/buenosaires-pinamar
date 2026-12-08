@@ -144,11 +144,11 @@
 		{
 			"id": "rotonda_gutierrez",
 			"km": 62.0,
-			"name": "Rotonda de Juan María Gutiérrez",
+			"name": "Rotonda de Alpargatas",
 			"kind": "junction",
 			"road": "Autovía 2 (km 34)",
 			"region": 2,
-			"note": "Empieza la Autovía 2. Fin de la región del conurbano.",
+			"note": "Empieza la Autovía 2. Fin de la región del conurbano. Su nombre oficial es rotonda de Juan María Gutiérrez; el de Alpargatas viene de la fábrica de al lado.",
 			"pos": [
 				-58.18543,
 				-34.83345

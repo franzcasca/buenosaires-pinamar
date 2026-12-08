@@ -89,6 +89,15 @@ no entra está en "Más adelante".
   importancia) van antes de cada una. El relleno hace que ir de un punto al
   otro lleve su tiempo y que una tirada no se saltee varios pueblos; va en
   cantidades distintas en cada tramo, para que haya variedad.
+- **Relleno con nombre** (planeado): cada casillero de relleno toma el
+  nombre de un lugar real cercano (pueblo, paraje, arroyo, cruce), si hay
+  uno; si no, sigue sin nombre. Nada inventado. La lista, por tramo, está en
+  `docs/research.md` ("Nombres reales para el relleno").
+- **Más uniones y desvíos** (para decidir): caminos reales que podrían
+  sumar bifurcaciones, como la RP 36 de El Pato a Pipinas (pasa de la Ruta 2
+  a la Ruta 11 sin ripio), la RP 20 y la RP 58 desde Chascomús, o la Av.
+  Calchaquí hasta la rotonda de Alpargatas sin pasar por el peaje Hudson.
+  Ver "Caminos secundarios" en `docs/research.md`.
 - **Dos modos:** "Viaje completo" (unos 80 casilleros por la Ruta 2 y 92 por
   la Ruta 11) y "Juego rápido" (40 y 46: un tercio del relleno). Los mismos
   puntos importantes en los dos.
