@@ -109,24 +109,41 @@ func roll() -> void:
 	show_turn(race.take_turn())
 
 
-## Shows a turn already played on the race: the die, then the car hopping
+## Shows a turn already played on the race: at a toll, first the roll to
+## pay; then the die, then the car hopping
 func show_turn(turn: MatchTurn) -> void:
 	_turn = turn
 	(%RollButton as Button).disabled = true
 	(%SkipArea as Control).visible = true
-	var die := %DieNumber as Label
 	(%DiePanel as Control).visible = true
+	var note := %DieNote as Label
+	note.visible = turn.toll_pay > 0
 	var token := tokens[turn.player]
 	%Tokens.move_child(token, -1)
 	camera().follow(token)
 	_roll_tween = create_tween()
+	if turn.toll_pay > 0:
+		note.text = "Peaje: %d o más" % turn.toll_pay
+		_spin_die(turn.toll_roll)
+		if turn.stuck_at_toll():
+			_roll_tween.tween_callback(func() -> void: note.text = "No le alcanza")
+			_roll_tween.tween_interval(SHOW_ROLL_TIME)
+			_roll_tween.tween_callback(_start_hops)
+			return
+		_roll_tween.tween_callback(func() -> void: note.text = "¡Pagó! Avanza")
+		_roll_tween.tween_interval(SHOW_ROLL_TIME)
+	_spin_die(turn.roll)
+	_roll_tween.tween_callback(_start_hops)
+
+
+## Adds to the roll tween a die that spins and stops on this face
+func _spin_die(face: int) -> void:
+	var die := %DieNumber as Label
 	var spins := 6
 	for i in spins:
 		_roll_tween.tween_callback(func() -> void: die.text = str(randi_range(1, 6))).set_delay(ROLL_TIME / spins)
-	var shown := turn.toll_roll if turn.stuck_at_toll() else turn.roll
-	_roll_tween.tween_callback(func() -> void: die.text = str(shown))
+	_roll_tween.tween_callback(func() -> void: die.text = str(face))
 	_roll_tween.tween_interval(SHOW_ROLL_TIME)
-	_roll_tween.tween_callback(_start_hops)
 
 
 ## Ends the move shown at once: the car jumps to where it stops
@@ -220,6 +237,12 @@ func _show_sign(said: String) -> void:
 	(%Said as Label).visible = not said.is_empty()
 	(%TurnLabel as Label).text = "Le toca a %s" % player.name
 	(%Traffic as Label).text = traffic_text()
+	var toll := %Toll as Label
+	toll.visible = race.at_toll()
+	if toll.visible:
+		var tile := player.board.tiles[player.tile]
+		toll.text = "En el %s: necesita %d o más para pasar" % [tile.name, tile.pay]
+	(%RollButton as Button).text = "Tirar para pagar" if toll.visible else "Tirar el dado"
 	var face := %TurnFace as FaceIcon
 	face.color = player.color
 	face.photo = Faces.texture(player.face)

@@ -71,23 +71,37 @@ grow_vertical = 2
 
 [node name="DiePanel" type="PanelContainer" parent="Ui/Root"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(200, 200)
+custom_minimum_size = Vector2(260, 200)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -100.0
+offset_left = -130.0
 offset_top = -200.0
-offset_right = 100.0
+offset_right = 130.0
 offset_bottom = 0.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_die")
 
-[node name="DieNumber" type="Label" parent="Ui/Root/DiePanel"]
+[node name="DieColumn" type="VBoxContainer" parent="Ui/Root/DiePanel"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="DieNote" type="Label" parent="Ui/Root/DiePanel/DieColumn"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.3, 0.3, 1)
+theme_override_font_sizes/font_size = 26
+text = "Peaje: 3 o más"
+horizontal_alignment = 1
+
+[node name="DieNumber" type="Label" parent="Ui/Root/DiePanel/DieColumn"]
 unique_name_in_owner = true
 layout_mode = 2
 theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
@@ -152,6 +166,15 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.3, 0.3, 1)
 theme_override_font_sizes/font_size = 22
 text = "Tránsito normal"
+
+[node name="Toll" type="Label" parent="Ui/Root/TurnPanel/Column/Who/WhoText"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.12, 0.45, 0.52, 1)
+theme_override_font_sizes/font_size = 22
+text = "En el peaje: necesita 3 o más para pasar"
+autowrap_mode = 3
 
 [node name="RollButton" type="Button" parent="Ui/Root/TurnPanel/Column"]
 unique_name_in_owner = true

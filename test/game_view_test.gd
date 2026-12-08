@@ -145,3 +145,53 @@ func test_route_option_counts_the_tiles_from_the_fork() -> void:
 	var board := BoardBuilder.load_board("ruta2")
 	var left := board.size() - 1 - board.fork_tile().index
 	assert_str(GameView.route_option_text(board)).starts_with("Ruta 2: %d casilleros hasta la casa\n" % left)
+
+
+func test_at_a_toll_the_sign_asks_to_pay() -> void:
+	var race := _race(["ruta2", "ruta11"])
+	var game := _game(race)
+	assert_bool((game.get_node("%Toll") as Control).visible).is_false()
+	var toll := race.players[0].board.find_tile("peaje_samborombon").index
+	race.players[0].tile = toll - 1
+	game.show_turn(race.move_current(3))
+	game.finish_move()
+	assert_str((game.get_node("%Said") as Label).text).contains("frena en el Peaje Samborombón: para pasar necesita 4 o más")
+	# Back to P0 after P1
+	game.show_turn(race.move_current(1))
+	game.finish_move()
+	assert_bool((game.get_node("%Toll") as Control).visible).is_true()
+	assert_str((game.get_node("%Toll") as Label).text).is_equal("En el Peaje Samborombón: necesita 4 o más para pasar")
+	assert_str((game.get_node("%RollButton") as Button).text).is_equal("Tirar para pagar")
+
+
+func test_a_toll_roll_that_falls_short_keeps_the_car() -> void:
+	var race := _race(["ruta2", "ruta11"])
+	var toll := race.players[0].board.find_tile("peaje_hudson").index
+	race.players[0].tile = toll
+	var game := _game(race)
+	var turn := MatchTurn.new()
+	turn.player = 0
+	turn.toll_pay = 3
+	turn.toll_roll = 2
+	race.current = 1
+	game.show_turn(turn)
+	assert_bool((game.get_node("%DieNote") as Control).visible).is_true()
+	game.finish_move()
+	assert_int(game.tokens[0].tile).is_equal(toll)
+	assert_str((game.get_node("%Said") as Label).text).is_equal("P0 sacó 2 en el Peaje Hudson: necesita 3 o más. Sigue ahí.")
+	assert_str((game.get_node("%TurnLabel") as Label).text).is_equal("Le toca a P1")
+	assert_str((game.get_node("%RollButton") as Button).text).is_equal("Tirar el dado")
+
+
+func test_paying_the_toll_rolls_again_and_moves() -> void:
+	var race := _race(["ruta2", "ruta11"])
+	var toll := race.players[0].board.find_tile("peaje_la_huella").index
+	race.players[0].tile = toll
+	var game := _game(race)
+	var turn := race.move_current(2)
+	turn.toll_pay = 3
+	turn.toll_roll = 5
+	game.show_turn(turn)
+	game.finish_move()
+	assert_int(game.tokens[0].tile).is_equal(toll + 2)
+	assert_str((game.get_node("%Said") as Label).text).starts_with("P0 pagó el peaje con un 5 y sacó 2")
