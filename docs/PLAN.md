@@ -29,7 +29,7 @@ Resultado: `docs/research.md` completo y `content/routes/*.json` con los datos.
 Se lleva paso a paso en `reports/guia_tablero.md` (local, no se publica). El
 alcance está en el GDD.
 
-- [ ] Tablero como datos, con paradas inventadas sumables sin tocar código
+- [x] Tablero como datos, con paradas inventadas sumables sin tocar código
 - [ ] Mapa propio desde OSM: rutas con su forma real y casilleros encima
 - [ ] Partida jugable: 1 a 4 jugadores, caras, ruta, dado, llegada y ganador
 - [ ] Salida (día y hora) y tránsito como modificador del dado y del mazo

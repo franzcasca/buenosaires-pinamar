@@ -21,10 +21,10 @@ var invented: bool
 
 ## Why this anchor can't go on the board, or an empty string if it can
 func check() -> String:
-	if id.is_empty():
-		return "no id"
 	if name.is_empty():
 		return "no name"
+	if id.is_empty():
+		return "no id"
 	if type not in BoardTile.TYPES:
 		return "unknown type '%s'" % type
 	if type in BoardTile.TYPES_WITH_WHEEL and wheel not in BoardTile.WHEELS:

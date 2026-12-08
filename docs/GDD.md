@@ -36,10 +36,16 @@ no entra está en "Más adelante".
   vertical (Zona Norte arriba, Pinamar abajo). Sin internet.
 - **La forma es real, la distancia es de juego.** Los casilleros caen sobre
   el camino real, anclados a sus paradas, pero cuántos hay se elige para el
-  juego. La Ruta 11 tiene algunos casilleros más que la Ruta 2.
-- **Partidas de 30 a 45 minutos:** unos 40 a 50 casilleros por ruta.
-- **Paradas inventadas:** se agregan como datos (nombre, tipo, ruta, km) sin
-  tocar código.
+  juego (`content/boards/tablero.json`): cuántos casilleros tiene cada
+  región y qué paradas reales tienen casillero propio. Entre parada y parada
+  los casilleros se reparten parejos.
+- **Partidas de 30 a 45 minutos:** Ruta 2 con 40 casilleros y Ruta 11 con 46.
+- **Salida:** un solo casillero, "Zona Norte". San Isidro o Martínez cambia
+  solo dónde se dibuja.
+- **Paradas inventadas:** se agregan como datos (nombre, ruta, km, tipo y
+  ruleta) en `content/paradas/` o `content/private/paradas/`, sin tocar
+  código. Toman el lugar de un casillero de camino de su región; si la región
+  está llena o la parada tiene un error, se avisa y no se suma.
 
 ## Salida y tránsito
 

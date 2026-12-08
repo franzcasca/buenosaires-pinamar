@@ -9,9 +9,9 @@ extends RefCounted
 const LAYOUT_PATH := "res://content/boards/tablero.json"
 
 
-## Builds the board of a route, like "ruta2". Returns null (and reports why)
-## on error.
-static func load_board(route_id: String) -> Board:
+## Builds the board of a route, like "ruta2", with the invented stops found in
+## paradas_dirs. Returns null (and reports why) on error.
+static func load_board(route_id: String, paradas_dirs: Array[String] = InventedStops.DIRS) -> Board:
 	var route := RoutePath.load_route(route_id)
 	if route == null:
 		return null
@@ -23,11 +23,14 @@ static func load_board(route_id: String) -> Board:
 	if not routes is Dictionary or not (routes as Dictionary).get(route_id) is Dictionary:
 		push_error("No layout for route '%s' in %s" % [route_id, LAYOUT_PATH])
 		return null
-	return build(route, (routes as Dictionary)[route_id] as Dictionary)
+	var invented := InventedStops.load_dirs(paradas_dirs, route)
+	return build(route, (routes as Dictionary)[route_id] as Dictionary, invented)
 
 
-## Builds a board from a route and its layout entry. Returns null on error.
-static func build(route: RoutePath, layout: Dictionary) -> Board:
+## Builds a board from a route, its layout entry and invented stops. An
+## invented stop that finds its region full is reported and skipped. Returns
+## null on error.
+static func build(route: RoutePath, layout: Dictionary, invented: Array[BoardAnchor] = []) -> Board:
 	var counts := _region_counts(layout)
 	if counts.is_empty():
 		push_error("Route '%s' layout has no regions" % route.id)
@@ -38,6 +41,12 @@ static func build(route: RoutePath, layout: Dictionary) -> Board:
 		if anchor == null:
 			return null
 		anchors.append(anchor)
+	for anchor in invented:
+		var reason := _room_for(anchor, anchors, counts)
+		if reason.is_empty():
+			anchors.append(anchor)
+		else:
+			push_warning("Invented stop '%s' skipped on %s: %s" % [anchor.name, route.id, reason])
 	var board := Board.new()
 	board.route = route
 	for region: int in counts:
@@ -56,6 +65,19 @@ static func build(route: RoutePath, layout: Dictionary) -> Board:
 		push_error("Route '%s' board: %s" % [route.id, problem])
 		return null
 	return board
+
+
+## Why an invented stop can't join these anchors, or an empty string
+static func _room_for(anchor: BoardAnchor, anchors: Array[BoardAnchor], counts: Dictionary[int, int]) -> String:
+	var taken := 0
+	for other in anchors:
+		if other.id == anchor.id:
+			return "id '%s' is already on the board" % anchor.id
+		if other.region == anchor.region:
+			taken += 1
+	if taken >= counts.get(anchor.region, 0):
+		return "region %d has no free tile" % anchor.region
+	return ""
 
 
 ## Region number to tile count, in region order

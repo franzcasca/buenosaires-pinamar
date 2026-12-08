@@ -1,0 +1,8 @@
+{
+	"note": "Paradas inventadas de ejemplo. Cada archivo .json de esta carpeta (y de content/private/paradas) se suma al tablero al empezar. Cada parada lleva 'name', 'route' (ruta2, ruta11 o las dos: [\"ruta2\", \"ruta11\"]) y 'km' (desde Martínez, ver content/routes). Opcionales: 'type' (stop si no se pone, road o mandatory_stop) y 'wheel', la ruleta que gira si es parada (bathroom, fuel, photo, grill, toll, atalaya o pipinas). Toma el lugar de un casillero de camino de su región; si la región no tiene lugar, o si hay un error, se avisa y no se suma.",
+	"stops": [
+		{"name": "Puesto de quesos y salames", "route": "ruta2", "km": 178.0, "wheel": "grill"},
+		{"name": "Estación de servicio con baño", "route": "ruta11", "km": 100.0, "wheel": "bathroom"},
+		{"name": "Vaca en el medio del camino", "route": ["ruta2", "ruta11"], "km": 350.0, "type": "road"}
+	]
+}
