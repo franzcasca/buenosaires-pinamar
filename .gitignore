@@ -1,0 +1,10 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+/build/
+
+# Reports of the tests and the tools
+/reports/
+
+# Personal content that should not be public (see docs/personalizar.md once it exists)
+/content/private/

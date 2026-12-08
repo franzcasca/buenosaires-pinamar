@@ -1,0 +1,50 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  GODOT_VERSION: "4.7.2"
+
+jobs:
+  unit-tests:
+    name: Unit tests
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      checks: write # the action publishes the test report as a check run
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Run gdUnit4 tests
+        uses: godot-gdunit-labs/gdUnit4-action@v1.3.2
+        with:
+          godot-version: ${{ env.GODOT_VERSION }}
+          version: installed # the addon committed in addons/gdUnit4
+          paths: res://test
+          upload-report: false
+
+  smoke:
+    name: Smoke test
+    runs-on: ubuntu-24.04
+    container:
+      image: barichello/godot-ci:4.7.2
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Import assets
+        run: godot --headless --import
+
+      # The smoke test exits 0 even when a script errors: grep its log instead
+      - name: Run the main scene for 120 frames
+        run: |
+          godot --headless --path . res://tools/smoke/smoke.tscn -- 120 2>&1 | tee smoke.log
+          grep -q "SMOKE OK" smoke.log
+          ! grep -q "ERROR" smoke.log
