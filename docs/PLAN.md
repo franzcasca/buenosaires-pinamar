@@ -23,63 +23,22 @@ Resultado: `docs/research.md` completo y `content/routes/*.json` con los datos.
 - [x] Puntos de partida en Zona Norte (San Isidro y Martínez; se suman otros en `partidas.json`)
 - [x] Tren Constitución - Pinamar: recorrido, estaciones, fechas de suspensión y cancelación
 - [x] Geometría desde OpenStreetMap (con atribución); Google Maps solo como referencia
-- [ ] Tránsito real a la costa por día y hora (salidas de fin de semana largo, fiestas), para el calendario
 
-## Fase 2. Núcleo jugable sin arte
+## Fase 2. Versión de 1 o 2 días
 
-Se lleva paso a paso en `reports/guia_tablero.md` (local, no se publica).
+Se lleva paso a paso en `reports/guia_tablero.md` (local, no se publica). El
+alcance está en el GDD.
 
-- [ ] Modelo del tablero como datos: regiones, casilleros, bifurcación Ruta 2 / Ruta 11
-- [ ] Paradas inventadas como datos, sumables sin tocar código
-- [ ] Mapa propio desde OSM: rutas con su forma real, casilleros encima, costa
-- [ ] Partida: 1 a 4 jugadores, ida o vuelta, ruta por jugador, turnos en un celular
-- [ ] Dado y movimiento; reloj por jugador; llegada y ganador (el que tarda menos)
-- [ ] Pantalla mínima con placeholders para jugar de punta a punta, en 30 a 45 minutos
-- [ ] Tests del modelo y de una partida simulada
+- [ ] Tablero como datos, con paradas inventadas sumables sin tocar código
+- [ ] Mapa propio desde OSM: rutas con su forma real y casilleros encima
+- [ ] Partida jugable: 1 a 4 jugadores, caras, ruta, dado, llegada y ganador
+- [ ] Salida (día y hora) y tránsito como modificador del dado y del mazo
+- [ ] Casilleros, ruleta de las paradas y mano de 3 cartas
+- [ ] Contenido genérico editable a mano y `docs/personalizar.md`
+- [ ] APK de Android y primera partida en familia (30 a 45 minutos)
 
-## Fase 3. Casilleros, perseguidor y cartas
+## Más adelante
 
-- [ ] Salida: plan secreto (día y hora), tirada del destino y tarjetas de demora o salida precoz
-- [ ] Mes genérico con días, feriados puente y fiestas; tránsito según día y hora de cada jugador
-- [ ] Cruces y amigo invisible: definir la regla (nombres, prendas, invisibilidad) y armarla
-- [ ] Tipos de casillero: suerte, desgracia, trivia, refugio, parada obligatoria, evento
-- [ ] Perseguidor por jugador (el embotellamiento) con su dado
-- [ ] Banquina (varado): salir esperando, llamando a un pariente o con la ruleta; 3 marcas = grúa al inicio de la región
-- [ ] Mano de cartas (máximo 3): remedios, escapes y cartas contra otros jugadores
-- [ ] Números del candado (5) para poder ganar al llegar
-- [ ] Clima con efecto de varios turnos (lluvia)
-- [ ] Atalaya, refugio obligatorio de la Ruta 2; Pipinas, parada obligatoria de la Ruta 11
-- [ ] Ripio de la Ruta 11 (con su cartel eterno), parrillas como refugio y ciudades con taller
-- [ ] Contenido genérico en `content/` y su carga, con tests
-
-## Fase 4. Equilibrio
-
-- [ ] Simulador sin gráficos (`tools/balance`) que juega miles de partidas
-- [ ] Reporte en `reports/balance/<fecha>/report.md`
-- [ ] Ajuste hasta que Ruta 2 y Ruta 11 ganen 50 % +- 3 %, en ida y en vuelta
-
-## Fase 5. Tablero visual
-
-- [ ] Arte del mapa propio: regiones y pueblos (Google Maps quedó descartado)
-- [ ] Fichas con caras, cámara que sigue al jugador del turno
-- [ ] Dado, cartas y casilleros animados
-- [ ] Pantalla de rutas con el tren cancelado (grisado, sello, fechas, ficha de homenaje)
-- [ ] Vía del tren como línea fantasma en el mapa, con sus estaciones
-
-## Fase 6. Personalización
-
-- [ ] Personajes: cara desde una foto, nombre
-- [ ] Vehículos: autos, camionetas, micros (aspecto y una ventaja chica equilibrada)
-- [ ] `docs/personalizar.md`: cómo cambiar cada cosa e ideas para cada casillero
-
-## Fase 7. Pulido
-
-- [ ] Sonido y música
-- [ ] El momento de la rotonda de Pinamar
-- [ ] Minijuego de destreza (esquivar pozos y camiones)
-- [ ] Final con festejo
-
-## Fase 8. Exportación
-
-- [ ] Android (APK) y/o web
-- [ ] Prueba en el celular de la familia
+Sin fecha, ver "Más adelante" en el GDD: perseguidor, banquina, trivia, clima,
+candado, talleres, reloj por casillero, editor dentro del juego, simulador de
+equilibrio, arte del mapa y la costa, minijuego, la vuelta, sonido y música.
