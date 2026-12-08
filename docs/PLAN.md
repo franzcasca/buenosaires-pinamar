@@ -37,6 +37,17 @@ alcance está en el GDD.
 - [ ] Contenido genérico editable a mano y `docs/personalizar.md`
 - [ ] APK de Android y primera partida en familia (30 a 45 minutos)
 
+## Personajes
+
+Ver "Personajes" en el GDD. La lista de la familia (17 personas, con sus
+relaciones) está en `content/private/personajes.json`, fuera del repo.
+
+- [ ] Personajes como datos: genéricos versionados y los privados encima si existen
+- [ ] Elegir jugador con un desplegable de personajes; la última opción es "Nuevo"
+- [ ] "Nuevo": nombre y foto opcional, queda en la lista para la próxima
+- [ ] Caras reales desde `content/private/caras/` (cuando estén las fotos)
+- [ ] Acompañantes: hasta 4 por auto, de la misma lista
+
 ## Más adelante
 
 Sin fecha, ver "Más adelante" en el GDD: perseguidor, banquina, trivia, clima,

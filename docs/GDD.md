@@ -32,6 +32,21 @@ no entra está en "Más adelante".
 - **Llegada:** la rotonda de Pinamar, Av. Bunge, De las Artes, De las
   Gaviotas y la casa, cada uno con su casillero.
 
+## Personajes
+
+Planeado, todavía no está en el juego (ver "Personajes" en el plan).
+
+- **Cada jugador elige quién es** de una lista de personajes. Cualquiera
+  puede elegir a cualquiera.
+- **La lista son datos:** nombre, cara y relaciones (pareja, padres). La de
+  la familia vive en `content/private/personajes.json` y sus fotos en
+  `content/private/caras/`; el repo trae solo personajes genéricos.
+- **Desplegable:** la elección es un desplegable con todos los personajes y,
+  al final, "Nuevo". Es la única forma de sumar a alguien (un invitado):
+  nombre y foto opcional, y queda guardado para las próximas partidas.
+- **Acompañantes:** cada auto lleva hasta 4, de la misma lista. Qué hacen
+  en el juego queda por decidir.
+
 ## Tablero
 
 - **Un mapa propio**, dibujado desde los datos de OpenStreetMap de
