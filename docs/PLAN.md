@@ -33,6 +33,7 @@ alcance está en el GDD.
 - [x] Mapa propio desde OSM: rutas con su forma real y casilleros encima
 - [x] Partida jugable: 1 a 4 jugadores, caras, ruta, dado, llegada y ganador
 - [x] Salida (día y hora) y tránsito como modificador del dado (el mazo, con las cartas)
+- [x] Un tablero con bifurcación en Hudson (la ruta se elige ahí), el doble de casilleros y dos modos: viaje completo y juego rápido
 - [ ] Casilleros, ruleta de las paradas y mano de 3 cartas
 - [ ] Contenido genérico editable a mano y `docs/personalizar.md`
 - [ ] APK de Android y primera partida en familia (30 a 45 minutos)
