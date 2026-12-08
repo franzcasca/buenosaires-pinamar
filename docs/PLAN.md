@@ -32,7 +32,7 @@ alcance está en el GDD.
 - [x] Tablero como datos, con paradas inventadas sumables sin tocar código
 - [x] Mapa propio desde OSM: rutas con su forma real y casilleros encima
 - [x] Partida jugable: 1 a 4 jugadores, caras, ruta, dado, llegada y ganador
-- [ ] Salida (día y hora) y tránsito como modificador del dado y del mazo
+- [x] Salida (día y hora) y tránsito como modificador del dado (el mazo, con las cartas)
 - [ ] Casilleros, ruleta de las paradas y mano de 3 cartas
 - [ ] Contenido genérico editable a mano y `docs/personalizar.md`
 - [ ] APK de Android y primera partida en familia (30 a 45 minutos)

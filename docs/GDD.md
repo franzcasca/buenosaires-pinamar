@@ -64,26 +64,38 @@ no entra está en "Más adelante".
 
 ## Salida y tránsito
 
-Cada jugador planea su salida (un día y una hora del mes) y al empezar tira
-dos veces: primero el día real, después la hora real. Salir a horario es
-posible y frecuente. Cada resultado viene con una tarjeta ("Se quedaron
-dormidos", "Se olvidaron las llaves y tuvieron que volver", salidas
-anticipadas).
+Entre la pantalla de inicio y el mapa, el celular pasa de mano en mano y
+cada jugador planea en secreto su salida: un día de un diciembre genérico
+(empieza un lunes; feriado largo del 6 al 8, fiestas el 24, el 25 y el 31) y
+una hora. Mientras elige, ve qué tránsito encontraría. Después, con todos
+mirando, cada uno tira dos veces: primero el día real, después la hora real,
+cada una con su tarjeta ("Se quedaron dormidos", "Se olvidaron las llaves y
+tuvieron que volver", salidas anticipadas). Un cartel final muestra cuándo
+salió cada familia y con qué tránsito.
+
+- **El día** se corre uno como mucho: el mismo día 70 %, uno después 20 %,
+  uno antes 10 %.
+- **La hora:** a horario 55 %, de 1 a 3 horas tarde 30 %, 1 o 2 horas
+  antes 15 %. La hora puede pasar de un día al otro.
 
 **El tiempo es la excusa temática; en la práctica todos juegan a la vez, por
 turnos, en el mismo tablero.** El día y la hora reales solo definen el
-**tránsito** de cada jugador, que lo afecta desde el principio como un
-modificador:
+**tránsito** de cada jugador, que le cambia el dado mientras está cerca de
+Buenos Aires:
 
 | Tránsito | Cuándo | Efecto |
 |---|---|---|
-| Liviano | Madrugada, días comunes | +1 al dado en la autopista |
+| Atascado | Feriado largo o fiestas, de 12 a 17 h | −1 al dado en Zona Norte, la autopista y la ruta; la carta "Tránsito atascado" (pierde un turno) entra en su mazo |
+| Cargado | Viernes de 14 a 20 h, lunes de 6 a 10 h, feriado largo o fiestas a otra hora | −1 al dado en Zona Norte, la autopista y la ruta |
+| Liviano | De 0 a 6 h, en un día que no es feriado ni fiesta | +1 al dado en Zona Norte y la autopista |
 | Normal | El resto | Sin efecto |
-| Cargado | Viernes a la tarde, lunes temprano | −1 al dado |
-| Atascado | Feriado largo o fiestas, de 12 a 17 h | −1 al dado y la carta "Tránsito atascado" (pierde un turno) entra en su mazo |
 
-La Ruta 11 baja un nivel el tránsito en la región de la ruta (se atasca
-menos). Los números son de arranque y se ajustan jugando.
+Si dos filas coinciden, gana la de más arriba. La Ruta 11 baja un nivel el
+tránsito en la región de la ruta (se atasca menos). Desde General Madariaga
+hasta la casa el tránsito ya no cuenta. El dado modificado nunca baja de 1, y
+el cartel del turno dice el tránsito de cada uno y cuánto le cambia el dado.
+El mes, las tarjetas, la tabla y los efectos están en `content/salidas.json`.
+Los números son de arranque y se ajustan jugando.
 
 ## Turno
 
