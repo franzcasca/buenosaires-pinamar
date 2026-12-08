@@ -40,6 +40,21 @@ nombres y textos propios.
   Como gana el que tarda menos, llegar primero al casillero final equivale a
   ganar.
 
+## Tablero
+
+- **Un mapa propio**, dibujado desde los datos de OpenStreetMap de
+  `content/routes/`: las rutas con su forma real, girado para la pantalla
+  vertical (Zona Norte arriba, Pinamar abajo). Sin Google Maps, sin
+  internet.
+- **La forma es real, la distancia es de juego.** Los casilleros caen sobre
+  el camino real, anclados a sus paradas, pero cuántos hay en cada región se
+  elige para el juego y el equilibrio.
+- **Partidas de 30 a 45 minutos:** unos 50 casilleros por ruta para
+  arrancar, a ajustar con el simulador.
+- **Paradas inventadas:** se agregan como datos (nombre, tipo, ruta, km) sin
+  tocar código; las de la familia, en `content/private/`.
+- Zona Norte y Pinamar son chicas a escala del viaje: la cámara se acerca.
+
 ## Salida
 
 Salir es todo un tema.

@@ -27,10 +27,14 @@ Resultado: `docs/research.md` completo y `content/routes/*.json` con los datos.
 
 ## Fase 2. Núcleo jugable sin arte
 
+Se lleva paso a paso en `reports/guia_tablero.md` (local, no se publica).
+
 - [ ] Modelo del tablero como datos: regiones, casilleros, bifurcación Ruta 2 / Ruta 11
+- [ ] Paradas inventadas como datos, sumables sin tocar código
+- [ ] Mapa propio desde OSM: rutas con su forma real, casilleros encima, costa
 - [ ] Partida: 1 a 4 jugadores, ida o vuelta, ruta por jugador, turnos en un celular
 - [ ] Dado y movimiento; reloj por jugador; llegada y ganador (el que tarda menos)
-- [ ] Pantalla mínima con placeholders para jugar de punta a punta
+- [ ] Pantalla mínima con placeholders para jugar de punta a punta, en 30 a 45 minutos
 - [ ] Tests del modelo y de una partida simulada
 
 ## Fase 3. Casilleros, perseguidor y cartas
@@ -56,8 +60,7 @@ Resultado: `docs/research.md` completo y `content/routes/*.json` con los datos.
 
 ## Fase 5. Tablero visual
 
-- [ ] Decidir el fondo del mapa: Google Maps (Map Tiles API: clave, facturación, solo online) o teselas de OpenStreetMap
-- [ ] Mapa estilizado del recorrido real, regiones y pueblos
+- [ ] Arte del mapa propio: regiones y pueblos (Google Maps quedó descartado)
 - [ ] Fichas con caras, cámara que sigue al jugador del turno
 - [ ] Dado, cartas y casilleros animados
 - [ ] Pantalla de rutas con el tren cancelado (grisado, sello, fechas, ficha de homenaje)

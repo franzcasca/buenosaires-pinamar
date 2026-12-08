@@ -49,6 +49,25 @@ Tests: suites de gdUnit4 (`test/*_test.gd`). Corren en cada push y PR con
 - `addons/gdUnit4/` (v6.2.2) es de terceros: no se modifica; se actualiza
   reemplazando la carpeta.
 
+## Guías y registro de tareas
+
+- `docs/PLAN.md` es el plan por fases. Cada fase grande se lleva con una guía
+  paso a paso en `reports/guia_*.md` (ignorada por git): la rutina, el
+  prompt para abrir cada conversación, los pasos con su estado (`[ ]`,
+  `[~]`, `[x]`), "Para decidir", "Probar jugando", lo decidido y los cambios
+  al plan. Esa guía es el registro de tareas: leela al empezar un paso y
+  ponela al día al cerrarlo. No se usa Linear.
+- Un paso por conversación. Al cerrar un paso (o si la conversación se
+  alarga), dejá el prompt de la guía para abrir la siguiente.
+
+## Sesiones en paralelo
+
+Puede haber otras sesiones trabajando a la vez en esta carpeta, en main.
+Tocá, stageá y commiteá solo lo tuyo, por nombre de archivo. Lo que no
+cambiaste vos no se revierte, no se restaura ni se pisa, aunque parezca
+basura. Antes de commitear, mirá si HEAD se movió. Si un test falla por
+código ajeno a medio hacer, avisá y no lo arregles.
+
 ## Convenciones
 
 - Tabs para indentar, finales de línea LF (`.editorconfig`, `.gitattributes`).
