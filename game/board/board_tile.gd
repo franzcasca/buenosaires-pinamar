@@ -51,6 +51,9 @@ var name: String
 var wheel: String
 ## Whether the stop was added from content/paradas instead of a route file
 var invented: bool
+## Whether it is a filler tile named after a real place: it counts as
+## filler (gravel, luck and misfortune go on it like on plain road)
+var place: bool
 ## Least roll that pays a toll, from 1 to 6; 0 when the tile is no toll
 var pay: int
 ## Stretch of the board: BoardBuilder.TRUNK, a route id or BoardBuilder.TAIL

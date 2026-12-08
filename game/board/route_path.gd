@@ -15,6 +15,10 @@ var name: String
 var total_km: float
 ## Real stops, sorted by km
 var stops: Array[RouteStop] = []
+## Real places along the road that name filler tiles, sorted by km: from
+## "places", where an entry is a place of its own (id, name, kind, km) or
+## {"stop": id}, a stop of this file
+var places: Array[RouteStop] = []
 ## Gravel stretches: x is the first km, y the last
 var gravel: Array[Vector2] = []
 ## Road points as (lon, lat)
@@ -59,6 +63,16 @@ static func from_dict(data: Dictionary) -> RoutePath:
 		if stop_data is Dictionary:
 			route.stops.append(RouteStop.from_dict(stop_data as Dictionary))
 	route.stops.sort_custom(func(a: RouteStop, b: RouteStop) -> bool: return a.km < b.km)
+	for place_data: Variant in data.get("places", []):
+		if not place_data is Dictionary:
+			continue
+		var entry := place_data as Dictionary
+		var place: RouteStop = route.find_stop(str(entry["stop"])) if entry.has("stop") else RouteStop.from_dict(entry)
+		if place == null or place.id.is_empty() or place.name.is_empty() or place.km <= 0.0:
+			push_warning("Route '%s': place skipped, needs a known stop or an id, a name and a km: %s" % [route.id, JSON.stringify(entry)])
+			continue
+		route.places.append(place)
+	route.places.sort_custom(func(a: RouteStop, b: RouteStop) -> bool: return a.km < b.km)
 	for region: Variant in data.get("regions", []):
 		if region is Dictionary:
 			route.region_names[int((region as Dictionary).get("id", 0))] = str((region as Dictionary).get("name", ""))

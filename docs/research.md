@@ -149,7 +149,11 @@ reservas y cruces con otras rutas. Km de cada ruta (los de
 `content/routes/`), y entre paréntesis la distancia al camino cuando pasa
 de 500 m. Van por tramo del tablero, con cuántos casilleros de relleno tiene
 hoy en el viaje completo. No hay nada inventado: donde no aparece nada, el
-relleno sigue sin nombre.
+relleno sigue sin nombre. Los que usa el juego están en `places` de cada
+`content/routes/<ruta>.json`: quedaron afuera los que caen justo sobre una
+parada (Juan María Gutiérrez, el pueblo de Samborombón), los de km dudoso
+(Parque Costero del Sur, la Bahía de Samborombón) y Don Miguel, que es un
+campo.
 
 **Tronco (compartido).**
 

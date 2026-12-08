@@ -37,7 +37,7 @@ alcance está en el GDD.
 - [x] Peajes que se pagan con el dado, acompañantes y empate en la misma ronda
 - [ ] Casilleros, ruleta de las paradas y mano de 3 cartas
 - [x] Investigar nombres reales para el relleno y caminos secundarios (`research.md`); la rotonda de Alpargatas
-- [ ] Relleno con nombre: cada casillero de relleno toma el lugar real más cercano de su tramo, como datos
+- [x] Relleno con nombre: cada casillero de relleno toma el lugar real más cercano de su tramo, como datos
 - [ ] Decidir qué uniones y desvíos reales suman bifurcaciones (RP 36, RP 20, RP 58, Calchaquí)
 - [ ] Contenido genérico editable a mano y `docs/personalizar.md`
 - [ ] APK de Android y primera partida en familia (30 a 45 minutos)

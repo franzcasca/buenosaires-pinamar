@@ -4,7 +4,9 @@
 ## Crotto and a tail shared to the house. Each route gets a whole board of
 ## its own; the trunk and tail tiles are equal on every board and share a
 ## key. Between two stops go as many plain filler tiles as the layout says
-## (fewer in the quick game), spread evenly along the real road.
+## (fewer in the quick game), spread evenly along the real road. Filler tiles
+## take the name of a real place nearby ("places" in the route file) when
+## there is one.
 class_name BoardBuilder
 extends RefCounted
 
@@ -22,6 +24,8 @@ const TRUNK := "trunk"
 const TAIL := "tail"
 ## Part of the filler tiles in the quick game, when the layout doesn't say
 const DEFAULT_QUICK_FILL := 0.34
+## A place this close to an invented stop, in km, is left out
+const PLACE_GAP_KM := 1.0
 
 
 ## Ids of the routes with a board, in the order of the layout file
@@ -70,22 +74,18 @@ static func load_boards(paradas_dirs: Array[String] = InventedStops.DIRS, mode: 
 static func build(layout: Dictionary, routes: Array[RoutePath], invented: Dictionary[String, Array], mode: String) -> Dictionary[String, Board]:
 	var boards: Dictionary[String, Board] = {}
 	var factor := 1.0 if mode == FULL else clampf(float(layout.get("quick_fill", DEFAULT_QUICK_FILL)), 0.0, 1.0)
-	var shared := _shared_invented(layout, routes, invented)
+	var places: Dictionary[String, Array] = {}
+	for route in routes:
+		places[route.id] = _place_anchors(route)
+	var shared := _shared_anchors(layout, routes, invented)
+	var shared_places := _shared_anchors(layout, routes, places)
 	for route in routes:
 		var stops := _real_stops(layout, route)
 		if stops.is_empty():
 			return {}
-		var extra: Array[BoardAnchor] = []
-		for anchor: BoardAnchor in invented.get(route.id, []):
-			if _segment_of(layout, route, anchor.km) == route.id:
-				anchor.segment = route.id
-				extra.append(anchor)
-		for item in shared:
-			var anchor := _copy(item[0] as BoardAnchor)
-			anchor.km = _segment_start_km(layout, route, anchor.segment) + float(item[1])
-			anchor.region = route.region_at_km(anchor.km)
-			extra.append(anchor)
-		var board := _lay(route, stops, extra, factor)
+		var extra := _route_anchors(layout, route, invented, shared)
+		var named := _route_anchors(layout, route, places, shared_places)
+		var board := _lay(route, stops, extra, named, factor)
 		_spread(board, layout, factor)
 		board.description = str(((layout.get("routes", {}) as Dictionary).get(route.id, {}) as Dictionary).get("description", ""))
 		var problem := _check(board)
@@ -199,13 +199,46 @@ static func _segment_end_km(layout: Dictionary, route: RoutePath, segment: Strin
 	return stop.km if stop != null else 0.0
 
 
-## Invented stops on the trunk or the tail, each once, as [anchor, km from
-## the start of its stretch]. The first route that lists an id wins.
-static func _shared_invented(layout: Dictionary, routes: Array[RoutePath], invented: Dictionary[String, Array]) -> Array[Array]:
+## The anchors of a route's real places ("places" in its file), which only
+## name filler tiles
+static func _place_anchors(route: RoutePath) -> Array[BoardAnchor]:
+	var anchors: Array[BoardAnchor] = []
+	for stop in route.places:
+		var anchor := BoardAnchor.new()
+		anchor.id = stop.id
+		anchor.name = stop.name
+		anchor.km = stop.km
+		anchor.region = route.region_at_km(stop.km)
+		anchor.type = BoardTile.ROAD
+		anchor.place = true
+		anchors.append(anchor)
+	return anchors
+
+
+## A route's extra anchors (invented stops or places): those on its own
+## stretch, and a copy of each shared one at its km on this route
+static func _route_anchors(layout: Dictionary, route: RoutePath, by_route: Dictionary[String, Array], shared: Array[Array]) -> Array[BoardAnchor]:
+	var anchors: Array[BoardAnchor] = []
+	for anchor: BoardAnchor in by_route.get(route.id, []):
+		if _segment_of(layout, route, anchor.km) == route.id:
+			anchor.segment = route.id
+			anchors.append(anchor)
+	for item in shared:
+		var anchor := _copy(item[0] as BoardAnchor)
+		anchor.km = _segment_start_km(layout, route, anchor.segment) + float(item[1])
+		anchor.region = route.region_at_km(anchor.km)
+		anchors.append(anchor)
+	return anchors
+
+
+## Extra anchors (invented stops or places) on the trunk or the tail, each
+## once, as [anchor, km from the start of its stretch]. The first route that
+## lists an id wins.
+static func _shared_anchors(layout: Dictionary, routes: Array[RoutePath], by_route: Dictionary[String, Array]) -> Array[Array]:
 	var shared: Array[Array] = []
 	var ids: Array[String] = []
 	for route in routes:
-		for anchor: BoardAnchor in invented.get(route.id, []):
+		for anchor: BoardAnchor in by_route.get(route.id, []):
 			var segment := _segment_of(layout, route, anchor.km)
 			if segment == route.id or anchor.id in ids:
 				continue
@@ -228,17 +261,21 @@ static func _copy(anchor: BoardAnchor) -> BoardAnchor:
 	copy.pay = anchor.pay
 	copy.segment = anchor.segment
 	copy.invented = anchor.invented
+	copy.place = anchor.place
 	return copy
 
 
 ## Lays the tiles of a board: each real stop, and before it its filler tiles
 ## (times factor, rounded). An invented stop takes the filler tile closest to
 ## its km between the two stops around it; with none free it is reported and
-## skipped.
-static func _lay(route: RoutePath, stops: Array[BoardAnchor], extra: Array[BoardAnchor], factor: float) -> Board:
+## skipped. The places then name the free filler tiles, at their real km: when
+## a gap has more places than free tiles, an even share of them.
+static func _lay(route: RoutePath, stops: Array[BoardAnchor], extra: Array[BoardAnchor], places: Array[BoardAnchor], factor: float) -> Board:
 	var board := Board.new()
 	board.route = route
-	extra.sort_custom(func(a: BoardAnchor, b: BoardAnchor) -> bool: return a.km < b.km)
+	var by_km := func(a: BoardAnchor, b: BoardAnchor) -> bool: return a.km < b.km
+	extra.sort_custom(by_km)
+	places.sort_custom(by_km)
 	var taken: Array[String] = []
 	for stop in stops:
 		taken.append(stop.id)
@@ -251,24 +288,37 @@ static func _lay(route: RoutePath, stops: Array[BoardAnchor], extra: Array[Board
 		if before.segment != after.segment and after.segment == TAIL:
 			segment = before.segment
 		var count := roundi(after.fill * factor)
-		# Slot of each invented stop in this gap, from 0 to count - 1
-		var slots: Dictionary[int, BoardAnchor] = {}
-		var last := -1
+		var own: Array[BoardAnchor] = []
 		for anchor in extra:
 			if anchor.km <= before.km or anchor.km >= after.km:
 				continue
 			var problem := ""
 			if anchor.id in taken:
 				problem = "id '%s' is already on the board" % anchor.id
-			elif last + 1 >= count:
+			elif own.size() >= count:
 				problem = "no free tile between %s and %s" % [before.name, after.name]
 			if not problem.is_empty():
 				push_warning("Invented stop '%s' skipped on %s: %s" % [anchor.name, route.id, problem])
 				continue
-			var slot := roundi((anchor.km - before.km) / (after.km - before.km) * (count + 1)) - 1
-			slot = clampi(slot, last + 1, count - 1)
-			slots[slot] = anchor
+			own.append(anchor)
 			taken.append(anchor.id)
+		var named: Array[BoardAnchor] = []
+		for anchor in places:
+			if anchor.km > before.km and anchor.km < after.km and anchor.id not in taken and not _near_any(anchor, own):
+				named.append(anchor)
+		for anchor in _even_share(named, count - own.size()):
+			own.append(anchor)
+			taken.append(anchor.id)
+		own.sort_custom(by_km)
+		# Slot of each anchor in this gap, from 0 to count - 1, leaving room
+		# for the ones after it
+		var slots: Dictionary[int, BoardAnchor] = {}
+		var last := -1
+		for i in own.size():
+			var anchor := own[i]
+			var slot := roundi((anchor.km - before.km) / (after.km - before.km) * (count + 1)) - 1
+			slot = clampi(slot, last + 1, count - own.size() + i)
+			slots[slot] = anchor
 			last = slot
 		# Known (position, km) points: the stops around and the invented
 		# ones; plain filler tiles are spread evenly between them
@@ -306,7 +356,7 @@ static func _spread(board: Board, layout: Dictionary, factor: float) -> void:
 			left[type] = maxi(roundi(float((counts as Dictionary).get(type, 0)) * factor), 0)
 		var plain: Array[BoardTile] = []
 		for tile in board.tiles:
-			if tile.segment == str(segment) and tile.type == BoardTile.ROAD and tile.name.is_empty():
+			if tile.segment == str(segment) and tile.type == BoardTile.ROAD and (tile.stop_id.is_empty() or tile.place):
 				plain.append(tile)
 		var types: Array[String] = []
 		var wanted := 0
@@ -325,8 +375,28 @@ static func _spread(board: Board, layout: Dictionary, factor: float) -> void:
 			plain[floori((i + 0.5) * plain.size() / types.size())].type = types[i]
 
 
+## Whether a place is within PLACE_GAP_KM of any of the anchors: the
+## invented stop names that spot instead
+static func _near_any(place: BoardAnchor, anchors: Array[BoardAnchor]) -> bool:
+	for anchor in anchors:
+		if absf(anchor.km - place.km) < PLACE_GAP_KM:
+			return true
+	return false
+
+
+## At most count of the anchors, spread evenly along the list, in order
+static func _even_share(anchors: Array[BoardAnchor], count: int) -> Array[BoardAnchor]:
+	if anchors.size() <= count:
+		return anchors
+	var share: Array[BoardAnchor] = []
+	for i in maxi(count, 0):
+		share.append(anchors[floori((i + 0.5) * anchors.size() / count)])
+	return share
+
+
 ## Adds a tile at a km: the anchor's, or plain road (gravel on a gravel
-## stretch) when anchor is null
+## stretch) when anchor is null. A place names a road tile that is still
+## filler.
 static func _add_tile(board: Board, route: RoutePath, anchor: BoardAnchor, km: float, segment: String, counts: Dictionary[String, int]) -> void:
 	var tile := BoardTile.new()
 	tile.index = board.tiles.size()
@@ -343,9 +413,10 @@ static func _add_tile(board: Board, route: RoutePath, anchor: BoardAnchor, km: f
 		tile.wheel = anchor.wheel
 		tile.pay = anchor.pay
 		tile.invented = anchor.invented
+		tile.place = anchor.place
 	else:
 		tile.region = route.region_at_km(km)
-	if tile.type == BoardTile.ROAD and tile.name.is_empty() and route.is_gravel(km):
+	if tile.type == BoardTile.ROAD and (anchor == null or anchor.place) and route.is_gravel(km):
 		tile.type = BoardTile.GRAVEL
 	board.tiles.append(tile)
 

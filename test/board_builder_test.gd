@@ -36,7 +36,9 @@ func test_every_listed_stop_has_its_tile_on_the_road() -> void:
 	assert_str(atalaya.type).is_equal(BoardTile.MANDATORY_STOP)
 	assert_str(atalaya.wheel).is_equal("atalaya")
 	assert_float(atalaya.pos.distance_to(board.route.find_stop("atalaya").pos)).is_less(0.03)
-	assert_object(board.find_tile("quilmes")).is_null()
+	# Quilmes has no stop tile: it only names a filler tile
+	assert_bool(board.find_tile("quilmes").place).is_true()
+	assert_object(board.find_tile("lugones")).is_null()
 
 
 func test_each_route_has_its_mandatory_stop() -> void:
@@ -53,7 +55,7 @@ func test_gravel_only_on_ruta11() -> void:
 	var gravel := BoardBuilder.load_board("ruta11").tiles_of_type(BoardTile.GRAVEL)
 	assert_int(gravel.size()).is_greater_equal(3)
 	for tile in gravel:
-		assert_str(tile.stop_id).is_empty()
+		assert_bool(tile.stop_id.is_empty() or tile.place).is_true()
 
 
 func test_arrival_streets_end_the_board() -> void:
@@ -148,7 +150,7 @@ func test_filler_between_stops_varies() -> void:
 	var gaps: Array[int] = []
 	var plain := 0
 	for tile in board.tiles:
-		if tile.name.is_empty():
+		if tile.stop_id.is_empty() or tile.place:
 			plain += 1
 		elif tile.index > 0:
 			gaps.append(plain)
@@ -174,8 +176,62 @@ func test_luck_and_misfortune_are_spread_per_stretch() -> void:
 	for route_id in boards:
 		for tile in boards[route_id].tiles:
 			if tile.type in BoardTile.SPREAD_TYPES:
-				assert_str(tile.name).is_empty()
+				assert_bool(tile.stop_id.is_empty() or tile.place).is_true()
 				assert_str(tile.deck()).is_equal(tile.type)
+
+
+func test_filler_takes_real_place_names() -> void:
+	var boards := BoardBuilder.load_boards([])
+	var salado := boards["ruta2"].find_tile("rio_salado")
+	assert_object(salado).is_not_null()
+	assert_str(salado.name).is_equal("Río Salado")
+	assert_bool(salado.place).is_true()
+	assert_float(salado.km).is_equal_approx(197.2, 0.01)
+	assert_float(salado.pos.distance_to(boards["ruta2"].route.position_at_km(197.2))).is_less(0.001)
+	# A stop of the route file can be a place: el Pato has no stop tile
+	assert_str(boards["ruta2"].find_tile("el_pato").name).is_equal("El Pato")
+	# Gravel stays gravel with a name
+	assert_str(boards["ruta11"].find_tile("arroyo_villoldo").type).is_equal(BoardTile.GRAVEL)
+	# Shared stretches name the same tiles on both boards
+	assert_int(boards["ruta2"].find_tile("riachuelo").index).is_equal(boards["ruta11"].find_tile("riachuelo").index)
+	assert_str(boards["ruta2"].find_tile("canal_2").key).is_equal(boards["ruta11"].find_tile("canal_2").key)
+	# Most filler gets a name, and places never take a stop's tile
+	for route_id in boards:
+		var named := 0
+		var filler := 0
+		for tile in boards[route_id].tiles:
+			if tile.place:
+				named += 1
+			if tile.place or tile.stop_id.is_empty():
+				filler += 1
+		assert_int(named * 2).override_failure_message("%s: %d of %d" % [route_id, named, filler]).is_greater(filler)
+
+
+func test_quick_game_takes_an_even_share_of_places() -> void:
+	var board := BoardBuilder.load_board("ruta2", [], BoardBuilder.QUICK)
+	var names: Array[String] = []
+	for tile in board.tiles:
+		if tile.place:
+			names.append(tile.name)
+	assert_int(names.size()).is_greater(5)
+	# Chascomús to Castelli: 7 places for 2 tiles in the quick game, the
+	# second and the sixth
+	assert_bool("Adela" in names and "Guerrero" in names).is_true()
+	assert_bool("Arroyo San Felipe" in names or "Lezama" in names).is_false()
+
+
+func test_places_leave_room_for_invented_stops() -> void:
+	# The fixture's stop at km 100 falls among the places from the rotonda to
+	# the Samborombón toll, which has more places than tiles
+	var board := BoardBuilder.load_board("ruta2", ["res://test/fixtures/paradas_ok"])
+	var mirador := board.find_tile("mirador_de_prueba")
+	assert_object(mirador).is_not_null()
+	assert_bool(mirador.place).is_false()
+	var named := 0
+	for i in range(board.find_tile("rotonda_gutierrez").index + 1, board.find_tile("peaje_samborombon").index):
+		if board.tiles[i].place:
+			named += 1
+	assert_int(named).is_equal(5)
 
 
 func test_landing_draws_from_the_stop_or_nothing() -> void:

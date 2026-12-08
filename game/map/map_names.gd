@@ -3,7 +3,8 @@
 ## - far: the start, the mandatory stops, the last region (Pinamar) and the
 ##   route names (these two hide when closer);
 ## - mid (MapStyle.mid_zoom): every tile with a name;
-## - near (MapStyle.near_zoom): towns without a tile, in gray.
+## - near (MapStyle.near_zoom): the places that name filler tiles and the
+##   towns without a tile, in gray.
 ## When two names overlap, the second tries the other side of its place, and
 ## if it still overlaps, it hides.
 class_name MapNames
@@ -56,6 +57,7 @@ func setup(layout: MapLayout, p_style: MapStyle) -> void:
 	style = p_style
 	names.clear()
 	var tile_names: Array[Name] = []
+	var place_names: Array[Name] = []
 	var seen: Dictionary[String, bool] = {}
 	for b in layout.boards.size():
 		var board := layout.boards[b]
@@ -63,6 +65,11 @@ func setup(layout: MapLayout, p_style: MapStyle) -> void:
 			if tile.name.is_empty() or seen.has(tile.stop_id):
 				continue
 			seen[tile.stop_id] = true
+			if tile.place:
+				var place := _name(tile.name, layout.tile_points[b][tile.index], style.minor_label, style.minor_label_size, NEAR)
+				place.gap = style.tile_size(tile.type) + style.label_gap
+				place_names.append(place)
+				continue
 			var entry := _name(tile.name, layout.tile_points[b][tile.index], style.label, style.label_size, MID)
 			entry.gap = style.tile_size(tile.type) + style.label_gap
 			if tile.type in [BoardTile.START, BoardTile.MANDATORY_STOP]:
@@ -88,6 +95,7 @@ func setup(layout: MapLayout, p_style: MapStyle) -> void:
 		route_name.hide_from = NEAR
 		names.append(route_name)
 	names.append_array(tile_names)
+	names.append_array(place_names)
 	for board in layout.boards:
 		for stop in board.route.stops:
 			if seen.has(stop.id) or stop.kind not in MINOR_KINDS:

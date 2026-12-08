@@ -23,6 +23,9 @@ var fill: int
 var segment: String
 ## Whether it comes from content/paradas
 var invented: bool
+## Whether it is a real place that only names a filler tile ("places" in
+## the route file): it takes a free filler tile, never one of a stop
+var place: bool
 
 
 ## Why this anchor can't go on the board, or an empty string if it can

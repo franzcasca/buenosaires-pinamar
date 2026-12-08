@@ -213,9 +213,9 @@ func _show_card(turn: MatchTurn) -> void:
 
 
 ## The title of the card drawn on a tile: the stop's name, or "Suerte" or
-## "Desgracia"
+## "Desgracia" (also on a filler tile named after a place)
 static func card_title(tile: BoardTile) -> String:
-	if not tile.name.is_empty():
+	if not tile.name.is_empty() and not tile.place:
 		return tile.name
 	return "Suerte" if tile.type == BoardTile.LUCK else "Desgracia"
 

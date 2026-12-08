@@ -89,10 +89,16 @@ no entra está en "Más adelante".
   importancia) van antes de cada una. El relleno hace que ir de un punto al
   otro lleve su tiempo y que una tirada no se saltee varios pueblos; va en
   cantidades distintas en cada tramo, para que haya variedad.
-- **Relleno con nombre** (planeado): cada casillero de relleno toma el
-  nombre de un lugar real cercano (pueblo, paraje, arroyo, cruce), si hay
-  uno; si no, sigue sin nombre. Nada inventado. La lista, por tramo, está en
-  `docs/research.md` ("Nombres reales para el relleno").
+- **Relleno con nombre:** cada casillero de relleno toma el nombre de un
+  lugar real cercano (pueblo, paraje, arroyo, cruce), si hay uno, y va en su
+  km real; si no, sigue sin nombre. Nada inventado. Los lugares están en
+  `places` de cada `content/routes/<ruta>.json` (de dónde salen: "Nombres
+  reales para el relleno" en `docs/research.md`). Si un tramo tiene más
+  lugares que casilleros (en el juego rápido, casi siempre), se usa una parte
+  pareja de la lista. Las paradas inventadas tienen prioridad y un lugar a
+  menos de 1 km de una no se usa. El casillero sigue siendo relleno: puede
+  ser ripio, suerte o desgracia. En el mapa su nombre se ve de cerca, en
+  gris.
 - **Más uniones y desvíos** (para decidir): caminos reales que podrían
   sumar bifurcaciones, como la RP 36 de El Pato a Pipinas (pasa de la Ruta 2
   a la Ruta 11 sin ripio), la RP 20 y la RP 58 desde Chascomús, o la Av.
