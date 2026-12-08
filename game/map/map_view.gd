@@ -5,6 +5,10 @@ extends Node2D
 
 ## Scene the back button returns to
 const MAIN_SCENE := "res://game/main.tscn"
+## A tap closer than this to a tile (screen pixels) goes to that tile
+const TAP_REACH := 36.0
+## Seconds between steps of the test dot
+const WALK_STEP := 0.5
 ## Screen pixels kept free around the whole trip: left, top, right, bottom
 ## (the buttons above, the credit below)
 const FIT_INSETS := Vector4(24, 100, 24, 64)
@@ -18,11 +22,16 @@ var layout: MapLayout
 var _lines: Array[Line2D] = []
 var _zoom_drawn := 0.0
 var _position_drawn := Vector2.INF
+var _walk_tile := -1
 
 
 func _ready() -> void:
 	(%Background as ColorRect).color = style.background
 	(%Back as Button).pressed.connect(_on_back_pressed)
+	(%WholeTrip as Button).pressed.connect(fit_all.bind(true))
+	(%Follow as Button).pressed.connect(_on_follow_pressed)
+	(%WalkTimer as Timer).timeout.connect(_on_walk_step)
+	(%Camera as MapCamera).tapped.connect(_on_map_tapped)
 	var boards: Array[Board] = []
 	var credits: Array[String] = []
 	for route_id in BoardBuilder.route_ids():
@@ -52,13 +61,16 @@ func _ready() -> void:
 	tiles.layout = layout
 	tiles.style = style
 	(%Names as MapNames).setup(layout, style)
+	var camera := %Camera as MapCamera
+	camera.area = layout.bounds
+	camera.min_zoom = fit_zoom(get_viewport_rect().size) * 0.8
 	fit_all()
 
 
 func _process(_delta: float) -> void:
 	if layout == null:
 		return
-	var camera := %Camera as Camera2D
+	var camera := %Camera as MapCamera
 	var names := %Names as MapNames
 	if not camera.position.is_equal_approx(_position_drawn):
 		_position_drawn = camera.position
@@ -86,15 +98,73 @@ func fit_zoom(screen: Vector2) -> float:
 	return minf(area.size.x / layout.bounds.size.x, area.size.y / layout.bounds.size.y)
 
 
-## Puts the whole trip in view
-func fit_all() -> void:
-	var camera := %Camera as Camera2D
+## Puts the whole trip in view, gliding there or at once
+func fit_all(glide: bool = false) -> void:
+	var camera := %Camera as MapCamera
+	if layout == null:
+		return
 	var screen := get_viewport_rect().size
 	var zoom := fit_zoom(screen)
-	camera.zoom = Vector2(zoom, zoom)
-	if layout != null:
-		# The trip's center goes to the center of the free area
-		camera.position = layout.bounds.get_center() - (fit_area(screen).get_center() - screen / 2.0) / zoom
+	# The trip's center goes to the center of the free area
+	var center := layout.bounds.get_center() - (fit_area(screen).get_center() - screen / 2.0) / zoom
+	camera.stop_following()
+	if glide:
+		camera.glide_to(center, zoom)
+	else:
+		camera.zoom = Vector2(zoom, zoom)
+		camera.position = center
+
+
+## The map point of the tile drawn closest to a map point, if it is within
+## TAP_REACH screen pixels at this zoom, or Vector2.INF
+func tile_near(map_point: Vector2, zoom: float) -> Vector2:
+	var best := Vector2.INF
+	var best_distance := TAP_REACH / zoom
+	for b in layout.boards.size():
+		for tile in layout.boards[b].tiles:
+			var point := layout.tile_position(b, tile.index, zoom, style.shared_offset)
+			var distance := point.distance_to(map_point)
+			if distance <= best_distance:
+				best = point
+				best_distance = distance
+	return best
+
+
+func _on_map_tapped(map_point: Vector2) -> void:
+	var camera := %Camera as MapCamera
+	var tile := tile_near(map_point, camera.zoom.x)
+	if tile == Vector2.INF:
+		return
+	camera.stop_following()
+	camera.glide_to(tile, maxf(camera.zoom.x * 2.5, style.mid_zoom * 1.5))
+
+
+## Starts or stops the test dot walking the first board, camera following
+func _on_follow_pressed() -> void:
+	var marker := %Marker as MapMarker
+	var camera := %Camera as MapCamera
+	var timer := %WalkTimer as Timer
+	if not timer.is_stopped():
+		timer.stop()
+		marker.visible = false
+		camera.stop_following()
+		(%Follow as Button).text = "Seguir"
+		return
+	_walk_tile = 0
+	marker.position = layout.tile_points[0][0]
+	marker.visible = true
+	camera.glide_to(marker.position, maxf(camera.zoom.x, style.mid_zoom * 1.5))
+	camera.follow(marker)
+	timer.start(WALK_STEP)
+	(%Follow as Button).text = "Parar"
+
+
+func _on_walk_step() -> void:
+	_walk_tile += 1
+	if _walk_tile >= layout.boards[0].size():
+		_on_follow_pressed()
+		return
+	(%Marker as MapMarker).position = layout.tile_points[0][_walk_tile]
 
 
 func _on_back_pressed() -> void:
