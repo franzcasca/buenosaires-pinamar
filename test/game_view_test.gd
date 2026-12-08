@@ -71,8 +71,12 @@ func test_gravel_shows_on_the_sign_and_after_the_roll() -> void:
 	var race := _race(["ruta11", "ruta2"])
 	var gravel := race.players[0].board.tiles_of_type(BoardTile.GRAVEL)[0]
 	race.players[0].tile = gravel.index
+	race.cards.gravel_signs = ["Pronto se pavimenta."]
 	var game := _game(race)
 	assert_str(game.traffic_text()).is_equal("Tránsito normal. Ripio: −1 al dado")
+	var road_sign := game.get_node("%GravelSign") as Label
+	assert_bool(road_sign.visible).is_true()
+	assert_str(road_sign.text).is_equal("«Pronto se pavimenta.»")
 	var turn := race.move_current(2)
 	turn.roll = 3
 	turn.change = -1
@@ -80,6 +84,8 @@ func test_gravel_shows_on_the_sign_and_after_the_roll() -> void:
 	game.show_turn(turn)
 	game.finish_move()
 	assert_str((game.get_node("%Said") as Label).text).starts_with("P0 sacó 3, −1 por el ripio: avanza 2")
+	# P1 is on the Ruta 2, with no gravel
+	assert_bool(road_sign.visible).is_false()
 
 
 func test_the_car_hops_one_tile_at_a_time() -> void:

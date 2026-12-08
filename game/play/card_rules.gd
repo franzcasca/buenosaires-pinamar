@@ -1,7 +1,8 @@
 ## The cards of the game (GDD, "Casilleros" and "Cartas"), from CSV files
 ## of content/: the deck of each luck, misfortune and stop tile
 ## (tarjetas.csv), the hand cards (cartas.csv) and why a toll could not be
-## paid (peaje.csv). Each file is read from the last folder of the list
+## paid (peaje.csv), and the road-work signs of the gravel (ripio.csv),
+## which promise paving that never comes. Each file is read from the last folder of the list
 ## that has it, so one in content/private replaces the generic one. A card
 ## is not drawn in advance: it is picked when a car lands, for whoever
 ## lands, with the hidden catch-up in its weight. A wrong card is warned
@@ -17,6 +18,8 @@ const TILE_FILE := "tarjetas.csv"
 const HAND_FILE := "cartas.csv"
 ## Why a toll could not be paid: motivo
 const TOLL_FILE := "peaje.csv"
+## Road-work signs on the gravel: frase
+const GRAVEL_FILE := "ripio.csv"
 ## Deck of the luck tiles
 const LUCK := BoardTile.LUCK_DECK
 ## Deck of the misfortune tiles
@@ -34,6 +37,8 @@ var decks: Dictionary[String, Array] = {}
 var hand: Dictionary[String, HandCard] = {}
 ## Why a toll could not be paid, one picked each time
 var toll_fails: Array[String] = []
+## Road-work signs on the gravel, one picked each time
+var gravel_signs: Array[String] = []
 
 
 ## Reads the cards files, each from the last of these folders that has it
@@ -70,6 +75,11 @@ static func load_rules(dirs: Array[String] = DIRS) -> CardRules:
 		var text := str(row.get("motivo", ""))
 		if not text.is_empty():
 			rules.toll_fails.append(text)
+	table = CsvTable.load_last(dirs, GRAVEL_FILE)
+	for row in table.rows:
+		var text := str(row.get("frase", "")).strip_edges()
+		if not text.is_empty():
+			rules.gravel_signs.append(text)
 	return rules
 
 
@@ -133,3 +143,11 @@ func toll_fail(rng: RandomNumberGenerator) -> String:
 	if toll_fails.is_empty():
 		return "No le alcanza."
 	return toll_fails[rng.randi_range(0, toll_fails.size() - 1)]
+
+
+## A road-work sign of the gravel, a different one each time it can;
+## empty without signs
+func gravel_sign(rng: RandomNumberGenerator) -> String:
+	if gravel_signs.is_empty():
+		return ""
+	return gravel_signs[rng.randi_range(0, gravel_signs.size() - 1)]

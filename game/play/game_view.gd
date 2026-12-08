@@ -60,6 +60,11 @@ var _card_seen := false
 ## Whether the second card of the turn (the bathroom) was already shown
 var _extra_seen := false
 var _starts: Array[StartPlace] = []
+## Picks the gravel signs, apart from the race's dice
+var _sign_rng := RandomNumberGenerator.new()
+## Player and tile the gravel sign was picked for, and the sign
+var _sign_key := Vector2i(-1, -1)
+var _sign := ""
 ## The hand card shown big, or null
 var _hand_card: HandCard
 
@@ -96,6 +101,7 @@ func _ready() -> void:
 	(%ForkPanel as Control).visible = false
 	_show_train()
 	_place_tokens()
+	_sign_rng.randomize()
 	_show_sign("")
 
 
@@ -514,6 +520,20 @@ func traffic_text() -> String:
 	return text
 
 
+## The road-work sign over the gravel the car of the player whose turn it
+## is stands on, like "«Pronto se pavimenta.»", the same one while it
+## stays on that tile; empty off the gravel or without signs
+func gravel_sign_text() -> String:
+	if race.tile_change() == 0:
+		return ""
+	var key := Vector2i(race.current, race.current_player().tile)
+	if key != _sign_key:
+		_sign_key = key
+		var text := race.cards.gravel_sign(_sign_rng)
+		_sign = "«%s»" % text if not text.is_empty() else ""
+	return _sign
+
+
 ## Names joined for a sentence, like "Ana, Beto y Caro"
 static func and_list(names: Array[String]) -> String:
 	if names.size() < 2:
@@ -652,6 +672,9 @@ func _show_sign(said: String, with_skipped: bool = true) -> void:
 	(%Said as Label).visible = not said.is_empty()
 	(%TurnLabel as Label).text = "Le toca a %s" % player.name
 	(%Traffic as Label).text = traffic_text()
+	var road_sign := gravel_sign_text()
+	(%GravelSign as Label).text = road_sign
+	(%GravelSign as Label).visible = not road_sign.is_empty()
 	var toll := %Toll as Label
 	toll.visible = race.at_toll()
 	if toll.visible:

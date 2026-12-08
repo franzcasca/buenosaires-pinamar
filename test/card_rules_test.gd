@@ -31,6 +31,7 @@ func test_the_cards_of_content_load() -> void:
 		assert_bool(rules.has_deck(wheel)).override_failure_message("No deck '%s'" % wheel).is_true()
 	assert_array(rules.hand.keys()).contains(["atajo", "termo", "auxilio", "plata", "pinchadura", "pis", "atasco"])
 	assert_bool(rules.toll_fails.is_empty()).is_false()
+	assert_bool(rules.gravel_signs.is_empty()).is_false()
 
 
 func test_wrong_cards_are_skipped() -> void:
@@ -43,6 +44,10 @@ func test_wrong_cards_are_skipped() -> void:
 	assert_array(rules.hand.keys()).is_equal(["plata"])
 	assert_str(rules.hand["plata"].name).is_equal("Plata de {acompañante}")
 	assert_array(rules.toll_fails).is_equal(["Uno"])
+	# Blank rows are left out
+	assert_array(rules.gravel_signs).is_equal(["Pronto"])
+	assert_str(rules.gravel_sign(_rng(1))).is_equal("Pronto")
+	assert_str(CardRules.new().gravel_sign(_rng(1))).is_empty()
 
 
 func test_spanish_words_become_effects() -> void:
