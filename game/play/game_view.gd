@@ -146,6 +146,24 @@ func token_base(token: PlayerToken, at_tile: int) -> Vector2:
 	return map.layout.tile_position(b, at_tile, zoom, map.style.shared_offset)
 
 
+## The traffic of the player whose turn it is and what it does to the die
+## where their car is, like "Tránsito cargado: −1 al dado"
+func traffic_text() -> String:
+	var level := race.current_player().traffic()
+	var text := "Tránsito %s" % race.departures.level_name(level)
+	var change := race.die_change()
+	if change != 0:
+		return "%s: %s al dado" % [text, signed(change)]
+	if level != DepartureRules.NORMAL:
+		return "%s, ya sin efecto" % text
+	return text
+
+
+## A change to the die with its sign, like "+1" or "−1"
+static func signed(change: int) -> String:
+	return ("+%d" if change > 0 else "−%d") % absi(change)
+
+
 func _start_hops() -> void:
 	(%DiePanel as Control).visible = false
 	_hops = _turn.path.duplicate()
@@ -165,6 +183,8 @@ func _end_move() -> void:
 		return
 	var tile := player.board.tiles[player.tile]
 	var said := "%s sacó %d" % [player.name, turn.roll]
+	if turn.change != 0:
+		said += ", %s por el tránsito: avanza %d" % [signed(turn.change), turn.path.size()]
 	if tile.type == BoardTile.MANDATORY_STOP:
 		said += " y se frena en %s: parada obligatoria." % tile.name
 	elif not tile.name.is_empty():
@@ -180,6 +200,7 @@ func _show_sign(said: String) -> void:
 	(%Said as Label).text = said
 	(%Said as Label).visible = not said.is_empty()
 	(%TurnLabel as Label).text = "Le toca a %s" % player.name
+	(%Traffic as Label).text = traffic_text()
 	var face := %TurnFace as FaceIcon
 	face.color = player.color
 	face.photo = Faces.texture(player.face)

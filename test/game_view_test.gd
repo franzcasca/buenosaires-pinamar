@@ -47,6 +47,26 @@ func test_a_turn_moves_the_car_and_passes_the_phone() -> void:
 	assert_bool((game.get_node("%RollButton") as Button).disabled).is_false()
 
 
+func test_traffic_shows_on_the_sign_and_after_the_roll() -> void:
+	var race := _race(["ruta2", "ruta11"])
+	var jam := Departure.new()
+	jam.level = DepartureRules.JAMMED
+	race.players[0].departure = jam
+	var game := _game(race)
+	assert_str((game.get_node("%Traffic") as Label).text).is_equal("Tránsito atascado: −1 al dado")
+	var turn := race.move_current(3)
+	turn.roll = 4
+	turn.change = -1
+	game.show_turn(turn)
+	game.finish_move()
+	assert_str((game.get_node("%Said") as Label).text).starts_with("P0 sacó 4, −1 por el tránsito: avanza 3")
+	assert_str((game.get_node("%Traffic") as Label).text).is_equal("Tránsito normal")
+	# Past the road, the jam is over
+	race.current = 0
+	race.players[0].tile = race.players[0].board.find_tile("general_madariaga").index
+	assert_str(game.traffic_text()).is_equal("Tránsito atascado, ya sin efecto")
+
+
 func test_the_car_hops_one_tile_at_a_time() -> void:
 	var game := _game(_race(["ruta2"]))
 	game.show_turn(game.race.move_current(3))
