@@ -1,11 +1,13 @@
 ## A race in progress: the players, whose turn it is and who won. Each turn
 ## rolls the die (with the hidden catch-up, the player's traffic and the
-## gravel under the car), moves
-## the car tile by tile and stops it at a mandatory stop, a toll or the fork.
-## A car reaches the house with steps to spare or not. The race ends with the
-## round where the first car arrives: the players after it still play, and
-## whoever else arrives ties. At the fork the player picks a route before
-## the turn passes; they go on along it next turn. At a toll the player first rolls to pay (with the
+## gravel under the car), moves the car tile by tile and stops it at a
+## mandatory stop, a toll or the fork. Where the car stops, a luck,
+## misfortune or stop tile draws a card (CardRules) that may move it, make it
+## lose a turn, roll again or give a hand card. A car reaches the house with
+## steps to spare or not. The race ends with the round where the first car
+## arrives: the players after it still play, and whoever else arrives ties.
+## At the fork the player picks a route before the turn passes; they go on
+## along it next turn. At a toll the player first rolls to pay (with the
 ## catch-up, without traffic): with the toll's value or more they roll again
 ## and move on in the same turn; with less, the car stays and the turn
 ## passes.
@@ -28,6 +30,10 @@ var winners: Array[int] = []
 var catch_up: CatchUp
 ## The departure rules: how each player's traffic changes the die
 var departures: DepartureRules
+## The cards drawn on landing and dealt to the hands
+var cards: CardRules
+## Players who lost the turn that just went by, in order
+var skipped: Array[int] = []
 ## The dice
 var rng := RandomNumberGenerator.new()
 ## What a gravel tile adds to the die of a car on it
@@ -40,12 +46,13 @@ var _over := false
 ## p_boards are the routes to pick from at the fork; empty takes the boards
 ## of the players who already have a route. A player without a route rides
 ## the shortest board until the fork.
-static func create(p_players: Array[Player], p_catch_up: CatchUp = null, p_departures: DepartureRules = null, p_boards: Dictionary[String, Board] = {}) -> Match:
+static func create(p_players: Array[Player], p_catch_up: CatchUp = null, p_departures: DepartureRules = null, p_boards: Dictionary[String, Board] = {}, p_cards: CardRules = null) -> Match:
 	var race := Match.new()
 	race.players = p_players
 	race.gravel_change = load_gravel_change()
 	race.catch_up = p_catch_up if p_catch_up != null else CatchUp.load_rules()
 	race.departures = p_departures if p_departures != null else DepartureRules.load_rules()
+	race.cards = p_cards if p_cards != null else CardRules.load_rules()
 	race.rng.randomize()
 	race.boards = p_boards.duplicate()
 	if race.boards.is_empty():
@@ -187,8 +194,10 @@ func take_turn() -> MatchTurn:
 	return turn
 
 
-## Moves the current player this many tiles and passes the turn, unless the
-## car stops at the fork without a route
+## Moves the current player this many tiles; where the car stops, a luck,
+## misfortune or stop tile draws a card for them and does what it says. Then
+## the turn passes, unless the car stops at the fork without a route or the
+## card rolls again.
 func move_current(steps: int) -> MatchTurn:
 	var turn := MatchTurn.new()
 	turn.player = current
@@ -196,34 +205,103 @@ func move_current(steps: int) -> MatchTurn:
 	if is_over():
 		return turn
 	var player := current_player()
+	_walk(steps, turn.path, turn)
+	if not turn.at_fork and not player.arrived():
+		_land(turn)
+	if player.arrived():
+		winners.append(current)
+		turn.won = true
+	if not turn.at_fork and not turn.roll_again:
+		_pass_turn()
+	return turn
+
+
+## Moves the current car forward up to steps tiles, adding each to path. A
+## mandatory stop, a toll or the fork without a route holds it.
+func _walk(steps: int, path: Array[int], turn: MatchTurn) -> void:
+	var player := current_player()
 	var last := player.board.size() - 1
 	for step in steps:
 		if player.tile >= last:
 			break
 		player.tile += 1
-		turn.path.append(player.tile)
+		path.append(player.tile)
 		var type := player.board.tiles[player.tile].type
 		if type == BoardTile.MANDATORY_STOP or type == BoardTile.TOLL or (type == BoardTile.FORK and not player.has_route()):
 			turn.held = step < steps - 1
 			turn.at_fork = type == BoardTile.FORK
 			break
-	if player.arrived():
-		winners.append(current)
-		turn.won = true
-	if not turn.at_fork:
-		_pass_turn()
-	return turn
 
 
-## Gives the turn to the next player who is still on the road. Once someone
-## has arrived, the race ends when the round does.
+## Moves the current car back up to steps tiles, adding each to path. It
+## never goes back onto a toll or the fork, nor behind them.
+func _walk_back(steps: int, path: Array[int]) -> void:
+	var player := current_player()
+	for _step in steps:
+		if player.tile <= 0:
+			break
+		var type := player.board.tiles[player.tile - 1].type
+		if type == BoardTile.TOLL or type == BoardTile.FORK:
+			break
+		player.tile -= 1
+		path.append(player.tile)
+
+
+## Draws the card of the tile the current car stopped on, if it has one, and
+## does what it says
+func _land(turn: MatchTurn) -> void:
+	var player := current_player()
+	var tile := player.board.tiles[player.tile]
+	var deck := tile.deck()
+	if deck.is_empty() or cards == null:
+		return
+	var decks: Array[String] = [deck]
+	if deck == CardRules.MISFORTUNE and player.traffic() == DepartureRules.JAMMED \
+			and departures.die_change(DepartureRules.JAMMED, player.board.route.id, tile.region) != 0:
+		decks.append(CardRules.JAMMED)
+	var tilt := catch_up.tilt(current, trip_left())
+	var card := cards.draw(decks, rng, catch_up, tilt)
+	if card == null:
+		return
+	turn.card = card
+	turn.card_text = CardRules.say(card.text, player, rng)
+	match card.effect:
+		TileCard.MOVE:
+			if card.value > 0:
+				_walk(card.value, turn.card_path, turn)
+			else:
+				_walk_back(-card.value, turn.card_path)
+		TileCard.LOSE_TURN:
+			turn.guarded = player.take_guard(card.cause)
+			if turn.guarded == null:
+				player.lost_turns += 1
+				turn.lost_turn = true
+		TileCard.ROLL_AGAIN:
+			turn.roll_again = true
+		TileCard.CARD:
+			var gained := cards.deal(rng, catch_up, tilt, card.card)
+			if gained != null:
+				turn.gained = gained.dealt(CardRules.say(gained.name, player, rng))
+				turn.hand_full = not player.take_card(turn.gained)
+
+
+
+## Gives the turn to the next player who is still on the road; one who lost
+## a turn skips it (and lands in skipped). Once someone has arrived, the race
+## ends when the round does.
 func _pass_turn() -> void:
-	for i in players.size():
+	skipped.clear()
+	for i in players.size() * 2 + 1:
 		current += 1
 		if current >= players.size():
 			current = 0
 			if not winners.is_empty():
 				_over = true
 				return
-		if current not in winners:
-			return
+		if current in winners:
+			continue
+		if players[current].lost_turns > 0:
+			players[current].lost_turns -= 1
+			skipped.append(current)
+			continue
+		return

@@ -12,7 +12,7 @@ func _race(routes: Array[String]) -> Match:
 	var players: Array[Player] = []
 	for route_id in routes:
 		players.append(_player(route_id, route_id))
-	return Match.create(players, CatchUp.new())
+	return Match.create(players, CatchUp.new(), null, {}, CardRules.new())
 
 
 func test_everyone_starts_at_zona_norte() -> void:
@@ -182,7 +182,7 @@ func _open_race(count: int) -> Match:
 		var player := Player.new()
 		player.name = "P%d" % i
 		players.append(player)
-	return Match.create(players, CatchUp.new(), null, BoardBuilder.load_boards())
+	return Match.create(players, CatchUp.new(), null, BoardBuilder.load_boards(), CardRules.new())
 
 
 func test_without_a_route_cars_ride_the_shortest_board() -> void:

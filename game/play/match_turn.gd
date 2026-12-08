@@ -23,6 +23,22 @@ var toll_pay: int
 var toll_roll: int
 ## Whether the car stopped at the fork and its player has to pick a route
 var at_fork: bool
+## Card drawn where the car stopped, or null
+var card: TileCard
+## Its text as shown, with the names in it
+var card_text: String
+## Tiles the card moved the car through, in order, after path
+var card_path: Array[int] = []
+## Whether the card lets the player roll again
+var roll_again: bool
+## Whether the card made the player lose their next turn
+var lost_turn: bool
+## Hand card that saved the lost turn, used up; or null
+var guarded: HandCard
+## Hand card the card gave, or null
+var gained: HandCard
+## Whether the hand was full and the card given was left
+var hand_full: bool
 ## Whether this turn reached the house and won
 var won: bool
 
@@ -32,6 +48,8 @@ func stuck_at_toll() -> bool:
 	return toll_pay > 0 and toll_roll < toll_pay
 
 
-## Tile where the car ended
+## Tile where the car ended, after the card moved it; -1 when it did not move
 func last_tile() -> int:
+	if not card_path.is_empty():
+		return card_path[card_path.size() - 1]
 	return path[path.size() - 1] if not path.is_empty() else -1

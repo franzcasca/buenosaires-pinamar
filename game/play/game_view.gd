@@ -2,7 +2,9 @@
 ## phone goes to the right hands; the die rolls, the car hops tile by tile with
 ## the camera behind it (a tap ends the move at once), a mandatory stop holds
 ## it, the fork holds it until its player picks a route (Ruta 2, Ruta 11, or
-## the train, greyed out) and the first car at the house wins.
+## the train, greyed out) and the first car at the house wins. Where the
+## car stops it may draw a card: it shows over the map until "Seguir", then
+## the car moves if the card says so.
 class_name GameView
 extends Node2D
 
@@ -45,6 +47,8 @@ var _turn: MatchTurn
 ## Tiles of the turn still to hop
 var _hops: Array[int] = []
 var _roll_tween: Tween
+## Whether the card of the turn being shown was already shown
+var _card_seen := false
 var _starts: Array[StartPlace] = []
 
 
@@ -71,6 +75,8 @@ func _ready() -> void:
 	(%WinPanel as Control).visible = false
 	(%DiePanel as Control).visible = false
 	(%SkipArea as Control).visible = false
+	(%CardPanel as Control).visible = false
+	(%CardOk as Button).pressed.connect(close_card)
 	(%ForkPanel as Control).visible = false
 	_show_train()
 	_place_tokens()
@@ -100,7 +106,7 @@ func _process(delta: float) -> void:
 			token.hop = 0.0
 			token.hop_to = -1
 			if _hops.is_empty():
-				_end_move()
+				_hops_done()
 	_place_tokens()
 
 
@@ -153,18 +159,90 @@ func _spin_die(face: int) -> void:
 	_roll_tween.tween_interval(SHOW_ROLL_TIME)
 
 
-## Ends the move shown at once: the car jumps to where it stops
+## Ends the move shown at once: the car jumps to where it stops (or, when
+## it drew a card, to where it drew it, and the card shows)
 func finish_move() -> void:
-	if _turn == null:
+	if _turn == null or (%CardPanel as Control).visible:
 		return
 	if _roll_tween != null:
 		_roll_tween.kill()
 	var token := tokens[_turn.player]
-	token.tile = _turn.last_tile() if not _turn.path.is_empty() else token.tile
+	var path := _turn.card_path if _card_seen else _turn.path
+	if not path.is_empty():
+		token.tile = path[path.size() - 1]
 	token.hop = 0.0
 	token.hop_to = -1
 	_hops.clear()
-	_end_move()
+	_hops_done()
+
+
+## Closes the card and moves the car as it says
+func close_card() -> void:
+	if _turn == null or not (%CardPanel as Control).visible:
+		return
+	(%CardPanel as Control).visible = false
+	(%SkipArea as Control).visible = true
+	_hops = _turn.card_path.duplicate()
+	if _hops.is_empty():
+		_end_move()
+
+
+## After the car hops its path: the card it drew, if any and not shown yet,
+## or the end of the move
+func _hops_done() -> void:
+	if _turn.card != null and not _card_seen:
+		_show_card(_turn)
+	else:
+		_end_move()
+
+
+## The card the car drew, over the map, until "Seguir"
+func _show_card(turn: MatchTurn) -> void:
+	_card_seen = true
+	(%SkipArea as Control).visible = false
+	var player := race.players[turn.player]
+	var tile := player.board.tiles[turn.path[turn.path.size() - 1]]
+	var title := %CardTitle as Label
+	title.text = card_title(tile)
+	title.add_theme_color_override("font_color", map.style.tile_color(tile.type).darkened(0.25))
+	(%CardText as Label).text = turn.card_text
+	var effect := card_effect_text(turn)
+	(%CardEffect as Label).text = effect
+	(%CardEffect as Label).visible = not effect.is_empty()
+	(%CardPanel as Control).visible = true
+
+
+## The title of the card drawn on a tile: the stop's name, or "Suerte" or
+## "Desgracia"
+static func card_title(tile: BoardTile) -> String:
+	if not tile.name.is_empty():
+		return tile.name
+	return "Suerte" if tile.type == BoardTile.LUCK else "Desgracia"
+
+
+## What the card of a turn did, in a short line; empty when it did nothing
+static func card_effect_text(turn: MatchTurn) -> String:
+	if turn.card == null:
+		return ""
+	match turn.card.effect:
+		TileCard.MOVE:
+			var moved := turn.card_path.size()
+			if moved == 0:
+				return "No se mueve."
+			return ("Avanza %d." if turn.card.value > 0 else "Vuelve %d.") % moved
+		TileCard.LOSE_TURN:
+			if turn.guarded != null:
+				return "%s lo salva: no pierde el turno." % turn.guarded.name
+			return "Pierde el próximo turno."
+		TileCard.ROLL_AGAIN:
+			return "¡Tira de nuevo!"
+		TileCard.CARD:
+			if turn.gained == null:
+				return ""
+			if turn.hand_full:
+				return "Gana %s, pero ya tiene %d cartas." % [turn.gained.name, Player.HAND_SIZE]
+			return "Gana la carta %s." % turn.gained.name
+	return ""
 
 
 ## Where a car rests on its tile, before spreading cars that share it
@@ -210,12 +288,13 @@ func _start_hops() -> void:
 	(%DiePanel as Control).visible = false
 	_hops = _turn.path.duplicate()
 	if _hops.is_empty():
-		_end_move()
+		_hops_done()
 
 
 func _end_move() -> void:
 	var turn := _turn
 	_turn = null
+	_card_seen = false
 	(%SkipArea as Control).visible = false
 	(%DiePanel as Control).visible = false
 	camera().stop_following()
@@ -248,6 +327,9 @@ func _end_move() -> void:
 		said += " y está en %s." % tile.name
 	else:
 		said += "."
+	var effect := card_effect_text(turn)
+	if not effect.is_empty():
+		said += " " + effect
 	if turn.at_fork:
 		_show_fork(said)
 	else:
@@ -257,6 +339,8 @@ func _end_move() -> void:
 ## The sign for the player whose turn it is, under what just happened
 func _show_sign(said: String) -> void:
 	var player := race.current_player()
+	for index in race.skipped:
+		said += ("\n" if not said.is_empty() else "") + "%s pierde este turno." % race.players[index].name
 	(%Said as Label).text = said
 	(%Said as Label).visible = not said.is_empty()
 	(%TurnLabel as Label).text = "Le toca a %s" % player.name

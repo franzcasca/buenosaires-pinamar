@@ -1,0 +1,122 @@
+extends GdUnitTestSuite
+## What the cards drawn on landing do in a race
+
+
+## A race on Ruta 2 whose only card, in every deck it is given, is this one
+func _race(count: int, entry: Dictionary, deck_names: Array[String] = [CardRules.LUCK]) -> Match:
+	var rules := CardRules.load_rules()
+	for deck_name in rules.decks:
+		rules.decks[deck_name] = []
+	var card := TileCard.from_entry(entry)
+	for deck_name in deck_names:
+		rules.decks[deck_name] = [card]
+	var players: Array[Player] = []
+	for i in count:
+		var player := Player.new()
+		player.name = "P%d" % i
+		player.take_route(BoardBuilder.load_board("ruta2"))
+		players.append(player)
+	return Match.create(players, CatchUp.new(), null, {}, rules)
+
+
+## Puts the current car one tile before a tile of this type past the fork,
+## and returns that tile
+func _before(race: Match, type: String) -> int:
+	var player := race.current_player()
+	var fork := player.board.fork_tile().index
+	var tiles := player.board.tiles
+	for tile in tiles:
+		if tile.index > fork + 1 and tile.type == type:
+			player.tile = tile.index - 1
+			return tile.index
+	return -1
+
+
+func test_a_luck_card_moves_the_car_on() -> void:
+	var race := _race(1, {"text": "Atajo", "kind": "good", "effect": "move", "value": 2})
+	var luck := _before(race, BoardTile.LUCK)
+	var turn := race.move_current(1)
+	assert_array(turn.path).is_equal([luck])
+	assert_str(turn.card_text).is_equal("Atajo")
+	assert_array(turn.card_path).is_equal([luck + 1, luck + 2])
+	assert_int(turn.last_tile()).is_equal(luck + 2)
+	assert_int(race.players[0].tile).is_equal(luck + 2)
+
+
+func test_going_back_stops_after_the_fork() -> void:
+	var race := _race(1, {"text": "Atrás", "kind": "bad", "effect": "move", "value": -5}, [CardRules.MISFORTUNE])
+	var fork := race.players[0].board.fork_tile().index
+	race.players[0].board.tiles[fork + 2].type = BoardTile.MISFORTUNE
+	race.players[0].tile = fork + 1
+	var turn := race.move_current(1)
+	assert_array(turn.card_path).is_equal([fork + 1])
+
+
+func test_a_lost_turn_is_skipped_next_round() -> void:
+	var race := _race(2, {"text": "Cola", "kind": "bad", "effect": "lose_turn", "cause": "wait"}, [CardRules.MISFORTUNE])
+	_before(race, BoardTile.MISFORTUNE)
+	var turn := race.move_current(1)
+	assert_bool(turn.lost_turn).is_true()
+	assert_int(race.current).is_equal(1)
+	race.move_current(1)
+	# P0 skips: P1 plays again
+	assert_int(race.current).is_equal(1)
+	assert_array(race.skipped).is_equal([0])
+	race.move_current(1)
+	assert_int(race.current).is_equal(0)
+	assert_array(race.skipped).is_empty()
+
+
+func test_a_guard_card_saves_the_turn() -> void:
+	var race := _race(2, {"text": "Cola", "kind": "bad", "effect": "lose_turn", "cause": "wait"}, [CardRules.MISFORTUNE])
+	var flask := race.cards.hand["flask"].dealt("Termo lleno")
+	var spare := race.cards.hand["spare"].dealt("Rueda de auxilio")
+	race.players[0].hand.append_array([spare, flask])
+	_before(race, BoardTile.MISFORTUNE)
+	var turn := race.move_current(1)
+	assert_bool(turn.lost_turn).is_false()
+	assert_object(turn.guarded).is_same(flask)
+	assert_array(race.players[0].hand).is_equal([spare])
+	assert_int(race.players[0].lost_turns).is_equal(0)
+
+
+func test_roll_again_keeps_the_turn() -> void:
+	var race := _race(2, {"text": "De nuevo", "kind": "good", "effect": "roll_again"})
+	_before(race, BoardTile.LUCK)
+	var turn := race.move_current(1)
+	assert_bool(turn.roll_again).is_true()
+	assert_int(race.current).is_equal(0)
+
+
+func test_a_card_gives_money_with_a_companion_name() -> void:
+	var race := _race(1, {"text": "Plata", "kind": "good", "effect": "card", "card": "money"})
+	var tomi := Character.new()
+	tomi.name = "Tomi"
+	race.players[0].companions.append(tomi)
+	var luck := _before(race, BoardTile.LUCK)
+	var turn := race.move_current(1)
+	assert_str(turn.gained.name).is_equal("Plata de Tomi")
+	assert_array(race.players[0].hand).is_equal([turn.gained])
+	# With a full hand the card is left
+	for i in 2:
+		race.players[0].hand.append(race.cards.hand["shortcut"])
+	race.players[0].tile = luck - 1
+	turn = race.move_current(1)
+	assert_bool(turn.hand_full).is_true()
+	assert_int(race.players[0].hand.size()).is_equal(Player.HAND_SIZE)
+
+
+func test_the_jam_card_only_for_who_left_in_a_jam_near_town() -> void:
+	var race := _race(2, {"text": "Atascado", "kind": "bad", "effect": "lose_turn", "cause": "wait"}, [CardRules.JAMMED])
+	var jam := Departure.new()
+	jam.level = DepartureRules.JAMMED
+	race.players[0].departure = jam
+	var trunk := race.players[0].board.tiles_of_type(BoardTile.MISFORTUNE)[0].index
+	race.players[0].tile = trunk - 1
+	assert_object(race.move_current(1).card).is_not_null()
+	race.players[1].tile = trunk - 1
+	assert_object(race.move_current(1).card).is_null()
+	# Far from town the jam is over
+	race.current = 0
+	race.players[0].tile = race.players[0].board.tiles_of_type(BoardTile.MISFORTUNE)[-1].index - 1
+	assert_object(race.move_current(1).card).is_null()

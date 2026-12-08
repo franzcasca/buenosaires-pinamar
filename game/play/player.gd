@@ -2,6 +2,9 @@
 class_name Player
 extends RefCounted
 
+## Most cards in a hand
+const HAND_SIZE := 3
+
 ## Name shown on the turn sign
 var name: String
 ## Id of who they are in content/personajes.json, empty without one
@@ -25,6 +28,10 @@ var board: Board
 var tile := 0
 ## How they left home, or null for normal traffic
 var departure: Departure
+## Cards they keep, up to Player.HAND_SIZE
+var hand: Array[HandCard] = []
+## Turns they still have to skip
+var lost_turns := 0
 
 
 ## Puts them on the board of a route, on the same tile
@@ -51,3 +58,21 @@ func tiles_left() -> int:
 ## Whether they reached the house
 func arrived() -> bool:
 	return tile >= board.size() - 1
+
+
+## Keeps a card in the hand; false (and nothing changes) when it is full
+func take_card(card: HandCard) -> bool:
+	if hand.size() >= HAND_SIZE:
+		return false
+	hand.append(card)
+	return true
+
+
+## Uses up a held card that guards against losing a turn for this cause,
+## like "wait"; null when there is none
+func take_guard(cause: String) -> HandCard:
+	for card in hand:
+		if card.effect == HandCard.GUARD and card.cause == cause and not cause.is_empty():
+			hand.erase(card)
+			return card
+	return null

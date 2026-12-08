@@ -16,7 +16,7 @@ func _race(routes: Array[String]) -> Match:
 		player.color = Faces.color(i)
 		player.take_route(BoardBuilder.load_board(routes[i]))
 		players.append(player)
-	return Match.create(players, CatchUp.new())
+	return Match.create(players, CatchUp.new(), null, {}, CardRules.new())
 
 
 func test_opens_a_demo_race_without_setup() -> void:
@@ -148,7 +148,7 @@ func _open_race(count: int) -> Match:
 		player.name = "P%d" % i
 		player.color = Faces.color(i)
 		players.append(player)
-	return Match.create(players, CatchUp.new(), null, BoardBuilder.load_boards())
+	return Match.create(players, CatchUp.new(), null, BoardBuilder.load_boards(), CardRules.new())
 
 
 func test_the_fork_asks_for_a_route_then_passes_the_phone() -> void:
@@ -267,3 +267,52 @@ func test_nine_switches_the_car_and_the_face_bubble() -> void:
 	assert_bool(PlayerToken.show_car).is_false()
 	game.toggle_pieces()
 	assert_bool(PlayerToken.show_car).is_true()
+
+
+## A race on Ruta 2 whose every luck card is this one, with P0 one tile
+## before the first luck tile past the fork; returns that tile in meta "luck"
+func _card_race(entry: Dictionary) -> Match:
+	var race := _race(["ruta2", "ruta2"])
+	race.cards = CardRules.load_rules()
+	race.cards.decks[CardRules.LUCK] = [TileCard.from_entry(entry)]
+	var board := race.players[0].board
+	for tile in board.tiles:
+		if tile.index > board.fork_tile().index + 1 and tile.type == BoardTile.LUCK:
+			race.players[0].tile = tile.index - 1
+			race.set_meta("luck", tile.index)
+			break
+	return race
+
+
+func test_a_card_shows_then_moves_the_car() -> void:
+	var race := _card_race({"text": "Atajo de {jugador}", "kind": "good", "effect": "move", "value": 2})
+	var luck: int = race.get_meta("luck")
+	var game := _game(race)
+	game.show_turn(race.move_current(1))
+	game.finish_move()
+	assert_bool((game.get_node("%CardPanel") as Control).visible).is_true()
+	assert_str((game.get_node("%CardTitle") as Label).text).is_equal("Suerte")
+	assert_str((game.get_node("%CardText") as Label).text).is_equal("Atajo de P0")
+	assert_str((game.get_node("%CardEffect") as Label).text).is_equal("Avanza 2.")
+	assert_int(game.tokens[0].tile).is_equal(luck)
+	# A tap does not skip the card
+	game.finish_move()
+	assert_bool((game.get_node("%CardPanel") as Control).visible).is_true()
+	game.close_card()
+	game.finish_move()
+	assert_int(game.tokens[0].tile).is_equal(luck + 2)
+	assert_str((game.get_node("%Said") as Label).text).ends_with("Avanza 2.")
+	assert_str((game.get_node("%TurnLabel") as Label).text).is_equal("Le toca a P1")
+
+
+func test_a_lost_turn_shows_on_the_sign() -> void:
+	var race := _card_race({"text": "Pinchadura", "kind": "bad", "effect": "lose_turn", "cause": "flat"})
+	var game := _game(race)
+	game.show_turn(race.move_current(1))
+	game.finish_move()
+	assert_str((game.get_node("%CardEffect") as Label).text).is_equal("Pierde el próximo turno.")
+	game.close_card()
+	game.show_turn(race.move_current(1))
+	game.finish_move()
+	assert_str((game.get_node("%TurnLabel") as Label).text).is_equal("Le toca a P1")
+	assert_str((game.get_node("%Said") as Label).text).ends_with("P0 pierde este turno.")
