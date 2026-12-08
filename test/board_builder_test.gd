@@ -1,9 +1,11 @@
 extends GdUnitTestSuite
 
 
-func test_tile_counts_per_route() -> void:
-	assert_int(BoardBuilder.load_board("ruta2").size()).is_equal(40)
-	assert_int(BoardBuilder.load_board("ruta11").size()).is_equal(46)
+func test_tile_counts_per_route_and_mode() -> void:
+	assert_int(BoardBuilder.load_board("ruta2").size()).is_equal(80)
+	assert_int(BoardBuilder.load_board("ruta11").size()).is_equal(92)
+	assert_int(BoardBuilder.load_board("ruta2", InventedStops.DIRS, BoardBuilder.QUICK).size()).is_equal(40)
+	assert_int(BoardBuilder.load_board("ruta11", InventedStops.DIRS, BoardBuilder.QUICK).size()).is_equal(46)
 
 
 func test_starts_at_zona_norte_and_ends_at_the_house() -> void:
@@ -54,12 +56,16 @@ func test_gravel_only_on_ruta11() -> void:
 		assert_str(tile.stop_id).is_empty()
 
 
-func test_arrival_streets_are_the_last_five_tiles() -> void:
-	var board := BoardBuilder.load_board("ruta11")
-	var ids: Array[String] = []
-	for tile in board.tiles.slice(board.size() - 5):
-		ids.append(tile.stop_id)
-	assert_array(ids).is_equal(["rotonda_pinamar", "av_bunge", "de_las_artes", "de_las_gaviotas", "la_casa"])
+func test_arrival_streets_end_the_board() -> void:
+	for mode in BoardBuilder.MODES:
+		var board := BoardBuilder.load_board("ruta11", [], mode)
+		var ids: Array[String] = []
+		for tile in board.tiles:
+			if tile.region == 5 and not tile.stop_id.is_empty():
+				ids.append(tile.stop_id)
+		assert_array(ids).is_equal(["rotonda_pinamar", "av_bunge", "de_las_artes", "de_las_gaviotas", "la_casa"])
+	var quick := BoardBuilder.load_board("ruta11", [], BoardBuilder.QUICK)
+	assert_str(quick.tiles[quick.size() - 5].stop_id).is_equal("rotonda_pinamar")
 
 
 func test_stops_need_a_known_wheel() -> void:
@@ -72,3 +78,52 @@ func test_stops_need_a_known_wheel() -> void:
 	assert_str(anchor.check()).is_empty()
 	anchor.type = "teleport"
 	assert_str(anchor.check()).contains("unknown type")
+
+
+func test_the_trunk_ends_at_the_fork_on_both_boards() -> void:
+	for mode in BoardBuilder.MODES:
+		var boards := BoardBuilder.load_boards(InventedStops.DIRS, mode)
+		var fork2 := boards["ruta2"].find_tile("hudson")
+		var fork11 := boards["ruta11"].find_tile("hudson")
+		assert_str(fork2.type).is_equal(BoardTile.FORK)
+		assert_int(fork2.index).is_equal(fork11.index)
+		assert_str(fork2.segment).is_equal(BoardBuilder.TRUNK)
+		assert_str(boards["ruta2"].tiles[fork2.index + 1].segment).is_equal("ruta2")
+		assert_str(boards["ruta11"].tiles[fork11.index + 1].segment).is_equal("ruta11")
+
+
+func test_shared_stretches_are_the_same_tiles_on_both_boards() -> void:
+	var boards := BoardBuilder.load_boards()
+	var ruta2 := boards["ruta2"]
+	var ruta11 := boards["ruta11"]
+	var by_key: Dictionary[String, BoardTile] = {}
+	for tile in ruta2.tiles:
+		if tile.segment != "ruta2":
+			by_key[tile.key] = tile
+	var shared := 0
+	for tile in ruta11.tiles:
+		if tile.segment == "ruta11":
+			assert_bool(by_key.has(tile.key)).is_false()
+			continue
+		shared += 1
+		var other := by_key[tile.key]
+		assert_str(tile.type).is_equal(other.type)
+		assert_str(tile.stop_id).is_equal(other.stop_id)
+		assert_int(tile.region).is_equal(other.region)
+		assert_float(tile.pos.distance_to(other.pos)).override_failure_message("%s apart" % tile.key).is_less(0.01)
+	assert_int(shared).is_equal(by_key.size())
+	assert_str(ruta2.find_tile("esquina_de_crotto").segment).is_equal(BoardBuilder.TAIL)
+
+
+func test_filler_between_stops_varies() -> void:
+	var board := BoardBuilder.load_board("ruta2")
+	var gaps: Array[int] = []
+	var plain := 0
+	for tile in board.tiles:
+		if tile.name.is_empty():
+			plain += 1
+		elif tile.index > 0:
+			gaps.append(plain)
+			plain = 0
+	assert_int(gaps.max()).is_greater_equal(gaps.min() + 4)
+	assert_bool(gaps.has(0)).is_true()

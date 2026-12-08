@@ -15,6 +15,10 @@ var region: int
 var type: String
 ## One of BoardTile.WHEELS, or empty
 var wheel: String
+## Filler tiles between the stop before it and this one, in the full game
+var fill: int
+## Stretch of its tile: BoardBuilder.TRUNK, a route id or BoardBuilder.TAIL
+var segment: String
 ## Whether it comes from content/paradas
 var invented: bool
 

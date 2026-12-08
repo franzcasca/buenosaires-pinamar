@@ -6,7 +6,7 @@ const BAD_DIR := "res://test/fixtures/paradas_bad"
 
 func test_invented_stop_takes_a_road_tile() -> void:
 	var board := BoardBuilder.load_board("ruta2", [OK_DIR])
-	assert_int(board.size()).is_equal(40)
+	assert_int(board.size()).is_equal(80)
 	var tile := board.find_tile("mirador_de_prueba")
 	assert_object(tile).is_not_null()
 	assert_bool(tile.invented).is_true()
@@ -24,12 +24,24 @@ func test_stop_for_the_other_route_is_left_out() -> void:
 	assert_str(tile.type).is_equal(BoardTile.ROAD)
 
 
-func test_stop_in_a_full_region_is_skipped() -> void:
-	# Pinamar has 5 tiles, all taken by the arrival streets and the house
+func test_stop_on_the_tail_joins_both_boards_once() -> void:
+	# Listed for both routes, between Av. Bunge and De las Artes: one filler
+	# tile there in the full game, shared by both boards
+	var boards := BoardBuilder.load_boards([OK_DIR])
+	var ruta2 := boards["ruta2"].find_tile("kiosco_de_prueba")
+	var ruta11 := boards["ruta11"].find_tile("kiosco_de_prueba")
+	assert_str(ruta2.segment).is_equal(BoardBuilder.TAIL)
+	assert_str(ruta2.key).is_equal(ruta11.key)
+	assert_float(ruta2.pos.distance_to(ruta11.pos)).is_less(0.01)
+
+
+func test_stop_with_no_free_tile_is_skipped() -> void:
+	# The quick game has no filler between Av. Bunge and De las Artes
 	for route_id: String in ["ruta2", "ruta11"]:
-		var board := BoardBuilder.load_board(route_id, [OK_DIR])
+		var board := BoardBuilder.load_board(route_id, [OK_DIR], BoardBuilder.QUICK)
 		assert_object(board).is_not_null()
 		assert_object(board.find_tile("kiosco_de_prueba")).is_null()
+		assert_int(board.size()).is_equal(40 if route_id == "ruta2" else 46)
 		assert_str(board.tiles[board.size() - 1].stop_id).is_equal("la_casa")
 
 
@@ -37,7 +49,7 @@ func test_stops_with_mistakes_are_skipped() -> void:
 	var route := RoutePath.load_route("ruta2")
 	assert_array(InventedStops.load_dirs([BAD_DIR], route)).is_empty()
 	var board := BoardBuilder.load_board("ruta2", [BAD_DIR])
-	assert_int(board.size()).is_equal(40)
+	assert_int(board.size()).is_equal(80)
 	assert_int(board.tiles.filter(func(tile: BoardTile) -> bool: return tile.invented).size()).is_equal(0)
 	assert_str(board.find_tile("atalaya").name).is_equal("Atalaya (Chascomús)")
 

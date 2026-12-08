@@ -1,69 +1,49 @@
 {
-	"note": "Casilleros del tablero de cada ruta. 'regions': cuántos casilleros tiene cada región. 'stops': qué paradas reales de content/routes/<ruta>.json tienen casillero propio. Cada una cae en el casillero más cercano a su km y el resto del camino se reparte parejo entre ellas. 'type': start (salida), finish (la casa), road (camino con nombre), stop (parada con ruleta) o mandatory_stop (parada obligatoria). Las paradas llevan 'wheel', la ruleta que giran: bathroom, fuel, photo, grill, toll, atalaya o pipinas. 'name' es opcional y reemplaza el nombre de la ruta. Los casilleros de camino que caen en un tramo de ripio pasan a ser ripio solos.",
+	"note": "El tablero: un tronco desde Zona Norte hasta la bifurcación de Hudson ('trunk'), los dos caminos ('routes': Ruta 2 y Ruta 11, de Hudson hasta Esquina de Crotto) y el final compartido hasta la casa ('tail'). Cada lista trae, en orden, las paradas reales de content/routes/<ruta>.json que tienen casillero propio. 'fill': cuántos casilleros de relleno (camino sin nombre) van antes de esa parada; 'fill_after' de cada ruta: los que van entre su última parada y Esquina de Crotto. El relleno es para el 'Viaje completo'; el 'Juego rápido' usa esa cantidad por 'quick_fill', redondeada. 'type': start (salida), finish (la casa), road (camino con nombre), stop (parada con ruleta), mandatory_stop (parada obligatoria) o fork (la bifurcación, donde se elige ruta). Las paradas llevan 'wheel', la ruleta que giran: bathroom, fuel, photo, grill, toll, atalaya o pipinas. 'name' es opcional y reemplaza el nombre de la ruta. Los casilleros de relleno que caen en un tramo de ripio pasan a ser ripio solos.",
+	"quick_fill": 0.34,
+	"trunk": [
+		{"stop": "martinez", "type": "start", "name": "Zona Norte"},
+		{"stop": "general_paz", "type": "road", "fill": 2},
+		{"stop": "paseo_del_bajo", "type": "road", "fill": 3},
+		{"stop": "peaje_hudson", "type": "stop", "wheel": "toll", "fill": 5},
+		{"stop": "hudson", "type": "fork", "fill": 0}
+	],
 	"routes": {
 		"ruta2": {
-			"regions": [
-				{"region": 1, "tiles": 3},
-				{"region": 2, "tiles": 8},
-				{"region": 3, "tiles": 20},
-				{"region": 4, "tiles": 4},
-				{"region": 5, "tiles": 5}
-			],
 			"stops": [
-				{"stop": "martinez", "type": "start", "name": "Zona Norte"},
-				{"stop": "general_paz", "type": "road"},
-				{"stop": "paseo_del_bajo", "type": "road"},
-				{"stop": "peaje_hudson", "type": "stop", "wheel": "toll"},
-				{"stop": "rotonda_gutierrez", "type": "road"},
-				{"stop": "peaje_samborombon", "type": "stop", "wheel": "toll"},
-				{"stop": "atalaya", "type": "mandatory_stop", "wheel": "atalaya"},
-				{"stop": "chascomus", "type": "road"},
-				{"stop": "castelli", "type": "road"},
-				{"stop": "parrilla_dolores", "type": "stop", "wheel": "grill"},
-				{"stop": "dolores", "type": "stop", "wheel": "fuel"},
-				{"stop": "esquina_de_crotto", "type": "road"},
-				{"stop": "peaje_la_huella", "type": "stop", "wheel": "toll"},
-				{"stop": "general_conesa", "type": "road"},
-				{"stop": "general_madariaga", "type": "stop", "wheel": "fuel"},
-				{"stop": "divisadero", "type": "stop", "wheel": "photo"},
-				{"stop": "rotonda_pinamar", "type": "road"},
-				{"stop": "av_bunge", "type": "road"},
-				{"stop": "de_las_artes", "type": "road"},
-				{"stop": "de_las_gaviotas", "type": "road"},
-				{"stop": "la_casa", "type": "finish"}
-			]
+				{"stop": "rotonda_gutierrez", "type": "road", "fill": 2},
+				{"stop": "peaje_samborombon", "type": "stop", "wheel": "toll", "fill": 6},
+				{"stop": "atalaya", "type": "mandatory_stop", "wheel": "atalaya", "fill": 3},
+				{"stop": "chascomus", "type": "road", "fill": 1},
+				{"stop": "castelli", "type": "road", "fill": 7},
+				{"stop": "parrilla_dolores", "type": "stop", "wheel": "grill", "fill": 3},
+				{"stop": "dolores", "type": "stop", "wheel": "fuel", "fill": 1}
+			],
+			"fill_after": 6
 		},
 		"ruta11": {
-			"regions": [
-				{"region": 1, "tiles": 3},
-				{"region": 2, "tiles": 9},
-				{"region": 3, "tiles": 25},
-				{"region": 4, "tiles": 4},
-				{"region": 5, "tiles": 5}
-			],
 			"stops": [
-				{"stop": "martinez", "type": "start", "name": "Zona Norte"},
-				{"stop": "general_paz", "type": "road"},
-				{"stop": "paseo_del_bajo", "type": "road"},
-				{"stop": "peaje_hudson", "type": "stop", "wheel": "toll"},
-				{"stop": "city_bell", "type": "road"},
-				{"stop": "la_plata", "type": "stop", "wheel": "fuel"},
-				{"stop": "magdalena", "type": "road"},
-				{"stop": "punta_del_indio", "type": "stop", "wheel": "grill"},
-				{"stop": "pipinas", "type": "mandatory_stop", "wheel": "pipinas"},
-				{"stop": "boca_del_salado", "type": "stop", "wheel": "photo"},
-				{"stop": "cerro_de_la_gloria", "type": "road"},
-				{"stop": "esquina_de_crotto", "type": "road"},
-				{"stop": "peaje_la_huella", "type": "stop", "wheel": "toll"},
-				{"stop": "general_conesa", "type": "stop", "wheel": "fuel"},
-				{"stop": "general_madariaga", "type": "stop", "wheel": "fuel"},
-				{"stop": "divisadero", "type": "stop", "wheel": "photo"},
-				{"stop": "rotonda_pinamar", "type": "road"},
-				{"stop": "av_bunge", "type": "road"},
-				{"stop": "de_las_artes", "type": "road"},
-				{"stop": "de_las_gaviotas", "type": "road"},
-				{"stop": "la_casa", "type": "finish"}
-			]
+				{"stop": "city_bell", "type": "road", "fill": 2},
+				{"stop": "la_plata", "type": "stop", "wheel": "fuel", "fill": 2},
+				{"stop": "magdalena", "type": "road", "fill": 8},
+				{"stop": "punta_del_indio", "type": "stop", "wheel": "grill", "fill": 6},
+				{"stop": "pipinas", "type": "mandatory_stop", "wheel": "pipinas", "fill": 8},
+				{"stop": "boca_del_salado", "type": "stop", "wheel": "photo", "fill": 4},
+				{"stop": "cerro_de_la_gloria", "type": "road", "fill": 5}
+			],
+			"fill_after": 6
 		}
-	}
+	},
+	"tail": [
+		{"stop": "esquina_de_crotto", "type": "road"},
+		{"stop": "peaje_la_huella", "type": "stop", "wheel": "toll", "fill": 2},
+		{"stop": "general_conesa", "type": "stop", "wheel": "fuel", "fill": 2},
+		{"stop": "general_madariaga", "type": "stop", "wheel": "fuel", "fill": 7},
+		{"stop": "divisadero", "type": "stop", "wheel": "photo", "fill": 4},
+		{"stop": "rotonda_pinamar", "type": "road", "fill": 1},
+		{"stop": "av_bunge", "type": "road", "fill": 1},
+		{"stop": "de_las_artes", "type": "road", "fill": 1},
+		{"stop": "de_las_gaviotas", "type": "road", "fill": 0},
+		{"stop": "la_casa", "type": "finish", "fill": 1}
+	]
 }

@@ -12,10 +12,12 @@ const ROAD := "road"
 const STOP := "stop"
 ## Stops the car even with steps left, then spins the wheel
 const MANDATORY_STOP := "mandatory_stop"
+## Where the road splits: the car stops and its player picks a route
+const FORK := "fork"
 ## Ruta 11 gravel: -1 to the die
 const GRAVEL := "gravel"
 ## Types a tile may be given in content/
-const TYPES: Array[String] = [START, FINISH, ROAD, STOP, MANDATORY_STOP, GRAVEL]
+const TYPES: Array[String] = [START, FINISH, ROAD, STOP, MANDATORY_STOP, GRAVEL, FORK]
 ## Types that need a wheel
 const TYPES_WITH_WHEEL: Array[String] = [STOP, MANDATORY_STOP]
 ## Wheels a stop may spin (their texts come in a later step)
@@ -39,3 +41,8 @@ var name: String
 var wheel: String
 ## Whether the stop was added from content/paradas instead of a route file
 var invented: bool
+## Stretch of the board: BoardBuilder.TRUNK, a route id or BoardBuilder.TAIL
+var segment: String
+## Same on every board for a tile of a shared stretch, like "tail:3", so
+## the map draws it once
+var key: String

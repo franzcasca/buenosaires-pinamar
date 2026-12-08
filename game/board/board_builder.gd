@@ -1,104 +1,148 @@
-## Builds a route's board from content/: the road from content/routes and the
-## layout from content/boards/tablero.json (tiles per region and which real
-## stops take a tile). Each stop is anchored on the tile closest to its km and
-## the plain road tiles are spread evenly between them.
+## Builds the board of each route from content/: the road from content/routes
+## and the layout from content/boards/tablero.json. The road is a trunk from
+## Zona Norte to the fork at Hudson, one stretch per route up to Esquina de
+## Crotto and a tail shared to the house. Each route gets a whole board of
+## its own; the trunk and tail tiles are equal on every board and share a
+## key. Between two stops go as many plain filler tiles as the layout says
+## (fewer in the quick game), spread evenly along the real road.
 class_name BoardBuilder
 extends RefCounted
 
-## Tiles per region and stops of each route
+## The stretches and stops of the board
 const LAYOUT_PATH := "res://content/boards/tablero.json"
+## The full game: every filler tile
+const FULL := "full"
+## The quick game: a part of the filler tiles ("quick_fill" in the layout)
+const QUICK := "quick"
+## Game modes
+const MODES: Array[String] = [FULL, QUICK]
+## Stretch from the start to the fork
+const TRUNK := "trunk"
+## Stretch from where the routes meet again to the house
+const TAIL := "tail"
+## Part of the filler tiles in the quick game, when the layout doesn't say
+const DEFAULT_QUICK_FILL := 0.34
 
 
 ## Ids of the routes with a board, in the order of the layout file
 static func route_ids() -> Array[String]:
 	var ids: Array[String] = []
-	var layout: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))
-	if layout is Dictionary and (layout as Dictionary).get("routes") is Dictionary:
-		for key: Variant in (layout as Dictionary)["routes"]:
+	var routes: Variant = _read_layout().get("routes")
+	if routes is Dictionary:
+		for key: Variant in routes:
 			ids.append(str(key))
 	return ids
 
 
 ## Builds the board of a route, like "ruta2", with the invented stops found in
-## paradas_dirs. Returns null (and reports why) on error.
-static func load_board(route_id: String, paradas_dirs: Array[String] = InventedStops.DIRS) -> Board:
-	var route := RoutePath.load_route(route_id)
-	if route == null:
+## paradas_dirs, for a game mode (FULL or QUICK). Returns null (and reports
+## why) on error.
+static func load_board(route_id: String, paradas_dirs: Array[String] = InventedStops.DIRS, mode: String = FULL) -> Board:
+	var boards := load_boards(paradas_dirs, mode)
+	if not boards.has(route_id):
+		push_error("No board for route '%s'" % route_id)
 		return null
-	var layout: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))
-	if not layout is Dictionary:
+	return boards[route_id]
+
+
+## Builds the board of every route, by route id. Empty (and reported) on error.
+static func load_boards(paradas_dirs: Array[String] = InventedStops.DIRS, mode: String = FULL) -> Dictionary[String, Board]:
+	var none: Dictionary[String, Board] = {}
+	var layout := _read_layout()
+	if layout.is_empty():
 		push_error("Board layout missing or not a JSON object: %s" % LAYOUT_PATH)
-		return null
-	var routes: Variant = (layout as Dictionary).get("routes", {})
-	if not routes is Dictionary or not (routes as Dictionary).get(route_id) is Dictionary:
-		push_error("No layout for route '%s' in %s" % [route_id, LAYOUT_PATH])
-		return null
-	var invented := InventedStops.load_dirs(paradas_dirs, route)
-	return build(route, (routes as Dictionary)[route_id] as Dictionary, invented)
+		return none
+	var routes: Array[RoutePath] = []
+	for route_id in route_ids():
+		var route := RoutePath.load_route(route_id)
+		if route == null:
+			return none
+		routes.append(route)
+	var invented: Dictionary[String, Array] = {}
+	for route in routes:
+		invented[route.id] = InventedStops.load_dirs(paradas_dirs, route)
+	return build(layout, routes, invented, mode)
 
 
-## Builds a board from a route, its layout entry and invented stops. An
-## invented stop that finds its region full is reported and skipped. Returns
-## null on error.
-static func build(route: RoutePath, layout: Dictionary, invented: Array[BoardAnchor] = []) -> Board:
-	var counts := _region_counts(layout)
-	if counts.is_empty():
-		push_error("Route '%s' layout has no regions" % route.id)
-		return null
-	var anchors: Array[BoardAnchor] = []
-	for entry: Variant in layout.get("stops", []):
-		var anchor := _real_anchor(route, entry)
-		if anchor == null:
-			return null
-		anchors.append(anchor)
-	for anchor in invented:
-		var reason := _room_for(anchor, anchors, counts)
-		if reason.is_empty():
-			anchors.append(anchor)
-		else:
-			push_warning("Invented stop '%s' skipped on %s: %s" % [anchor.name, route.id, reason])
-	var board := Board.new()
-	board.route = route
-	for region: int in counts:
-		var region_anchors: Array[BoardAnchor] = []
-		for anchor in anchors:
-			if anchor.region == region:
-				region_anchors.append(anchor)
-		var tiles := _lay_region(route, region, counts[region], region_anchors)
-		if tiles.is_empty():
-			return null
-		board.tiles.append_array(tiles)
-	for i in board.tiles.size():
-		board.tiles[i].index = i
-	var problem := _check(board)
-	if not problem.is_empty():
-		push_error("Route '%s' board: %s" % [route.id, problem])
-		return null
-	return board
+## Builds the boards from the layout, the routes and the invented stops of
+## each route (route id to Array of BoardAnchor). An invented stop on the
+## trunk or the tail goes on every board, once. Empty on error.
+static func build(layout: Dictionary, routes: Array[RoutePath], invented: Dictionary[String, Array], mode: String) -> Dictionary[String, Board]:
+	var boards: Dictionary[String, Board] = {}
+	var factor := 1.0 if mode == FULL else clampf(float(layout.get("quick_fill", DEFAULT_QUICK_FILL)), 0.0, 1.0)
+	var shared := _shared_invented(layout, routes, invented)
+	for route in routes:
+		var stops := _real_stops(layout, route)
+		if stops.is_empty():
+			return {}
+		var extra: Array[BoardAnchor] = []
+		for anchor: BoardAnchor in invented.get(route.id, []):
+			if _segment_of(layout, route, anchor.km) == route.id:
+				anchor.segment = route.id
+				extra.append(anchor)
+		for item in shared:
+			var anchor := _copy(item[0] as BoardAnchor)
+			anchor.km = _segment_start_km(layout, route, anchor.segment) + float(item[1])
+			anchor.region = route.region_at_km(anchor.km)
+			extra.append(anchor)
+		var board := _lay(route, stops, extra, factor)
+		var problem := _check(board)
+		if not problem.is_empty():
+			push_error("Route '%s' board: %s" % [route.id, problem])
+			return {}
+		boards[route.id] = board
+	_same_shared_points(boards)
+	return boards
 
 
-## Why an invented stop can't join these anchors, or an empty string
-static func _room_for(anchor: BoardAnchor, anchors: Array[BoardAnchor], counts: Dictionary[int, int]) -> String:
-	var taken := 0
-	for other in anchors:
-		if other.id == anchor.id:
-			return "id '%s' is already on the board" % anchor.id
-		if other.region == anchor.region:
-			taken += 1
-	if taken >= counts.get(anchor.region, 0):
-		return "region %d has no free tile" % anchor.region
-	return ""
+## Puts each trunk and tail tile where the first board has it: the route
+## files measure the shared road a little differently
+static func _same_shared_points(boards: Dictionary[String, Board]) -> void:
+	var points: Dictionary[String, Vector2] = {}
+	for route_id in boards:
+		for tile in boards[route_id].tiles:
+			if tile.segment != TRUNK and tile.segment != TAIL:
+				continue
+			if points.has(tile.key):
+				tile.pos = points[tile.key]
+			else:
+				points[tile.key] = tile.pos
 
 
-## Region number to tile count, in region order
-static func _region_counts(layout: Dictionary) -> Dictionary[int, int]:
-	var counts: Dictionary[int, int] = {}
-	for entry: Variant in layout.get("regions", []):
-		if entry is Dictionary:
-			var data := entry as Dictionary
-			counts[int(data.get("region", 0))] = int(data.get("tiles", 0))
-	counts.sort()
-	return counts
+## The layout file as a dictionary, empty when missing or broken
+static func _read_layout() -> Dictionary:
+	var layout: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))
+	return layout as Dictionary if layout is Dictionary else {}
+
+
+## The real stops of a route's board, in order: trunk, its own stretch and
+## tail. Empty (and reported) on error.
+static func _real_stops(layout: Dictionary, route: RoutePath) -> Array[BoardAnchor]:
+	var none: Array[BoardAnchor] = []
+	var branch: Variant = (layout.get("routes", {}) as Dictionary).get(route.id)
+	if not branch is Dictionary:
+		push_error("No layout for route '%s' in %s" % [route.id, LAYOUT_PATH])
+		return none
+	var stops: Array[BoardAnchor] = []
+	var parts: Array[Array] = [
+		[TRUNK, layout.get(TRUNK, [])],
+		[route.id, (branch as Dictionary).get("stops", [])],
+		[TAIL, layout.get(TAIL, [])],
+	]
+	for part in parts:
+		if not part[1] is Array or (part[1] as Array).is_empty():
+			push_error("Board layout: '%s' has no stops" % part[0])
+			return none
+		for entry: Variant in part[1]:
+			var anchor := _real_anchor(route, entry)
+			if anchor == null:
+				return none
+			anchor.segment = str(part[0])
+			stops.append(anchor)
+	# The filler from the route's last stop to the tail belongs to the route
+	var tail_start := (layout[TRUNK] as Array).size() + ((branch as Dictionary)["stops"] as Array).size()
+	stops[tail_start].fill = maxi(int((branch as Dictionary).get("fill_after", 0)), 0)
+	return stops
 
 
 ## Builds the anchor of a real stop from its layout entry, or null on error
@@ -118,6 +162,7 @@ static func _real_anchor(route: RoutePath, entry: Variant) -> BoardAnchor:
 	anchor.region = stop.region
 	anchor.type = str(data.get("type", BoardTile.ROAD))
 	anchor.wheel = str(data.get("wheel", ""))
+	anchor.fill = maxi(int(data.get("fill", 0)), 0)
 	var problem := anchor.check()
 	if not problem.is_empty():
 		push_error("Route '%s' layout, stop '%s': %s" % [route.id, stop.id, problem])
@@ -125,90 +170,149 @@ static func _real_anchor(route: RoutePath, entry: Variant) -> BoardAnchor:
 	return anchor
 
 
-## Km where a region starts: its first stop
-static func _region_start(route: RoutePath, region: int) -> float:
-	for stop in route.stops:
-		if stop.region == region:
-			return stop.km
-	return route.total_km
+## The stretch a km of a route falls on: TRUNK up to the fork, TAIL from
+## where the routes meet, the route id in between
+static func _segment_of(layout: Dictionary, route: RoutePath, km: float) -> String:
+	if km <= _segment_end_km(layout, route, TRUNK):
+		return TRUNK
+	if km >= _segment_start_km(layout, route, TAIL):
+		return TAIL
+	return route.id
 
 
-## Km where a region ends: the start of the next region, or the house
-static func _region_end(route: RoutePath, region: int) -> float:
-	for stop in route.stops:
-		if stop.region > region:
-			return stop.km
-	return route.total_km
+## Km on a route where the trunk or the tail starts
+static func _segment_start_km(layout: Dictionary, route: RoutePath, segment: String) -> float:
+	if segment == TAIL:
+		var tail: Array = layout.get(TAIL, [])
+		var stop: RouteStop = route.find_stop(str((tail[0] as Dictionary).get("stop", ""))) if not tail.is_empty() else null
+		return stop.km if stop != null else route.total_km
+	return 0.0
 
 
-## The tiles of one region, or an empty array on error
-static func _lay_region(route: RoutePath, region: int, count: int, anchors: Array[BoardAnchor]) -> Array[BoardTile]:
-	var tiles: Array[BoardTile] = []
-	if anchors.size() > count:
-		push_error("Route '%s' region %d: %d stops for %d tiles" % [route.id, region, anchors.size(), count])
-		return tiles
-	var start := _region_start(route, region)
-	var end := _region_end(route, region)
-	anchors.sort_custom(func(a: BoardAnchor, b: BoardAnchor) -> bool: return a.km < b.km)
-	var slots := _anchor_slots(anchors, start, end, count)
-
-	# Known (tile, km) points: the anchors, plus the region's ends when they
-	# are plain road. Plain tiles are spread evenly between them.
-	var known_tiles: Array[float] = []
-	var known_km: Array[float] = []
-	if slots.is_empty() or slots[0] > 0:
-		known_tiles.append(0.0)
-		known_km.append(start)
-	for i in anchors.size():
-		known_tiles.append(float(slots[i]))
-		known_km.append(anchors[i].km)
-	if slots.is_empty() or slots[slots.size() - 1] < count - 1:
-		known_tiles.append(float(count))
-		known_km.append(end)
-
-	var next_anchor := 0
-	for slot in count:
-		var tile := BoardTile.new()
-		tile.region = region
-		if next_anchor < anchors.size() and slots[next_anchor] == slot:
-			var anchor := anchors[next_anchor]
-			next_anchor += 1
-			tile.km = anchor.km
-			tile.type = anchor.type
-			tile.stop_id = anchor.id
-			tile.name = anchor.name
-			tile.wheel = anchor.wheel
-			tile.invented = anchor.invented
-		else:
-			tile.km = _interpolate(known_tiles, known_km, float(slot))
-		if tile.type == BoardTile.ROAD and route.is_gravel(tile.km):
-			tile.type = BoardTile.GRAVEL
-		tile.pos = route.position_at_km(tile.km)
-		tiles.append(tile)
-	return tiles
+## Km on a route where the trunk ends: the fork
+static func _segment_end_km(layout: Dictionary, route: RoutePath, segment: String) -> float:
+	var stops: Array = layout.get(segment, [])
+	var stop: RouteStop = route.find_stop(str((stops[stops.size() - 1] as Dictionary).get("stop", ""))) if not stops.is_empty() else null
+	return stop.km if stop != null else 0.0
 
 
-## Tile of each anchor (sorted by km): the closest to its km, then pushed
-## apart so no two share a tile
-static func _anchor_slots(anchors: Array[BoardAnchor], start: float, end: float, count: int) -> Array[int]:
-	var slots: Array[int] = []
-	var length := maxf(end - start, 0.001)
-	for anchor in anchors:
-		slots.append(clampi(roundi((anchor.km - start) / length * count), 0, count - 1))
-	for i in range(1, slots.size()):
-		slots[i] = maxi(slots[i], slots[i - 1] + 1)
-	if not slots.is_empty():
-		slots[slots.size() - 1] = mini(slots[slots.size() - 1], count - 1)
-	for i in range(slots.size() - 2, -1, -1):
-		slots[i] = mini(slots[i], slots[i + 1] - 1)
-	return slots
+## Invented stops on the trunk or the tail, each once, as [anchor, km from
+## the start of its stretch]. The first route that lists an id wins.
+static func _shared_invented(layout: Dictionary, routes: Array[RoutePath], invented: Dictionary[String, Array]) -> Array[Array]:
+	var shared: Array[Array] = []
+	var ids: Array[String] = []
+	for route in routes:
+		for anchor: BoardAnchor in invented.get(route.id, []):
+			var segment := _segment_of(layout, route, anchor.km)
+			if segment == route.id or anchor.id in ids:
+				continue
+			ids.append(anchor.id)
+			anchor.segment = segment
+			shared.append([anchor, anchor.km - _segment_start_km(layout, route, segment)])
+	return shared
 
 
-## Linear km at a tile, between the known points around it
-static func _interpolate(known_tiles: Array[float], known_km: Array[float], at: float) -> float:
-	for i in range(1, known_tiles.size()):
-		if at <= known_tiles[i]:
-			var weight := (at - known_tiles[i - 1]) / (known_tiles[i] - known_tiles[i - 1])
+## A copy of an anchor
+static func _copy(anchor: BoardAnchor) -> BoardAnchor:
+	var copy := BoardAnchor.new()
+	copy.id = anchor.id
+	copy.name = anchor.name
+	copy.km = anchor.km
+	copy.region = anchor.region
+	copy.type = anchor.type
+	copy.wheel = anchor.wheel
+	copy.fill = anchor.fill
+	copy.segment = anchor.segment
+	copy.invented = anchor.invented
+	return copy
+
+
+## Lays the tiles of a board: each real stop, and before it its filler tiles
+## (times factor, rounded). An invented stop takes the filler tile closest to
+## its km between the two stops around it; with none free it is reported and
+## skipped.
+static func _lay(route: RoutePath, stops: Array[BoardAnchor], extra: Array[BoardAnchor], factor: float) -> Board:
+	var board := Board.new()
+	board.route = route
+	extra.sort_custom(func(a: BoardAnchor, b: BoardAnchor) -> bool: return a.km < b.km)
+	var taken: Array[String] = []
+	for stop in stops:
+		taken.append(stop.id)
+	var counts: Dictionary[String, int] = {}
+	_add_tile(board, route, stops[0], stops[0].km, stops[0].segment, counts)
+	for j in range(1, stops.size()):
+		var before := stops[j - 1]
+		var after := stops[j]
+		var segment := after.segment
+		if before.segment != after.segment and after.segment == TAIL:
+			segment = before.segment
+		var count := roundi(after.fill * factor)
+		# Slot of each invented stop in this gap, from 0 to count - 1
+		var slots: Dictionary[int, BoardAnchor] = {}
+		var last := -1
+		for anchor in extra:
+			if anchor.km <= before.km or anchor.km >= after.km:
+				continue
+			var problem := ""
+			if anchor.id in taken:
+				problem = "id '%s' is already on the board" % anchor.id
+			elif last + 1 >= count:
+				problem = "no free tile between %s and %s" % [before.name, after.name]
+			if not problem.is_empty():
+				push_warning("Invented stop '%s' skipped on %s: %s" % [anchor.name, route.id, problem])
+				continue
+			var slot := roundi((anchor.km - before.km) / (after.km - before.km) * (count + 1)) - 1
+			slot = clampi(slot, last + 1, count - 1)
+			slots[slot] = anchor
+			taken.append(anchor.id)
+			last = slot
+		# Known (position, km) points: the stops around and the invented
+		# ones; plain filler tiles are spread evenly between them
+		var known_at: Array[float] = [0.0]
+		var known_km: Array[float] = [before.km]
+		for slot: int in slots:
+			known_at.append(slot + 1.0)
+			known_km.append(slots[slot].km)
+		known_at.append(count + 1.0)
+		known_km.append(after.km)
+		for slot in count:
+			if slots.has(slot):
+				_add_tile(board, route, slots[slot], slots[slot].km, segment, counts)
+			else:
+				_add_tile(board, route, null, _interpolate(known_at, known_km, slot + 1.0), segment, counts)
+		_add_tile(board, route, after, after.km, after.segment, counts)
+	return board
+
+
+## Adds a tile at a km: the anchor's, or plain road (gravel on a gravel
+## stretch) when anchor is null
+static func _add_tile(board: Board, route: RoutePath, anchor: BoardAnchor, km: float, segment: String, counts: Dictionary[String, int]) -> void:
+	var tile := BoardTile.new()
+	tile.index = board.tiles.size()
+	tile.km = km
+	tile.pos = route.position_at_km(km)
+	tile.segment = segment
+	tile.key = "%s:%d" % [segment, counts.get(segment, 0)]
+	counts[segment] = counts.get(segment, 0) + 1
+	if anchor != null:
+		tile.region = anchor.region
+		tile.type = anchor.type
+		tile.stop_id = anchor.id
+		tile.name = anchor.name
+		tile.wheel = anchor.wheel
+		tile.invented = anchor.invented
+	else:
+		tile.region = route.region_at_km(km)
+	if tile.type == BoardTile.ROAD and tile.name.is_empty() and route.is_gravel(km):
+		tile.type = BoardTile.GRAVEL
+	board.tiles.append(tile)
+
+
+## Linear km at a position, between the known points around it
+static func _interpolate(known_at: Array[float], known_km: Array[float], at: float) -> float:
+	for i in range(1, known_at.size()):
+		if at <= known_at[i]:
+			var weight := (at - known_at[i - 1]) / (known_at[i] - known_at[i - 1])
 			return lerpf(known_km[i - 1], known_km[i], weight)
 	return known_km[known_km.size() - 1]
 

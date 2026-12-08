@@ -49,18 +49,28 @@ no entra está en "Más adelante".
   Pinamar y las rutas; más cerca, todos los casilleros con nombre; muy
   cerca, también los pueblos sin casillero, en gris. Si dos nombres se
   pisan, queda el más importante.
+- **Un tablero con dos caminos.** Un tronco desde Zona Norte hasta la
+  bifurcación de Hudson (la salida a la Autovía 2, después del peaje), la
+  Ruta 2 y la Ruta 11 hasta Esquina de Crotto, y un final compartido hasta
+  la casa.
 - **La forma es real, la distancia es de juego.** Los casilleros caen sobre
   el camino real, anclados a sus paradas, pero cuántos hay se elige para el
-  juego (`content/boards/tablero.json`): cuántos casilleros tiene cada
-  región y qué paradas reales tienen casillero propio. Entre parada y parada
-  los casilleros se reparten parejos.
-- **Partidas de 30 a 45 minutos:** Ruta 2 con 40 casilleros y Ruta 11 con 46.
+  juego (`content/boards/tablero.json`): qué paradas reales tienen casillero
+  propio y cuántos casilleros de relleno (camino sin nombre, de menor
+  importancia) van antes de cada una. El relleno hace que ir de un punto al
+  otro lleve su tiempo y que una tirada no se saltee varios pueblos; va en
+  cantidades distintas en cada tramo, para que haya variedad.
+- **Dos modos:** "Viaje completo" (unos 80 casilleros por la Ruta 2 y 92 por
+  la Ruta 11) y "Juego rápido" (40 y 46: un tercio del relleno). Los mismos
+  puntos importantes en los dos.
 - **Salida:** un solo casillero, "Zona Norte". San Isidro o Martínez cambia
   solo dónde se dibuja.
 - **Paradas inventadas:** se agregan como datos (nombre, ruta, km, tipo y
   ruleta) en `content/paradas/` o `content/private/paradas/`, sin tocar
-  código. Toman el lugar de un casillero de camino de su región; si la región
-  está llena o la parada tiene un error, se avisa y no se suma.
+  código. Toman el lugar del casillero de relleno más cercano entre las dos
+  paradas que la rodean; si no queda ninguno libre o la parada tiene un
+  error, se avisa y no se suma. En el tronco o el final aparecen en los dos
+  caminos.
 
 ## Salida y tránsito
 

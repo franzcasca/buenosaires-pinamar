@@ -22,7 +22,7 @@ func test_everyone_starts_at_zona_norte() -> void:
 	assert_int(race.current).is_equal(0)
 	assert_bool(race.is_over()).is_false()
 	# Both routes start with the whole trip ahead, in tiles of the shorter one
-	assert_array(race.trip_left()).is_equal([39.0, 39.0])
+	assert_array(race.trip_left()).is_equal([79.0, 79.0])
 
 
 func test_turns_go_around() -> void:
@@ -34,9 +34,9 @@ func test_turns_go_around() -> void:
 	race.move_current(2)
 	race.move_current(1)
 	assert_int(race.current).is_equal(0)
-	assert_int(race.players[0].tiles_left()).is_equal(36)
-	assert_int(race.players[1].tiles_left()).is_equal(43)
-	assert_int(race.players[2].tiles_left()).is_equal(38)
+	assert_int(race.players[0].tiles_left()).is_equal(76)
+	assert_int(race.players[1].tiles_left()).is_equal(89)
+	assert_int(race.players[2].tiles_left()).is_equal(78)
 
 
 func test_mandatory_stop_holds_the_car() -> void:
@@ -63,9 +63,9 @@ func test_landing_exactly_on_the_stop_is_not_held() -> void:
 
 func test_reaching_the_house_wins_with_steps_to_spare() -> void:
 	var race := _race(["ruta2", "ruta11"])
-	race.players[0].tile = 37
+	race.players[0].tile = 77
 	var turn := race.move_current(6)
-	assert_array(turn.path).is_equal([38, 39])
+	assert_array(turn.path).is_equal([78, 79])
 	assert_bool(turn.won).is_true()
 	assert_int(race.winner).is_equal(0)
 	assert_bool(race.is_over()).is_true()

@@ -23,6 +23,8 @@ extends Resource
 @export var mandatory_stop := Color(0.78, 0.21, 0.18)
 ## Gravel tile
 @export var gravel := Color(0.55, 0.35, 0.17)
+## The fork, where each player picks a route
+@export var fork := Color(0.55, 0.2, 0.55)
 ## Start tile
 @export var start := Color(0.13, 0.22, 0.36)
 ## The house
@@ -77,6 +79,8 @@ func tile_color(type: String) -> Color:
 			return stop
 		BoardTile.MANDATORY_STOP:
 			return mandatory_stop
+		BoardTile.FORK:
+			return fork
 		BoardTile.GRAVEL:
 			return gravel
 		BoardTile.START:
@@ -88,6 +92,6 @@ func tile_color(type: String) -> Color:
 
 ## Radius of a tile type, in screen pixels
 func tile_size(type: String) -> float:
-	if type in [BoardTile.START, BoardTile.FINISH, BoardTile.MANDATORY_STOP]:
+	if type in [BoardTile.START, BoardTile.FINISH, BoardTile.MANDATORY_STOP, BoardTile.FORK]:
 		return big_tile_radius
 	return tile_radius

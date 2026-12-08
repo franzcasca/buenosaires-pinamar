@@ -88,7 +88,7 @@ func test_mandatory_stop_is_announced() -> void:
 
 func test_reaching_the_house_shows_the_winner() -> void:
 	var race := _race(["ruta2", "ruta11"])
-	race.players[0].tile = 37
+	race.players[0].tile = race.players[0].board.size() - 3
 	var game := _game(race)
 	game.show_turn(race.move_current(6))
 	game.finish_move()
