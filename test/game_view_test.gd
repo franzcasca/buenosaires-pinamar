@@ -97,6 +97,24 @@ func test_the_car_hops_one_tile_at_a_time() -> void:
 	assert_int(game.tokens[0].tile).is_equal(3)
 
 
+func test_a_car_sharing_a_tile_hops_from_where_it_rests() -> void:
+	var race := _race(["ruta2", "ruta2"])
+	race.players[0].tile = 5
+	race.players[1].tile = 5
+	var game := _game(race)
+	var token := game.tokens[0]
+	game._place_tokens()
+	var resting := token.position
+	assert_float(resting.distance_to(game.token_base(token, 5))).is_greater(1.0)
+	token.hop_to = 6
+	token.hop = 0.0
+	game._place_tokens()
+	assert_float(token.position.distance_to(resting)).is_less(0.01)
+	token.hop = 1.0
+	game._place_tokens()
+	assert_float(token.position.distance_to(game.token_base(token, 6))).is_less(0.01)
+
+
 func test_mandatory_stop_is_announced() -> void:
 	var race := _race(["ruta2"])
 	var atalaya := race.players[0].board.find_tile("atalaya").index

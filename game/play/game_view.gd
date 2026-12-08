@@ -788,29 +788,47 @@ static func stats_text(minutes: int, rounds: int, changes: int) -> String:
 	return "Duró %s y %s. %s" % [lasted, round_text, change_text]
 
 
-## Puts every car on its tile, spreading the ones that share a spot
+## Puts every car on its tile, spreading the ones that share a spot. A hop
+## goes from where the car rests, spread or not, to where it will rest, so
+## it never jumps back to the middle of its tile first; the cars it leaves or
+## joins slide along.
 func _place_tokens() -> void:
 	if map == null or map.layout == null:
 		return
+	var leaving: Array[int] = []
+	var landing: Array[int] = []
+	var along := 0.0
+	for token in tokens:
+		leaving.append(token.tile)
+		landing.append(token.hop_to if token.hop_to >= 0 else token.tile)
+		if token.hop_to >= 0:
+			along = token.hop
+	var from := _rest_points(leaving)
+	var to := _rest_points(landing)
+	for i in tokens.size():
+		tokens[i].position = from[i].lerp(to[i], along)
+
+
+## Where each car rests with its car on these tiles, spreading the ones that
+## share a spot
+func _rest_points(at_tiles: Array[int]) -> Array[Vector2]:
 	var zoom := camera().zoom.x
 	var bases: Array[Vector2] = []
-	for token in tokens:
-		var base := token_base(token, token.tile)
-		if token.hop_to >= 0:
-			base = base.lerp(token_base(token, token.hop_to), token.hop)
-		bases.append(base)
+	for i in tokens.size():
+		bases.append(token_base(tokens[i], at_tiles[i]))
+	var points: Array[Vector2] = []
 	for i in tokens.size():
 		var together: Array[int] = []
-		if tokens[i].hop_to < 0:
-			for j in tokens.size():
-				if tokens[j].hop_to < 0 and bases[j].distance_to(bases[i]) * zoom < 2.0:
-					together.append(j)
+		for j in tokens.size():
+			if bases[j].distance_to(bases[i]) * zoom < 2.0:
+				together.append(j)
 		var offset := Vector2.ZERO
 		if together.size() > 1:
 			var angle := TAU * together.find(i) / together.size() - PI / 2.0
 			var spread := CAR_SPREAD if PlayerToken.show_car else SPREAD
 			offset = Vector2.from_angle(angle) * spread / zoom
-		tokens[i].position = bases[i] + offset
+		points.append(bases[i] + offset)
+	return points
 
 
 ## "9" switches every piece between the car and the face bubble, while the
