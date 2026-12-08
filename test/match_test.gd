@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 func _player(route_id: String, player_name: String) -> Player:
 	var player := Player.new()
 	player.name = player_name
-	player.board = BoardBuilder.load_board(route_id)
+	player.take_route(BoardBuilder.load_board(route_id))
 	return player
 
 
@@ -132,3 +132,82 @@ func test_a_seeded_race_ends() -> void:
 		turns += 1
 	assert_bool(race.is_over()).is_true()
 	assert_bool(race.players[race.winner].arrived()).is_true()
+
+
+## A race whose players pick their route at the fork
+func _open_race(count: int) -> Match:
+	var players: Array[Player] = []
+	for i in count:
+		var player := Player.new()
+		player.name = "P%d" % i
+		players.append(player)
+	return Match.create(players, CatchUp.new(), null, BoardBuilder.load_boards())
+
+
+func test_without_a_route_cars_ride_the_shortest_board() -> void:
+	var race := _open_race(2)
+	for player in race.players:
+		assert_bool(player.has_route()).is_false()
+		assert_str(player.board.route.id).is_equal("ruta2")
+	assert_array(race.trip_left()).is_equal([79.0, 79.0])
+
+
+func test_the_fork_holds_the_car_and_waits_for_a_route() -> void:
+	var race := _open_race(2)
+	var fork := race.players[0].board.fork_tile().index
+	race.players[0].tile = fork - 2
+	var turn := race.move_current(5)
+	assert_int(turn.last_tile()).is_equal(fork)
+	assert_bool(turn.held).is_true()
+	assert_bool(turn.at_fork).is_true()
+	# The turn stays with them until they pick
+	assert_int(race.current).is_equal(0)
+	assert_bool(race.awaiting_route()).is_true()
+	assert_array(race.take_turn().path).is_empty()
+	assert_bool(race.choose_route("tren")).is_false()
+	assert_bool(race.choose_route("ruta11")).is_true()
+	assert_str(race.players[0].route_id).is_equal("ruta11")
+	assert_str(race.players[0].board.route.id).is_equal("ruta11")
+	assert_int(race.players[0].tile).is_equal(fork)
+	assert_int(race.current).is_equal(1)
+	assert_bool(race.choose_route("ruta2")).is_false()
+	# Next turn it goes on along Ruta 11, without stopping at the fork again
+	race.move_current(1)
+	turn = race.move_current(2)
+	assert_array(turn.path).is_equal([fork + 1, fork + 2])
+	assert_str(race.players[0].board.tiles[fork + 1].segment).is_equal("ruta11")
+
+
+func test_landing_on_the_fork_also_waits() -> void:
+	var race := _open_race(1)
+	var fork := race.players[0].board.fork_tile().index
+	race.players[0].tile = fork - 3
+	var turn := race.move_current(3)
+	assert_bool(turn.at_fork).is_true()
+	assert_bool(turn.held).is_false()
+	assert_bool(race.awaiting_route()).is_true()
+
+
+func test_before_the_fork_catch_up_counts_the_shortest_way() -> void:
+	var race := _open_race(2)
+	race.players[0].tile = race.players[0].board.fork_tile().index
+	race.choose_route("ruta11")
+	# Same tile, but Ruta 11 has more to go: it counts as behind
+	race.players[1].tile = race.players[0].tile
+	var left := race.trip_left()
+	assert_float(left[0]).is_greater(left[1])
+
+
+func test_a_seeded_open_race_ends() -> void:
+	var race := _open_race(4)
+	race.rng.seed = 5
+	var turns := 0
+	while not race.is_over() and turns < 400:
+		if race.awaiting_route():
+			race.choose_route("ruta2" if race.current % 2 == 0 else "ruta11")
+			continue
+		race.take_turn()
+		turns += 1
+	assert_bool(race.is_over()).is_true()
+	for i in race.players.size():
+		assert_str(race.players[i].route_id).is_equal("ruta2" if i % 2 == 0 else "ruta11")

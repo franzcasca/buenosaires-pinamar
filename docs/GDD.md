@@ -123,6 +123,7 @@ Los números son de arranque y se ajustan jugando.
 | Desgracia | Retrocede o pierde un turno |
 | Parada | Gira la ruleta de la parada |
 | Parada obligatoria | Se detiene aunque le sobren pasos, y gira la ruleta (Atalaya, Pipinas) |
+| Bifurcación | Hudson: se detiene aunque le sobren pasos y elige ruta antes de pasar el turno; al turno siguiente sigue por la elegida |
 | Ripio | Ruta 11: −1 al dado mientras está en el tramo |
 
 **La ruleta de las paradas:** cuando se frena (baño, nafta, foto, parrilla,
@@ -156,7 +157,7 @@ juegos de karts con los objetos que reparten según el puesto.
 - **Se mide la distancia al primero**, en casilleros (no el puesto): estar
   último pegado al resto no ayuda; estar muy atrás, sí. Cuenta la parte del
   viaje que falta, pasada a casilleros de la ruta más corta de la partida:
-  la Ruta 11, más larga, no arranca atrás. El primero empeora según lo que
+  la Ruta 11, más larga, no arranca atrás. Antes de elegir ruta, cuenta el camino más corto. El primero empeora según lo que
   le saca al segundo (con todos empatados, nadie es primero).
 - **El dado:** sigue mostrando de 1 a 6, pero las chances cambian. El
   primero saca números bajos un poco más seguido (promedio cerca de 3,2); el

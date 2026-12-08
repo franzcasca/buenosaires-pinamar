@@ -10,12 +10,26 @@ var face: String
 var color := Color.WHITE
 ## Where they leave from, an id of content/routes/partidas.json
 var start_id := "martinez"
-## The board of their route
+## Their route, like "ruta2", empty until they pick one at the fork
+var route_id := ""
+## The board of their route; before picking one, the shortest board (the
+## trunk is the same on every board)
 var board: Board
 ## Index of the tile their car is on
 var tile := 0
 ## How they left home, or null for normal traffic
 var departure: Departure
+
+
+## Puts them on the board of a route, on the same tile
+func take_route(p_board: Board) -> void:
+	board = p_board
+	route_id = p_board.route.id
+
+
+## Whether they picked their route
+func has_route() -> bool:
+	return not route_id.is_empty()
 
 
 ## Their traffic level, one of DepartureRules.LEVELS

@@ -14,7 +14,7 @@ func _race(routes: Array[String]) -> Match:
 		var player := Player.new()
 		player.name = "P%d" % i
 		player.color = Faces.color(i)
-		player.board = BoardBuilder.load_board(routes[i])
+		player.take_route(BoardBuilder.load_board(routes[i]))
 		players.append(player)
 	return Match.create(players, CatchUp.new())
 

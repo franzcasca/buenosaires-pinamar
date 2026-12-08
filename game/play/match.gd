@@ -1,7 +1,9 @@
 ## A race in progress: the players, whose turn it is and who won. Each turn
-## rolls the die (with the hidden catch-up and the player's traffic), moves the car tile by tile, stops
-## it at a mandatory stop and ends the race when someone reaches the house,
-## with steps to spare or not.
+## rolls the die (with the hidden catch-up and the player's traffic), moves
+## the car tile by tile, stops it at a mandatory stop or at the fork and ends
+## the race when someone reaches the house, with steps to spare or not. At
+## the fork the player picks a route before the turn passes; they go on along
+## it next turn.
 class_name Match
 extends RefCounted
 
@@ -10,6 +12,8 @@ static var next: Match
 
 ## Everyone in the race, in turn order
 var players: Array[Player] = []
+## The board of each route, by route id
+var boards: Dictionary[String, Board] = {}
 ## Index of the player whose turn it is
 var current := 0
 ## Index of the winner, or -1 while racing
@@ -22,16 +26,36 @@ var departures: DepartureRules
 var rng := RandomNumberGenerator.new()
 
 
-## A race for these players, all at the start, with the rules of content/
-static func create(p_players: Array[Player], p_catch_up: CatchUp = null, p_departures: DepartureRules = null) -> Match:
+## A race for these players, all at the start, with the rules of content/.
+## p_boards are the routes to pick from at the fork; empty takes the boards
+## of the players who already have a route. A player without a route rides
+## the shortest board until the fork.
+static func create(p_players: Array[Player], p_catch_up: CatchUp = null, p_departures: DepartureRules = null, p_boards: Dictionary[String, Board] = {}) -> Match:
 	var race := Match.new()
 	race.players = p_players
 	race.catch_up = p_catch_up if p_catch_up != null else CatchUp.load_rules()
 	race.departures = p_departures if p_departures != null else DepartureRules.load_rules()
 	race.rng.randomize()
+	race.boards = p_boards.duplicate()
+	if race.boards.is_empty():
+		for player in p_players:
+			if player.has_route():
+				race.boards[player.route_id] = player.board
+	var shortest := race.shortest_board()
 	for player in p_players:
 		player.tile = 0
+		if not player.has_route():
+			player.board = shortest
 	return race
+
+
+## The board with the fewest tiles, or null without boards
+func shortest_board() -> Board:
+	var best: Board = null
+	for route_id in boards:
+		if best == null or boards[route_id].size() < best.size():
+			best = boards[route_id]
+	return best
 
 
 ## Whether someone reached the house
@@ -44,12 +68,36 @@ func current_player() -> Player:
 	return players[current]
 
 
+## Whether the player whose turn it is stopped at the fork and has to pick a
+## route before the turn passes
+func awaiting_route() -> bool:
+	var player := current_player()
+	return not is_over() and not player.has_route() and player.board.tiles[player.tile].type == BoardTile.FORK
+
+
+## Puts the player at the fork on a route and passes the turn. False (and
+## nothing changes) when nobody is waiting at the fork or there is no such
+## route.
+func choose_route(route_id: String) -> bool:
+	if not awaiting_route() or not boards.has(route_id):
+		return false
+	var player := current_player()
+	var board := boards[route_id]
+	var fork := board.fork_tile()
+	if fork == null or fork.index != player.tile:
+		push_error("Route '%s' has no fork at tile %d" % [route_id, player.tile])
+		return false
+	player.take_route(board)
+	current = (current + 1) % players.size()
+	return true
+
+
 ## Part of the trip each player has left, in turn order, counted in tiles of
-## the shortest board in the race (the catch-up distance)
+## the shortest board (the catch-up distance). Before picking a route a car
+## rides the shortest board, so it counts the shortest way.
 func trip_left() -> Array[float]:
-	var shortest := 1 << 30
-	for player in players:
-		shortest = mini(shortest, player.board.size() - 1)
+	var short_board := shortest_board()
+	var shortest := short_board.size() - 1 if short_board != null else 1
 	var left: Array[float] = []
 	for player in players:
 		left.append(float(player.tiles_left()) / (player.board.size() - 1) * shortest)
@@ -65,8 +113,15 @@ func die_change() -> int:
 
 
 ## Rolls for the current player and moves them, with the change of their
-## traffic; the car always moves at least one tile
+## traffic; the car always moves at least one tile. Nothing happens while
+## the player at the fork has not picked a route.
 func take_turn() -> MatchTurn:
+	if awaiting_route():
+		push_warning("Pick a route at the fork before rolling")
+		var none := MatchTurn.new()
+		none.player = current
+		none.at_fork = true
+		return none
 	var tilt := catch_up.tilt(current, trip_left())
 	var face := catch_up.roll(rng, tilt)
 	var steps := maxi(face + die_change(), 1)
@@ -76,7 +131,8 @@ func take_turn() -> MatchTurn:
 	return turn
 
 
-## Moves the current player this many tiles and passes the turn
+## Moves the current player this many tiles and passes the turn, unless the
+## car stops at the fork without a route
 func move_current(steps: int) -> MatchTurn:
 	var turn := MatchTurn.new()
 	turn.player = current
@@ -90,12 +146,15 @@ func move_current(steps: int) -> MatchTurn:
 			break
 		player.tile += 1
 		turn.path.append(player.tile)
-		if player.board.tiles[player.tile].type == BoardTile.MANDATORY_STOP:
+		var type := player.board.tiles[player.tile].type
+		if type == BoardTile.MANDATORY_STOP or (type == BoardTile.FORK and not player.has_route()):
 			turn.held = step < steps - 1
+			turn.at_fork = type == BoardTile.FORK
 			break
 	if player.arrived():
 		winner = current
 		turn.won = true
 		return turn
-	current = (current + 1) % players.size()
+	if not turn.at_fork:
+		current = (current + 1) % players.size()
 	return turn

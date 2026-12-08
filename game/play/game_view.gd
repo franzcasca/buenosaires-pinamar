@@ -71,7 +71,7 @@ static func demo_match() -> Match:
 		var player := Player.new()
 		player.name = names[i]
 		player.color = Faces.color(i)
-		player.board = BoardBuilder.load_board(route_ids[i % route_ids.size()])
+		player.take_route(BoardBuilder.load_board(route_ids[i % route_ids.size()]))
 		players.append(player)
 	return Match.create(players)
 

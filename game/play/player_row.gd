@@ -90,7 +90,8 @@ func to_player(boards: Dictionary[String, Board]) -> Player:
 	player.face = face_path()
 	player.color = Faces.color(index)
 	player.start_id = start_id
-	player.board = boards.get(route_id)
+	if boards.has(route_id):
+		player.take_route(boards[route_id])
 	return player
 
 
