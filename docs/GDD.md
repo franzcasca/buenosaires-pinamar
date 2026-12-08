@@ -31,7 +31,9 @@ no entra está en "Más adelante".
     (Chascomús) es parada obligatoria.
   - **Ruta 11:** más larga (más casilleros) pero se atasca menos. Pipinas es
     parada obligatoria. Tiene un tramo de ripio que "pronto se va a
-    pavimentar": el cartel aparece, pero el ripio nunca cambia.
+    pavimentar": el cartel aparece (un cartel de obra distinto en cada
+    turno sobre el ripio, de `content/ripio.csv`), pero el ripio nunca
+    cambia.
   - **Tren Constitución - Pinamar:** aparece en la elección, grisado, con un
     sello de cancelado y sus fechas. No se puede elegir.
 - **Llegada:** la rotonda de Pinamar, Av. Bunge, De las Artes, De las
@@ -169,7 +171,7 @@ Los números son de arranque y se ajustan jugando.
 | Parada | Saca una tarjeta de esa parada (baño, nafta, foto, parrilla) |
 | Parada obligatoria | Se detiene aunque le sobren pasos y saca su tarjeta (Atalaya, Pipinas) |
 | Bifurcación | Hudson: se detiene aunque le sobren pasos y elige ruta antes de pasar el turno; al turno siguiente sigue por la elegida |
-| Ripio | Ruta 11: −1 al dado del que tira parado en él (`reglas.json`) |
+| Ripio | Ruta 11: −1 al dado del que tira parado en él (`reglas.json`), y el cartel del turno muestra un cartel de obra que promete pavimentar |
 | Peaje | Hudson, Samborombón y La Huella: se detiene aunque le sobren pasos. Al turno siguiente tira para pagar (con la remontada, sin tránsito): con el valor del peaje o más (`tablero.json`) vuelve a tirar y avanza; si no, se queda y pasa el turno |
 
 **La tarjeta del casillero:** donde frena el auto (suerte, desgracia, parada
@@ -274,10 +276,16 @@ cada uno se llena después con casos concretos, como datos.
 
 ## Contenido editable
 
-Las tarjetas de salida, las cartas, las tarjetas de los casilleros y las paradas son
-texto en archivos de `content/`, que se editan a mano (también desde una
-planilla). El juego trae un juego genérico, escrito desde la investigación del
-recorrido, para reemplazar después. Lo personal va en `content/private/`.
+Las tarjetas de salida, las cartas, las tarjetas de los casilleros, los
+motivos del peaje, los carteles del ripio y las paradas inventadas son
+listas de texto en CSV de `content/`, que se editan a mano o desde una
+planilla. La estructura (tablero, reglas, el mes y el tránsito, los
+personajes) es JSON. El juego trae un contenido genérico, escrito desde la
+investigación del recorrido (las medialunas de Atalaya, la pastelería de
+Pipinas, los camiones jaula, el baño de la estación), para reemplazar
+después. Lo personal va en `content/private/`: un CSV con el mismo nombre
+reemplaza al genérico, y las paradas inventadas se suman. Cómo editar cada
+cosa: `docs/personalizar.md`.
 
 ## Remontada
 

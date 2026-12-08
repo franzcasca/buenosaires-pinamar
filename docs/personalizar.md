@@ -1,0 +1,142 @@
+# Personalizar el juego
+
+Todo lo que se lee o se ajusta del juego está en `content/`, sin tocar
+código. El repo trae un contenido genérico; lo de la familia va en
+`content/private/`, que git ignora (el repo es público).
+
+## Dónde está cada cosa
+
+| Qué | Archivo | Formato |
+|---|---|---|
+| Tarjetas de los casilleros (suerte, desgracia, paradas, baño) | `content/tarjetas.csv` | CSV |
+| Cartas de la mano | `content/cartas.csv` | CSV |
+| Por qué no se pudo pagar un peaje | `content/peaje.csv` | CSV |
+| Carteles de obra del ripio | `content/ripio.csv` | CSV |
+| Tarjetas de salida (día y hora) | `content/salidas.csv` | CSV |
+| Paradas inventadas | `content/paradas/*.csv` | CSV |
+| Personajes | `content/personajes.json` | JSON |
+| Caras | `content/private/caras/<id>.png` o `.jpg` | imagen |
+| El mes, el tránsito y sus efectos | `content/salidas.json` | JSON |
+| Casilleros, peajes, relleno, suerte y desgracia por tramo | `content/boards/tablero.json` | JSON |
+| Remontada, ripio, baño en la nafta, ganas de hacer pis | `content/reglas.json` | JSON |
+
+Las listas de texto son CSV: se abren con Excel, LibreOffice o Google
+Sheets. Los JSON son la estructura del juego y cada uno trae una nota
+(`note` o `_nota`) que explica sus claves.
+
+## Lo privado reemplaza a lo genérico
+
+- Un CSV con el mismo nombre en `content/private/` reemplaza al genérico
+  entero: por ejemplo `content/private/tarjetas.csv`. Conviene copiar el
+  genérico y cambiarlo.
+- `content/private/personajes.json` reemplaza a la lista genérica.
+- Las paradas inventadas se suman: las de `content/private/paradas/` van
+  además de las de `content/paradas/`.
+- Cada CSV nuevo lleva al lado su `.csv.import` (copiá
+  `content/peaje.csv.import` con el nombre nuevo). Sin él, Godot lo toma por
+  una traducción y avisa.
+
+## Editar un CSV
+
+- La primera fila son los nombres de las columnas: no se cambian.
+- El separador puede ser `,` o `;` (el Excel en castellano usa `;`). El
+  juego lee UTF-8 y también lo que guarda Excel (Windows-1252).
+- Un texto con comas va entre comillas; la planilla lo hace sola.
+- Mayúsculas y espacios en las palabras clave dan igual: "Perder turno"
+  vale como `perder_turno`. Las tildes sí cuentan (`baño`, no `bano`).
+- Una fila con un error se saltea y el juego sigue; el aviso queda en la
+  salida de Godot.
+- `peso` es la chance relativa: 2 sale el doble que 1; vacío es 1.
+
+En los textos, `{jugador}` es el nombre del que juega y `{acompañante}` el
+de alguien que viaja con él (el mismo en toda la tarjeta; si viaja solo, el
+jugador).
+
+## Tarjetas de los casilleros: `tarjetas.csv`
+
+Columnas: `lista`, `texto`, `tipo`, `efecto`, `valor`, `causa`, `carta`,
+`peso`.
+
+- `lista`: de qué casillero sale. `suerte`, `desgracia`, `atascado` (se
+  suma a desgracia para el que salió con tránsito atascado, cerca de Buenos
+  Aires), `baño` (sale a veces además de la de `nafta`), `nafta`, `foto`,
+  `parrilla`, `atalaya`, `pipinas`. Por ahora no se pueden sumar listas
+  nuevas: las paradas solo aceptan estas.
+- `tipo`: `buena`, `neutra` o `mala`. La remontada hace pesar las buenas
+  para los de atrás y las malas para el primero.
+- `efecto`:
+  - `nada`
+  - `avanzar` o `volver`, con `valor` (cuántos casilleros)
+  - `perder_turno`, con `causa`: `espera` (la salva el "Termo lleno") o
+    `pinchadura` (la salva la "Rueda de auxilio")
+  - `tirar_de_nuevo`
+  - `carta`: gana una carta; `carta` dice cuál (el `id` de `cartas.csv`),
+    o vacío para una al azar
+  - `ganas`: a `{acompañante}` le dan ganas de hacer pis
+- Las de `baño` nunca mueven el auto: si dicen avanzar o volver, no salen.
+
+## Cartas de la mano: `cartas.csv`
+
+Columnas: `id`, `nombre`, `texto`, `para`, `tipo`, `efecto`, `valor`,
+`causa`, `peso`.
+
+- `id`: único. El juego usa `ganas` (en `reglas.json`) y `tarjetas.csv`
+  usa `plata`, `termo` y `auxilio`: si se cambian, cambiarlos ahí también.
+- `para`: `uno` (para el que la juega), `otro` (se elige contra quién) o
+  `sola` (no se juega: actúa sola cuando hace falta).
+- `efecto`: `avanzar` (con `valor`), `perder_turno` (con `causa`),
+  `dar_ganas`, `a_la_parada` (manda al otro a la parada más cercana),
+  `salva` (con la `causa` que evita), `pagar_peaje`, `ganas` (la carta de
+  las ganas, que no se reparte: peso 0).
+- `nombre` puede llevar `{acompañante}`: "Plata de Tomi".
+
+## Peaje y ripio: `peaje.csv` y `ripio.csv`
+
+Una columna cada uno, `motivo` y `frase`: una por fila. El juego elige una
+distinta cada vez. Los carteles del ripio se ven en el cartel del turno
+mientras el auto está en el ripio.
+
+## Tarjetas de salida: `salidas.csv`
+
+Columnas: `tirada` (`día` u `hora`), `texto`, `corre` (cuántos días u horas
+corre la salida; negativo es antes) y `peso`. Para mantener las chances del
+GDD, los pesos genéricos suman 100 en cada tirada: el día, 70 el mismo, 20
+uno después y 10 uno antes; la hora, 55 a horario, 30 tarde y 15 antes.
+
+## Paradas inventadas: `content/paradas/*.csv`
+
+Columnas: `nombre`, `ruta`, `km`, `tipo` y `lista` (y `id`, opcional).
+
+- `ruta`: `ruta2`, `ruta11` o `las dos` (también "Ruta 2" u "11").
+- `km`: desde Martínez, por esa ruta (con coma o punto). Las tablas de
+  `docs/research.md` dicen el km de cada lugar. Ojo: después de Hudson la
+  Ruta 11 va unos 45 km más larga, así que con `las dos` el mismo km cae
+  en lugares distintos.
+- `tipo`: `parada` (vacío también), `camino` u `obligatoria`.
+- `lista`: de qué lista de `tarjetas.csv` saca tarjeta (`nafta`,
+  `parrilla`...). Una parada de `nafta` trae también, a veces, el baño.
+- Toma el casillero de relleno más cercano entre las dos paradas que la
+  rodean. Si no queda ninguno libre (pasa más en el juego rápido), se
+  avisa y no se suma.
+
+Ejemplo, en `content/private/paradas/mias.csv`:
+
+```
+nombre,ruta,km,tipo,lista
+Lo de la tía,ruta2,150,,parrilla
+```
+
+## Personajes y caras
+
+- `content/private/personajes.json`, con las mismas claves que
+  `content/personajes.json` (la nota de ese archivo las explica).
+- La cara de cada uno es `content/private/caras/<id>.png` (o `.jpg`), con
+  el `id` de su personaje. Conviene cuadrada. Después de sumar fotos, abrí
+  el proyecto en Godot para que las importe. Sin foto, un color con la
+  inicial.
+
+## Después de editar
+
+Abrí el juego (`& $env:GODOT_BIN --path .`) y probá. Si algo no aparece,
+buscá el aviso en la salida de Godot. Si cambiaste reglas, corré
+`tools\verify.ps1`: algunos tests leen el contenido genérico.
