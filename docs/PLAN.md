@@ -40,7 +40,9 @@ alcance está en el GDD.
 - [x] Relleno con nombre: cada casillero de relleno toma el lugar real más cercano de su tramo, como datos
 - [ ] Decidir qué uniones y desvíos reales suman bifurcaciones (RP 36, RP 20, RP 58, Calchaquí)
 - [x] Contenido genérico editable a mano y `docs/personalizar.md`
-- [ ] APK de Android y primera partida en familia (30 a 45 minutos)
+- [x] APK de Android, botón "atrás", pantalla final con duración y diario de viaje
+- [x] Tarjetas con suspenso: la consigna primero y el resultado al tocar
+- [ ] Primera partida en familia (30 a 45 minutos) y ajustes con sus números
 
 ## Personajes
 
