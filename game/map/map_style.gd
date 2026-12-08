@@ -28,6 +28,8 @@ extends Resource
 @export var gravel := Color(0.55, 0.35, 0.17)
 ## The fork, where each player picks a route
 @export var fork := Color(0.55, 0.2, 0.55)
+## A toll, where the car stops and has to roll to pay
+@export var toll := Color(0.12, 0.55, 0.62)
 ## Start tile
 @export var start := Color(0.13, 0.22, 0.36)
 ## The house
@@ -38,7 +40,8 @@ extends Resource
 @export var tile_border_width := 2.0
 ## Radius of a tile
 @export var tile_radius := 9.0
-## Radius of the start, the house and the mandatory stops
+## Radius of the start, the house, the mandatory stops, the fork and the
+## tolls
 @export var big_tile_radius := 14.0
 
 ## Text of named places
@@ -82,6 +85,8 @@ func tile_color(type: String) -> Color:
 			return mandatory_stop
 		BoardTile.FORK:
 			return fork
+		BoardTile.TOLL:
+			return toll
 		BoardTile.GRAVEL:
 			return gravel
 		BoardTile.START:
@@ -93,6 +98,6 @@ func tile_color(type: String) -> Color:
 
 ## Radius of a tile type, in screen pixels
 func tile_size(type: String) -> float:
-	if type in [BoardTile.START, BoardTile.FINISH, BoardTile.MANDATORY_STOP, BoardTile.FORK]:
+	if type in [BoardTile.START, BoardTile.FINISH, BoardTile.MANDATORY_STOP, BoardTile.FORK, BoardTile.TOLL]:
 		return big_tile_radius
 	return tile_radius

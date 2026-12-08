@@ -111,7 +111,7 @@ func _open_race(count: int) -> Match:
 func test_the_fork_asks_for_a_route_then_passes_the_phone() -> void:
 	var race := _open_race(2)
 	var fork := race.players[0].board.fork_tile().index
-	race.players[0].tile = fork - 2
+	race.players[0].tile = fork - 1
 	var game := _game(race)
 	game.show_turn(race.move_current(5))
 	game.finish_move()

@@ -10,12 +10,21 @@ var roll: int
 var change: int
 ## Tiles the car went through, in order; the last is where it stopped
 var path: Array[int] = []
-## Whether a mandatory stop or the fork held the car with steps left
+## Whether a mandatory stop, a toll or the fork held the car with steps left
 var held: bool
+## Value of the toll the car started the turn at, 0 when it was at none
+var toll_pay: int
+## What the player rolled to pay that toll; below toll_pay the car stayed
+var toll_roll: int
 ## Whether the car stopped at the fork and its player has to pick a route
 var at_fork: bool
 ## Whether this turn reached the house and won
 var won: bool
+
+
+## Whether the car started at a toll and could not pay it
+func stuck_at_toll() -> bool:
+	return toll_pay > 0 and toll_roll < toll_pay
 
 
 ## Tile where the car ended

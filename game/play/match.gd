@@ -1,9 +1,12 @@
 ## A race in progress: the players, whose turn it is and who won. Each turn
 ## rolls the die (with the hidden catch-up and the player's traffic), moves
-## the car tile by tile, stops it at a mandatory stop or at the fork and ends
-## the race when someone reaches the house, with steps to spare or not. At
-## the fork the player picks a route before the turn passes; they go on along
-## it next turn.
+## the car tile by tile, stops it at a mandatory stop, a toll or the fork
+## and ends the race when someone reaches the house, with steps to spare or
+## not. At the fork the player picks a route before the turn passes; they go
+## on along it next turn. At a toll the player first rolls to pay (with the
+## catch-up, without traffic): with the toll's value or more they roll again
+## and move on in the same turn; with less, the car stays and the turn
+## passes.
 class_name Match
 extends RefCounted
 
@@ -68,6 +71,12 @@ func current_player() -> Player:
 	return players[current]
 
 
+## Whether the player whose turn it is has to pay the toll their car is on
+func at_toll() -> bool:
+	var player := current_player()
+	return not is_over() and player.board.tiles[player.tile].type == BoardTile.TOLL
+
+
 ## Whether the player whose turn it is stopped at the fork and has to pick a
 ## route before the turn passes
 func awaiting_route() -> bool:
@@ -113,8 +122,9 @@ func die_change() -> int:
 
 
 ## Rolls for the current player and moves them, with the change of their
-## traffic; the car always moves at least one tile. Nothing happens while
-## the player at the fork has not picked a route.
+## traffic; the car always moves at least one tile. At a toll it first rolls
+## to pay, and moves only if it pays. Nothing happens while the player at the
+## fork has not picked a route.
 func take_turn() -> MatchTurn:
 	if awaiting_route():
 		push_warning("Pick a route at the fork before rolling")
@@ -123,11 +133,26 @@ func take_turn() -> MatchTurn:
 		none.at_fork = true
 		return none
 	var tilt := catch_up.tilt(current, trip_left())
+	var pay := 0
+	var paid_with := 0
+	if at_toll():
+		var player := current_player()
+		pay = player.board.tiles[player.tile].pay
+		paid_with = catch_up.roll(rng, tilt)
+		if paid_with < pay:
+			var stuck := MatchTurn.new()
+			stuck.player = current
+			stuck.toll_pay = pay
+			stuck.toll_roll = paid_with
+			current = (current + 1) % players.size()
+			return stuck
 	var face := catch_up.roll(rng, tilt)
 	var steps := maxi(face + die_change(), 1)
 	var turn := move_current(steps)
 	turn.roll = face
 	turn.change = steps - face
+	turn.toll_pay = pay
+	turn.toll_roll = paid_with
 	return turn
 
 
@@ -147,7 +172,7 @@ func move_current(steps: int) -> MatchTurn:
 		player.tile += 1
 		turn.path.append(player.tile)
 		var type := player.board.tiles[player.tile].type
-		if type == BoardTile.MANDATORY_STOP or (type == BoardTile.FORK and not player.has_route()):
+		if type == BoardTile.MANDATORY_STOP or type == BoardTile.TOLL or (type == BoardTile.FORK and not player.has_route()):
 			turn.held = step < steps - 1
 			turn.at_fork = type == BoardTile.FORK
 			break

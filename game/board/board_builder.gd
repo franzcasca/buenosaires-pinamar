@@ -163,6 +163,7 @@ static func _real_anchor(route: RoutePath, entry: Variant) -> BoardAnchor:
 	anchor.region = stop.region
 	anchor.type = str(data.get("type", BoardTile.ROAD))
 	anchor.wheel = str(data.get("wheel", ""))
+	anchor.pay = int(data.get("pay", 0))
 	anchor.fill = maxi(int(data.get("fill", 0)), 0)
 	var problem := anchor.check()
 	if not problem.is_empty():
@@ -223,6 +224,7 @@ static func _copy(anchor: BoardAnchor) -> BoardAnchor:
 	copy.type = anchor.type
 	copy.wheel = anchor.wheel
 	copy.fill = anchor.fill
+	copy.pay = anchor.pay
 	copy.segment = anchor.segment
 	copy.invented = anchor.invented
 	return copy
@@ -301,6 +303,7 @@ static func _add_tile(board: Board, route: RoutePath, anchor: BoardAnchor, km: f
 		tile.stop_id = anchor.id
 		tile.name = anchor.name
 		tile.wheel = anchor.wheel
+		tile.pay = anchor.pay
 		tile.invented = anchor.invented
 	else:
 		tile.region = route.region_at_km(km)

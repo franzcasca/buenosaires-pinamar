@@ -16,12 +16,15 @@ const MANDATORY_STOP := "mandatory_stop"
 const FORK := "fork"
 ## Ruta 11 gravel: -1 to the die
 const GRAVEL := "gravel"
+## A toll: stops the car even with steps left; to go on, its player has to
+## roll the toll's value or more, one try per turn
+const TOLL := "toll"
 ## Types a tile may be given in content/
-const TYPES: Array[String] = [START, FINISH, ROAD, STOP, MANDATORY_STOP, GRAVEL, FORK]
+const TYPES: Array[String] = [START, FINISH, ROAD, STOP, MANDATORY_STOP, GRAVEL, FORK, TOLL]
 ## Types that need a wheel
 const TYPES_WITH_WHEEL: Array[String] = [STOP, MANDATORY_STOP]
 ## Wheels a stop may spin (their texts come in a later step)
-const WHEELS: Array[String] = ["bathroom", "fuel", "photo", "grill", "toll", "atalaya", "pipinas"]
+const WHEELS: Array[String] = ["bathroom", "fuel", "photo", "grill", "atalaya", "pipinas"]
 
 ## Position on the board, from 0 (start) to the last tile (finish)
 var index: int
@@ -41,6 +44,8 @@ var name: String
 var wheel: String
 ## Whether the stop was added from content/paradas instead of a route file
 var invented: bool
+## Least roll that pays a toll, from 1 to 6; 0 when the tile is no toll
+var pay: int
 ## Stretch of the board: BoardBuilder.TRUNK, a route id or BoardBuilder.TAIL
 var segment: String
 ## Same on every board for a tile of a shared stretch, like "tail:3", so

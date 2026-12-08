@@ -123,7 +123,8 @@ func show_turn(turn: MatchTurn) -> void:
 	var spins := 6
 	for i in spins:
 		_roll_tween.tween_callback(func() -> void: die.text = str(randi_range(1, 6))).set_delay(ROLL_TIME / spins)
-	_roll_tween.tween_callback(func() -> void: die.text = str(turn.roll))
+	var shown := turn.toll_roll if turn.stuck_at_toll() else turn.roll
+	_roll_tween.tween_callback(func() -> void: die.text = str(shown))
 	_roll_tween.tween_interval(SHOW_ROLL_TIME)
 	_roll_tween.tween_callback(_start_hops)
 
@@ -188,11 +189,18 @@ func _end_move() -> void:
 		_show_winner(player)
 		return
 	var tile := player.board.tiles[player.tile]
+	if turn.stuck_at_toll():
+		_show_sign("%s sacó %d en el %s: necesita %d o más. Sigue ahí." % [player.name, turn.toll_roll, tile.name, turn.toll_pay])
+		return
 	var said := "%s sacó %d" % [player.name, turn.roll]
+	if turn.toll_pay > 0:
+		said = "%s pagó el peaje con un %d y sacó %d" % [player.name, turn.toll_roll, turn.roll]
 	if turn.change != 0:
 		said += ", %s por el tránsito: avanza %d" % [signed(turn.change), turn.path.size()]
 	if tile.type == BoardTile.MANDATORY_STOP:
 		said += " y se frena en %s: parada obligatoria." % tile.name
+	elif tile.type == BoardTile.TOLL:
+		said += " y frena en el %s: para pasar necesita %d o más." % [tile.name, tile.pay]
 	elif turn.at_fork:
 		said += " y frena en %s, donde se abre el camino." % tile.name
 	elif not tile.name.is_empty():

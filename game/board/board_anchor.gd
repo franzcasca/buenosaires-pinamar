@@ -15,6 +15,8 @@ var region: int
 var type: String
 ## One of BoardTile.WHEELS, or empty
 var wheel: String
+## Least roll that pays it, when it is a toll
+var pay: int
 ## Filler tiles between the stop before it and this one, in the full game
 var fill: int
 ## Stretch of its tile: BoardBuilder.TRUNK, a route id or BoardBuilder.TAIL
@@ -35,4 +37,8 @@ func check() -> String:
 		return "type '%s' needs a wheel (%s)" % [type, ", ".join(PackedStringArray(BoardTile.WHEELS))]
 	if not wheel.is_empty() and type not in BoardTile.TYPES_WITH_WHEEL:
 		return "type '%s' has no wheel" % type
+	if type == BoardTile.TOLL and (pay < 1 or pay > 6):
+		return "a toll needs 'pay', from 1 to 6"
+	if pay != 0 and type != BoardTile.TOLL:
+		return "only a toll has 'pay'"
 	return ""

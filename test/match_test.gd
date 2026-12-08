@@ -128,7 +128,8 @@ func test_a_seeded_race_ends() -> void:
 	var turns := 0
 	while not race.is_over() and turns < 400:
 		var turn := race.take_turn()
-		assert_int(turn.roll).is_between(1, 6)
+		if not turn.stuck_at_toll():
+			assert_int(turn.roll).is_between(1, 6)
 		turns += 1
 	assert_bool(race.is_over()).is_true()
 	assert_bool(race.players[race.winner].arrived()).is_true()
@@ -155,7 +156,7 @@ func test_without_a_route_cars_ride_the_shortest_board() -> void:
 func test_the_fork_holds_the_car_and_waits_for_a_route() -> void:
 	var race := _open_race(2)
 	var fork := race.players[0].board.fork_tile().index
-	race.players[0].tile = fork - 2
+	race.players[0].tile = fork - 1
 	var turn := race.move_current(5)
 	assert_int(turn.last_tile()).is_equal(fork)
 	assert_bool(turn.held).is_true()
@@ -181,8 +182,8 @@ func test_the_fork_holds_the_car_and_waits_for_a_route() -> void:
 func test_landing_on_the_fork_also_waits() -> void:
 	var race := _open_race(1)
 	var fork := race.players[0].board.fork_tile().index
-	race.players[0].tile = fork - 3
-	var turn := race.move_current(3)
+	race.players[0].tile = fork - 1
+	var turn := race.move_current(1)
 	assert_bool(turn.at_fork).is_true()
 	assert_bool(turn.held).is_false()
 	assert_bool(race.awaiting_route()).is_true()
@@ -211,3 +212,69 @@ func test_a_seeded_open_race_ends() -> void:
 	assert_bool(race.is_over()).is_true()
 	for i in race.players.size():
 		assert_str(race.players[i].route_id).is_equal("ruta2" if i % 2 == 0 else "ruta11")
+
+
+func test_a_toll_holds_the_car() -> void:
+	var race := _race(["ruta2"])
+	var toll := race.players[0].board.find_tile("peaje_samborombon").index
+	race.players[0].tile = toll - 2
+	var turn := race.move_current(5)
+	assert_int(turn.last_tile()).is_equal(toll)
+	assert_bool(turn.held).is_true()
+	assert_bool(race.at_toll()).is_true()
+
+
+func test_at_a_toll_the_car_moves_only_if_it_pays() -> void:
+	var race := _race(["ruta2", "ruta11"])
+	race.catch_up.strength = 0.0
+	var toll := race.players[0].board.find_tile("peaje_samborombon")
+	var outcomes: Dictionary[String, int] = {"paid": 0, "stuck": 0}
+	for i in 300:
+		race.rng.seed = i
+		race.current = 0
+		race.players[0].tile = toll.index
+		var turn := race.take_turn()
+		assert_int(turn.toll_pay).is_equal(4)
+		assert_int(turn.toll_roll).is_between(1, 6)
+		assert_int(race.current).is_equal(1)
+		if turn.stuck_at_toll():
+			outcomes["stuck"] += 1
+			assert_array(turn.path).is_empty()
+			assert_int(race.players[0].tile).is_equal(toll.index)
+		else:
+			outcomes["paid"] += 1
+			assert_int(turn.toll_roll).is_greater_equal(4)
+			# Atalaya, a few tiles on, may hold it before the roll runs out
+			assert_bool(turn.held or turn.path.size() == turn.roll).is_true()
+			assert_int(race.players[0].tile).is_greater(toll.index)
+	# With a plain die, 4 or more pays half of the time
+	assert_int(outcomes["paid"]).is_between(120, 180)
+
+
+func test_traffic_does_not_change_the_toll_roll() -> void:
+	var race := _race(["ruta2"])
+	race.catch_up.strength = 0.0
+	race.players[0].departure = _left(DepartureRules.JAMMED)
+	var hudson := race.players[0].board.find_tile("peaje_hudson")
+	assert_int(hudson.region).is_less_equal(2)
+	for i in 60:
+		race.rng.seed = i
+		race.players[0].tile = hudson.index
+		var turn := race.take_turn()
+		# Paying needs the raw die; the jam only shortens the move after it
+		assert_bool(turn.stuck_at_toll()).is_equal(turn.toll_roll < 3)
+		if not turn.stuck_at_toll():
+			assert_int(turn.change).is_equal(turn.path.size() - turn.roll)
+
+
+func test_a_seeded_race_with_tolls_ends() -> void:
+	var race := _race(["ruta2", "ruta11"])
+	race.rng.seed = 21
+	var stuck := 0
+	var turns := 0
+	while not race.is_over() and turns < 400:
+		if race.take_turn().stuck_at_toll():
+			stuck += 1
+		turns += 1
+	assert_bool(race.is_over()).is_true()
+	assert_int(stuck).is_greater(0)

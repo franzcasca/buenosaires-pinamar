@@ -80,6 +80,34 @@ func test_stops_need_a_known_wheel() -> void:
 	assert_str(anchor.check()).contains("unknown type")
 
 
+func test_tolls_have_their_value_and_ruta11_one_less() -> void:
+	var expected: Dictionary[String, Dictionary] = {
+		"ruta2": {"peaje_hudson": 3, "peaje_samborombon": 4, "peaje_la_huella": 3},
+		"ruta11": {"peaje_hudson": 3, "peaje_la_huella": 3},
+	}
+	for route_id: String in expected:
+		var tolls := BoardBuilder.load_board(route_id).tiles_of_type(BoardTile.TOLL)
+		var found: Dictionary = {}
+		for tile in tolls:
+			assert_str(tile.wheel).is_empty()
+			found[tile.stop_id] = tile.pay
+		assert_dict(found).is_equal(expected[route_id])
+
+
+func test_a_toll_needs_a_value_and_only_a_toll_has_one() -> void:
+	var anchor := BoardAnchor.new()
+	anchor.id = "x"
+	anchor.name = "X"
+	anchor.type = BoardTile.TOLL
+	assert_str(anchor.check()).contains("pay")
+	anchor.pay = 7
+	assert_str(anchor.check()).contains("pay")
+	anchor.pay = 3
+	assert_str(anchor.check()).is_empty()
+	anchor.type = BoardTile.ROAD
+	assert_str(anchor.check()).contains("only a toll")
+
+
 func test_the_trunk_ends_at_the_fork_on_both_boards() -> void:
 	for mode in BoardBuilder.MODES:
 		var boards := BoardBuilder.load_boards(InventedStops.DIRS, mode)
