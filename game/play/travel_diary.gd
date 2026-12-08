@@ -130,10 +130,15 @@ static func _played_effect(turn: MatchTurn, board: Board) -> String:
 static func _card_text(turn: MatchTurn) -> String:
 	if turn.card == null:
 		return ""
-	var text := ("%s %s" % [turn.card_text, _unsaid(turn)]).strip_edges()
+	var text := _one_card(turn)
 	if turn.extra != null and turn.extra.card != null:
-		text += " En el baño: %s %s" % [turn.extra.card_text, _unsaid(turn.extra)]
-	return text.strip_edges()
+		text += " En el baño: %s" % _one_card(turn.extra)
+	return text
+
+
+## One card with its prompt first, when it has one
+static func _one_card(turn: MatchTurn) -> String:
+	return ("%s %s %s" % [turn.card_prompt, turn.card_text, _unsaid(turn)]).strip_edges().replace("  ", " ")
 
 
 ## What a card did that its own text does not tell: the hand card it gave,

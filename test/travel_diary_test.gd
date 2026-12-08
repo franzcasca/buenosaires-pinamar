@@ -143,6 +143,15 @@ func test_a_card_tells_what_its_text_does_not() -> void:
 	assert_str(TravelDiary.lines(race, 0)[1]).ends_with("Les regalan una carta. Gana la carta Atajo.")
 
 
+func test_a_card_with_a_prompt_tells_it_first() -> void:
+	var race := _race()
+	var turn := _turn(race, 0, 0, [1])
+	turn.card = TileCard.new()
+	turn.card_prompt = "Se viene una nube negra."
+	turn.card_text = "Llovizna. Nada más."
+	assert_str(TravelDiary.lines(race, 0)[1]).ends_with(": Se viene una nube negra. Llovizna. Nada más.")
+
+
 func test_a_toll_paid_and_a_card_are_two_lines() -> void:
 	var race := _race()
 	var board := race.players[0].board

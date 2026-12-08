@@ -43,6 +43,16 @@ func test_a_luck_card_moves_the_car_on() -> void:
 	assert_int(race.players[0].tile).is_equal(luck + 2)
 
 
+func test_a_prompt_is_read_and_said_with_the_same_companion() -> void:
+	var card := TileCard.from_row({"consigna": " {acompañante} ve una nube. ", "texto": "{acompañante} se moja.", "tipo": "mala"})
+	assert_str(card.prompt).is_equal("{acompañante} ve una nube.")
+	var race := _race(1, {"text": card.text, "prompt": card.prompt, "kind": "bad"})
+	_before(race, BoardTile.LUCK)
+	var turn := race.move_current(1)
+	assert_str(turn.card_prompt).is_equal("P0 ve una nube.")
+	assert_str(turn.card_text).is_equal("P0 se moja.")
+
+
 func test_going_back_stops_after_the_fork() -> void:
 	var race := _race(1, {"text": "Atrás", "kind": "bad", "effect": "move", "value": -5}, [CardRules.MISFORTUNE])
 	var fork := race.players[0].board.fork_tile().index

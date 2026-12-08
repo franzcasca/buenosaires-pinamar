@@ -187,6 +187,12 @@ la bifurcación), perder un turno, tirar de nuevo, ganar una carta o darle
 ganas de hacer pis a alguien del auto (ver "Ganas de hacer pis"). Al que
 salió con tránsito atascado, cerca de Buenos Aires, la desgracia le puede
 traer "Tránsito atascado: pierde un turno". Todo en `content/tarjetas.csv`.
+**Suspenso:** una tarjeta puede tener consigna (columna `consigna`), una
+situación que puede salir bien, neutra o mal ("Se viene una nube negra.").
+Sale primero sola, con el botón "Cruzar los dedos y ver qué pasa", y al
+tocarlo aparece el resultado con lo que hace. Varias tarjetas comparten la
+misma consigna con resultados distintos. El resultado ya está sorteado al
+caer; solo se muestra después. El diario de viaje cuenta las dos juntas.
 Para que no se repitan, una tarjeta que sale descansa 4 sacadas de su lista
 antes de poder salir de nuevo (en una lista chica, una menos que las que
 tiene; si todas descansan, sale cualquiera). Lo mismo las cartas de la

@@ -538,6 +538,7 @@ func _draw(into: MatchTurn, who: int, decks: Array[String], skip: Array[String])
 	var companion := CardRules.pick_companion(player, rng)
 	into.card = card
 	into.card_text = CardRules.say(card.text, player, rng, companion)
+	into.card_prompt = CardRules.say(card.prompt, player, rng, companion)
 	if decks.any(func(deck: String) -> bool: return deck in urge_relief):
 		into.relieved = player.urge != null
 		player.urge = null

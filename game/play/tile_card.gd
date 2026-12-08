@@ -37,6 +37,9 @@ const EFFECT_WORDS: Dictionary[String, String] = {
 
 ## Text shown; may say {jugador} or {acompañante}
 var text: String
+## The situation shown before text, so the outcome stays a surprise until
+## the player asks for it; empty shows text at once. Same names as text
+var prompt: String
 ## One of KINDS
 var kind := NEUTRAL
 ## One of EFFECTS
@@ -51,11 +54,11 @@ var card: String
 var weight := 1.0
 
 
-## A card from a row of content/tarjetas.csv (texto, tipo, efecto, valor,
-## causa, carta, peso), or null (with the reason in problem[0]) when it is
+## A card from a row of content/tarjetas.csv (consigna, texto, tipo, efecto,
+## valor, causa, carta, peso), or null (with the reason in problem[0]) when it is
 ## wrong
 static func from_row(row: Dictionary, problem: Array[String] = []) -> TileCard:
-	var entry := {"text": str(row.get("texto", ""))}
+	var entry := {"text": str(row.get("texto", "")), "prompt": str(row.get("consigna", ""))}
 	var row_kind := CsvTable.to_word(str(row.get("tipo", "")))
 	if not row_kind.is_empty():
 		entry["kind"] = KIND_WORDS.get(row_kind, row_kind)
@@ -83,6 +86,7 @@ static func from_entry(entry: Variant, problem: Array[String] = []) -> TileCard:
 	var data := entry as Dictionary
 	var tile_card := TileCard.new()
 	tile_card.text = str(data["text"]).strip_edges()
+	tile_card.prompt = str(data.get("prompt", "")).strip_edges()
 	tile_card.kind = str(data.get("kind", NEUTRAL))
 	tile_card.effect = str(data.get("effect", NONE))
 	tile_card.value = int(data.get("value", 0))

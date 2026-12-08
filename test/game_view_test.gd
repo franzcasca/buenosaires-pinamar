@@ -19,6 +19,42 @@ func _race(routes: Array[String]) -> Match:
 	return Match.create(players, CatchUp.new(), null, {}, CardRules.new())
 
 
+## Moves the first car onto its first luck tile, whose only card is entry
+func _land_on_luck(entry: Dictionary) -> GameView:
+	var race := _race(["ruta2", "ruta2"])
+	race.cards.decks[CardRules.LUCK] = [TileCard.from_entry(entry)]
+	var player := race.players[0]
+	for tile in player.board.tiles:
+		if tile.type == BoardTile.LUCK:
+			player.tile = tile.index - 1
+			break
+	var game := _game(race)
+	game.show_turn(race.move_current(1))
+	game.finish_move()
+	return game
+
+
+func test_a_card_with_a_prompt_shows_it_first() -> void:
+	var game := _land_on_luck({"text": "Sale el sol.", "prompt": "Se larga a llover.", "kind": "good", "effect": "roll_again"})
+	var ok := game.get_node("%CardOk") as Button
+	assert_str((game.get_node("%CardText") as Label).text).is_equal("Se larga a llover.")
+	assert_bool((game.get_node("%CardEffect") as Label).visible).is_false()
+	assert_str(ok.text).is_equal(GameView.REVEAL_TEXT)
+	game.close_card()
+	assert_bool((game.get_node("%CardPanel") as Control).visible).is_true()
+	assert_str((game.get_node("%CardText") as Label).text).is_equal("Sale el sol.")
+	assert_str((game.get_node("%CardEffect") as Label).text).is_equal("¡Tira de nuevo!")
+	assert_str(ok.text).is_equal("Seguir")
+	game.close_card()
+	assert_bool((game.get_node("%CardPanel") as Control).visible).is_false()
+
+
+func test_a_card_without_a_prompt_shows_at_once() -> void:
+	var game := _land_on_luck({"text": "Nada.", "kind": "neutral"})
+	assert_str((game.get_node("%CardText") as Label).text).is_equal("Nada.")
+	assert_str((game.get_node("%CardOk") as Button).text).is_equal("Seguir")
+
+
 func test_opens_a_demo_race_without_setup() -> void:
 	var game := _game()
 	assert_int(game.tokens.size()).is_equal(2)

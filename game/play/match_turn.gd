@@ -41,6 +41,8 @@ var at_fork: bool
 var card: TileCard
 ## Its text as shown, with the names in it
 var card_text: String
+## Its prompt as shown, with the same names; empty when it has none
+var card_prompt: String
 ## Tiles the card moved the car through, in order, after path
 var card_path: Array[int] = []
 ## Whether the card lets the player roll again

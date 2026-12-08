@@ -32,6 +32,8 @@ const SPREAD := 16.0
 const CAR_SPREAD := 30.0
 ## Screen pixels the turn panel takes at the bottom
 const PANEL_HEIGHT := 440.0
+## The button under a card's prompt, before its outcome shows
+const REVEAL_TEXT := "Cruzar los dedos y ver qué pasa"
 ## Height of a small card of the hand in the turn panel
 const HAND_CARD_HEIGHT := 84.0
 ## Side of a face to pick who a card goes against
@@ -65,6 +67,8 @@ var _zoom_before_hops := 0.0
 var _card_seen := false
 ## Whether the second card of the turn (the bathroom) was already shown
 var _extra_seen := false
+## The card shown with only its prompt, until "Cruzar los dedos"; or null
+var _prompt_of: MatchTurn
 var _starts: Array[StartPlace] = []
 ## Picks the gravel signs, apart from the race's dice
 var _sign_rng := RandomNumberGenerator.new()
@@ -459,6 +463,9 @@ func finish_move() -> void:
 func close_card() -> void:
 	if _turn == null or not (%CardPanel as Control).visible:
 		return
+	if _prompt_of != null:
+		_reveal(_prompt_of)
+		return
 	if _turn.extra != null and not _extra_seen:
 		_extra_seen = true
 		_show_card(_turn, _turn.extra)
@@ -491,11 +498,24 @@ func _show_card(turn: MatchTurn, drawn: MatchTurn = turn) -> void:
 	var title := %CardTitle as Label
 	title.text = card_title(tile) if drawn == turn else drawn.deck.left(1).to_upper() + drawn.deck.substr(1)
 	title.add_theme_color_override("font_color", map.style.tile_color(tile.type).darkened(0.25))
+	(%CardPanel as Control).visible = true
+	if drawn.card_prompt.is_empty():
+		_reveal(drawn)
+		return
+	_prompt_of = drawn
+	(%CardText as Label).text = drawn.card_prompt
+	(%CardEffect as Label).visible = false
+	(%CardOk as Button).text = REVEAL_TEXT
+
+
+## What the card shown says and does, after its prompt if it has one
+func _reveal(drawn: MatchTurn) -> void:
+	_prompt_of = null
 	(%CardText as Label).text = drawn.card_text
 	var effect := card_effect_text(drawn)
 	(%CardEffect as Label).text = effect
 	(%CardEffect as Label).visible = not effect.is_empty()
-	(%CardPanel as Control).visible = true
+	(%CardOk as Button).text = "Seguir"
 
 
 ## The title of the card drawn on a tile: the stop's name, or "Suerte" or
