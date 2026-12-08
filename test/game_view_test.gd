@@ -579,3 +579,31 @@ func test_the_end_says_how_long_it_lasted() -> void:
 	assert_str(GameView.stats_text(38, 24, 7)).is_equal("Duró 38 minutos y 24 rondas. El primero cambió 7 veces.")
 	assert_str(GameView.stats_text(1, 1, 1)).is_equal("Duró 1 minuto y 1 ronda. El primero cambió 1 vez.")
 	assert_str(GameView.stats_text(0, 3, 0)).is_equal("Duró menos de un minuto y 3 rondas. El primero no cambió nunca.")
+
+
+func test_the_travel_diary_opens_from_the_end() -> void:
+	var race := _race(["ruta2", "ruta11"])
+	race.players[1].tile = race.players[1].board.size() - 3
+	var game := _game(race)
+	game.show_turn(race.move_current(2))
+	game.finish_move()
+	game.show_turn(race.move_current(6))
+	game.finish_move()
+	assert_bool((game.get_node("%WinPanel") as Control).visible).is_true()
+	assert_array(game.diary_order()).is_equal([1, 0])
+	(game.get_node("%DiaryButton") as Button).pressed.emit()
+	assert_bool((game.get_node("%DiaryPanel") as Control).visible).is_true()
+	var tabs := game.get_node("%DiaryTabs")
+	assert_int(tabs.get_child_count()).is_equal(2)
+	assert_str((tabs.get_child(0) as Button).text).is_equal("P1")
+	assert_bool((tabs.get_child(0) as Button).button_pressed).is_true()
+	var text := (game.get_node("%DiaryText") as Label).text
+	assert_str(text).starts_with("Salió")
+	assert_str(text).contains("¡llegó a la casa, en la ronda 1!")
+	# The other tab: P0 stayed on the road
+	(tabs.get_child(1) as Button).pressed.emit()
+	assert_str((game.get_node("%DiaryText") as Label).text).contains("se quedó a")
+	# Back goes to the end, and back again to the title
+	game.ask_quit()
+	assert_bool((game.get_node("%DiaryPanel") as Control).visible).is_false()
+	assert_bool((game.get_node("%WinPanel") as Control).visible).is_true()

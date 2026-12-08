@@ -322,6 +322,23 @@ cuánto duró, cuántas rondas hubo y cuántas veces cambió el primero (contado
 al final de cada ronda; un empate adelante no cuenta), para anotarlo y
 ajustar el equilibrio.
 
+### Diario de viaje
+
+El cartel final tiene "Diario de viaje": una pestaña por auto, primero los
+que llegaron, y en cada una lo que le pasó, renglón por renglón, con el km
+y el lugar:
+
+- La salida: de dónde, qué día y a qué hora, con quiénes, qué se torció
+  del plan y con qué tránsito.
+- Los peajes (cada intento que no alcanzó, con su motivo, y con qué pasó),
+  la ruta elegida en la bifurcación y las paradas obligatorias.
+- Cada tarjeta tal como se leyó, más lo que su texto no dice (la carta que
+  ganó, a quién le dieron ganas, quién lo salvó), y lo del baño.
+- Las cartas que jugó y las que le jugaron, con lo que hicieron.
+- La llegada, con su ronda; el que no llegó, dónde se quedó.
+
+Las tiradas sin nada que contar no entran.
+
 ## Equilibrio
 
 Elegir ruta no decide la partida: más casilleros en la Ruta 11 contra menos

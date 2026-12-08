@@ -100,6 +100,9 @@ func _ready() -> void:
 	(%SkipArea as Control).gui_input.connect(_on_skip_input)
 	(%Again as Button).pressed.connect(func() -> void: get_tree().change_scene_to_file(SETUP_SCENE))
 	(%Menu as Button).pressed.connect(func() -> void: get_tree().change_scene_to_file(MAIN_SCENE))
+	(%DiaryButton as Button).pressed.connect(func() -> void: open_diary())
+	(%DiaryBack as Button).pressed.connect(close_diary)
+	(%DiaryPanel as Control).visible = false
 	(%WinPanel as Control).visible = false
 	(%DiePanel as Control).visible = false
 	(%SkipArea as Control).visible = false
@@ -119,11 +122,14 @@ func _ready() -> void:
 	_show_sign("")
 
 
-## "Volver" or back: after the race, straight to the title; during it, asks
-## first, and back again closes the question
+## "Volver" or back: after the race, straight to the title (from the travel
+## diary, back to the end first); during it, asks first, and back again
+## closes the question
 func ask_quit() -> void:
 	var panel := %QuitPanel as Control
-	if (%WinPanel as Control).visible:
+	if (%DiaryPanel as Control).visible:
+		close_diary()
+	elif (%WinPanel as Control).visible:
 		get_tree().change_scene_to_file(MAIN_SCENE)
 	else:
 		panel.visible = not panel.visible
@@ -806,6 +812,50 @@ func _show_winners() -> void:
 		(%Arrived as Label).text = "%s llegaron a la casa en la misma ronda." % and_list(names)
 	var minutes := roundi((Time.get_ticks_msec() - _started_msec) / 60000.0)
 	(%Stats as Label).text = stats_text(minutes, race.rounds, race.lead_changes)
+
+
+## Players in the order their diaries show: who arrived, in the order they
+## did, then the rest in turn order
+func diary_order() -> Array[int]:
+	var order: Array[int] = race.winners.duplicate()
+	for i in race.players.size():
+		if not i in order:
+			order.append(i)
+	return order
+
+
+## The travel diary over the end of the race: a tab per car, the first one
+## that arrived open (or player who)
+func open_diary(who: int = -1) -> void:
+	var order := diary_order()
+	if who < 0:
+		who = order[0]
+	_clear(%DiaryTabs)
+	var group := ButtonGroup.new()
+	for index in order:
+		var tab := Button.new()
+		tab.text = race.players[index].name
+		tab.toggle_mode = true
+		tab.button_group = group
+		tab.button_pressed = index == who
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tab.custom_minimum_size.y = 64
+		tab.set_meta("player", index)
+		tab.pressed.connect(open_diary.bind(index))
+		%DiaryTabs.add_child(tab)
+	(%DiaryText as Label).text = diary_text(who)
+	(%DiaryScroll as ScrollContainer).scroll_vertical = 0
+	(%DiaryPanel as Control).visible = true
+
+
+## Back from the travel diary to the end of the race
+func close_diary() -> void:
+	(%DiaryPanel as Control).visible = false
+
+
+## The travel diary of player who, a paragraph per line
+func diary_text(who: int) -> String:
+	return "\n\n".join(PackedStringArray(TravelDiary.lines(race, who, _starts)))
 
 
 ## How long the race lasted and how often the first car changed, to write
