@@ -24,6 +24,8 @@ const SPREAD := 16.0
 const PANEL_HEIGHT := 300.0
 ## Screen pixels the fork panel takes at the bottom
 const FORK_PANEL_HEIGHT := 580.0
+## Side of the winner's face; smaller for a tie
+const WIN_FACE_SIZE := 220.0
 ## Train route file, shown at the fork but not playable
 const TRAIN_PATH := "res://content/routes/tren.json"
 
@@ -183,6 +185,13 @@ func traffic_text() -> String:
 	return text
 
 
+## Names joined for a sentence, like "Ana, Beto y Caro"
+static func and_list(names: Array[String]) -> String:
+	if names.size() < 2:
+		return "".join(PackedStringArray(names))
+	return "%s y %s" % [", ".join(PackedStringArray(names.slice(0, -1))), names[-1]]
+
+
 ## A change to the die with its sign, like "+1" or "−1"
 static func signed(change: int) -> String:
 	return ("+%d" if change > 0 else "−%d") % absi(change)
@@ -202,8 +211,11 @@ func _end_move() -> void:
 	(%DiePanel as Control).visible = false
 	camera().stop_following()
 	var player := race.players[turn.player]
+	if race.is_over():
+		_show_winners()
+		return
 	if turn.won:
-		_show_winner(player)
+		_show_sign("¡%s llegó a la casa! Los demás terminan la ronda: si alguno llega, empatan." % player.name)
 		return
 	var tile := player.board.tiles[player.tile]
 	if turn.stuck_at_toll():
@@ -253,14 +265,34 @@ func _show_sign(said: String) -> void:
 	camera().glide_to(token_base(token, token.tile), maxf(camera().zoom.x, map.style.mid_zoom * 1.5))
 
 
-func _show_winner(player: Player) -> void:
+## The end of the race: the face and name of whoever reached the house, or
+## of everyone who tied by arriving in the same round
+func _show_winners() -> void:
 	(%TurnPanel as Control).visible = false
+	(%ForkPanel as Control).visible = false
 	(%WinPanel as Control).visible = true
-	(%WinLabel as Label).text = "¡Ganó %s!" % player.name
-	var face := %WinFace as FaceIcon
-	face.color = player.color
-	face.photo = Faces.texture(player.face)
-	face.letter = player.name.left(1).to_upper()
+	var names: Array[String] = []
+	var faces := %WinFaces
+	for child: Node in faces.get_children():
+		faces.remove_child(child)
+		child.queue_free()
+	var side := WIN_FACE_SIZE if race.winners.size() == 1 else WIN_FACE_SIZE * 0.6
+	for index in race.winners:
+		var player := race.players[index]
+		names.append(player.name)
+		var face := FaceIcon.new()
+		face.custom_minimum_size = Vector2(side, side)
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		face.color = player.color
+		face.photo = Faces.texture(player.face)
+		face.letter = player.name.left(1).to_upper()
+		faces.add_child(face)
+	if names.size() == 1:
+		(%WinLabel as Label).text = "¡Ganó %s!" % names[0]
+		(%Arrived as Label).text = "Llegó primero a la casa."
+	else:
+		(%WinLabel as Label).text = "¡Empate!"
+		(%Arrived as Label).text = "%s llegaron a la casa en la misma ronda." % and_list(names)
 
 
 ## Puts every car on its tile, spreading the ones that share a spot
@@ -303,6 +335,9 @@ func pick_route(route_id: String) -> bool:
 	(%ForkPanel as Control).visible = false
 	(%TurnPanel as Control).visible = true
 	map.bottom_space = PANEL_HEIGHT
+	if race.is_over():
+		_show_winners()
+		return true
 	_show_sign("%s sigue por la %s." % [player.name, player.board.route.name])
 	return true
 

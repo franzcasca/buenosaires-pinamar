@@ -67,11 +67,37 @@ func test_reaching_the_house_wins_with_steps_to_spare() -> void:
 	var turn := race.move_current(6)
 	assert_array(turn.path).is_equal([78, 79])
 	assert_bool(turn.won).is_true()
-	assert_int(race.winner).is_equal(0)
+	assert_array(race.winners).is_equal([0])
+	# The round goes on: the last player still plays
+	assert_bool(race.is_over()).is_false()
+	assert_int(race.current).is_equal(1)
+	race.move_current(4)
 	assert_bool(race.is_over()).is_true()
+	assert_array(race.winners).is_equal([0])
 	# Nothing moves after the race is over
 	assert_array(race.move_current(4).path).is_empty()
-	assert_int(race.players[1].tile).is_equal(0)
+	assert_int(race.players[1].tile).is_equal(4)
+
+
+func test_arriving_in_the_same_round_is_a_tie() -> void:
+	var race := _race(["ruta2", "ruta11", "ruta2"])
+	race.players[0].tile = 78
+	race.players[1].tile = 90
+	race.move_current(3)
+	race.move_current(3)
+	assert_bool(race.is_over()).is_false()
+	race.move_current(1)
+	assert_bool(race.is_over()).is_true()
+	assert_array(race.winners).is_equal([0, 1])
+
+
+func test_the_last_of_the_round_arriving_ends_the_race_at_once() -> void:
+	var race := _race(["ruta2", "ruta11"])
+	race.players[1].tile = 90
+	race.move_current(2)
+	race.move_current(3)
+	assert_bool(race.is_over()).is_true()
+	assert_array(race.winners).is_equal([1])
 
 
 func _left(level: String) -> Departure:
@@ -132,7 +158,9 @@ func test_a_seeded_race_ends() -> void:
 			assert_int(turn.roll).is_between(1, 6)
 		turns += 1
 	assert_bool(race.is_over()).is_true()
-	assert_bool(race.players[race.winner].arrived()).is_true()
+	assert_array(race.winners).is_not_empty()
+	for index in race.winners:
+		assert_bool(race.players[index].arrived()).is_true()
 
 
 ## A race whose players pick their route at the fork

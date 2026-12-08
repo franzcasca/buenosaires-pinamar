@@ -1,9 +1,10 @@
 ## A race in progress: the players, whose turn it is and who won. Each turn
 ## rolls the die (with the hidden catch-up and the player's traffic), moves
-## the car tile by tile, stops it at a mandatory stop, a toll or the fork
-## and ends the race when someone reaches the house, with steps to spare or
-## not. At the fork the player picks a route before the turn passes; they go
-## on along it next turn. At a toll the player first rolls to pay (with the
+## the car tile by tile and stops it at a mandatory stop, a toll or the fork.
+## A car reaches the house with steps to spare or not. The race ends with the
+## round where the first car arrives: the players after it still play, and
+## whoever else arrives ties. At the fork the player picks a route before
+## the turn passes; they go on along it next turn. At a toll the player first rolls to pay (with the
 ## catch-up, without traffic): with the toll's value or more they roll again
 ## and move on in the same turn; with less, the car stays and the turn
 ## passes.
@@ -19,14 +20,17 @@ var players: Array[Player] = []
 var boards: Dictionary[String, Board] = {}
 ## Index of the player whose turn it is
 var current := 0
-## Index of the winner, or -1 while racing
-var winner := -1
+## Indexes of the players who reached the house, in the order they did;
+## more than one is a tie
+var winners: Array[int] = []
 ## The hidden catch-up of the die
 var catch_up: CatchUp
 ## The departure rules: how each player's traffic changes the die
 var departures: DepartureRules
 ## The dice
 var rng := RandomNumberGenerator.new()
+
+var _over := false
 
 
 ## A race for these players, all at the start, with the rules of content/.
@@ -61,9 +65,9 @@ func shortest_board() -> Board:
 	return best
 
 
-## Whether someone reached the house
+## Whether the race is over: someone reached the house and the round ended
 func is_over() -> bool:
-	return winner >= 0
+	return _over
 
 
 ## The player whose turn it is
@@ -97,7 +101,7 @@ func choose_route(route_id: String) -> bool:
 		push_error("Route '%s' has no fork at tile %d" % [route_id, player.tile])
 		return false
 	player.take_route(board)
-	current = (current + 1) % players.size()
+	_pass_turn()
 	return true
 
 
@@ -144,7 +148,7 @@ func take_turn() -> MatchTurn:
 			stuck.player = current
 			stuck.toll_pay = pay
 			stuck.toll_roll = paid_with
-			current = (current + 1) % players.size()
+			_pass_turn()
 			return stuck
 	var face := catch_up.roll(rng, tilt)
 	var steps := maxi(face + die_change(), 1)
@@ -177,9 +181,22 @@ func move_current(steps: int) -> MatchTurn:
 			turn.at_fork = type == BoardTile.FORK
 			break
 	if player.arrived():
-		winner = current
+		winners.append(current)
 		turn.won = true
-		return turn
 	if not turn.at_fork:
-		current = (current + 1) % players.size()
+		_pass_turn()
 	return turn
+
+
+## Gives the turn to the next player who is still on the road. Once someone
+## has arrived, the race ends when the round does.
+func _pass_turn() -> void:
+	for i in players.size():
+		current += 1
+		if current >= players.size():
+			current = 0
+			if not winners.is_empty():
+				_over = true
+				return
+		if current not in winners:
+			return

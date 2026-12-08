@@ -92,10 +92,38 @@ func test_reaching_the_house_shows_the_winner() -> void:
 	var game := _game(race)
 	game.show_turn(race.move_current(6))
 	game.finish_move()
+	# The round ends first
+	assert_bool((game.get_node("%WinPanel") as Control).visible).is_false()
+	assert_str((game.get_node("%Said") as Label).text).starts_with("¡P0 llegó a la casa!")
+	assert_str((game.get_node("%TurnLabel") as Label).text).is_equal("Le toca a P1")
+	game.show_turn(race.move_current(2))
+	game.finish_move()
 	assert_bool((game.get_node("%WinPanel") as Control).visible).is_true()
 	assert_str((game.get_node("%WinLabel") as Label).text).is_equal("¡Ganó P0!")
+	assert_int(game.get_node("%WinFaces").get_child_count()).is_equal(1)
 	game.roll()
-	assert_int(race.players[1].tile).is_equal(0)
+	assert_int(race.players[1].tile).is_equal(2)
+
+
+func test_a_tie_shows_everyone_who_arrived() -> void:
+	var race := _race(["ruta2", "ruta11"])
+	race.players[0].tile = race.players[0].board.size() - 2
+	race.players[1].tile = race.players[1].board.size() - 2
+	var game := _game(race)
+	game.show_turn(race.move_current(3))
+	game.finish_move()
+	game.show_turn(race.move_current(3))
+	game.finish_move()
+	assert_bool((game.get_node("%WinPanel") as Control).visible).is_true()
+	assert_str((game.get_node("%WinLabel") as Label).text).is_equal("¡Empate!")
+	assert_str((game.get_node("%Arrived") as Label).text).is_equal("P0 y P1 llegaron a la casa en la misma ronda.")
+	assert_int(game.get_node("%WinFaces").get_child_count()).is_equal(2)
+
+
+func test_names_are_joined_for_a_sentence() -> void:
+	var names: Array[String] = ["Ana", "Beto", "Caro"]
+	assert_str(GameView.and_list(names)).is_equal("Ana, Beto y Caro")
+	assert_str(GameView.and_list(names.slice(0, 1))).is_equal("Ana")
 
 
 func _open_race(count: int) -> Match:
