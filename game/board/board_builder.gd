@@ -9,6 +9,16 @@ extends RefCounted
 const LAYOUT_PATH := "res://content/boards/tablero.json"
 
 
+## Ids of the routes with a board, in the order of the layout file
+static func route_ids() -> Array[String]:
+	var ids: Array[String] = []
+	var layout: Variant = JSON.parse_string(FileAccess.get_file_as_string(LAYOUT_PATH))
+	if layout is Dictionary and (layout as Dictionary).get("routes") is Dictionary:
+		for key: Variant in (layout as Dictionary)["routes"]:
+			ids.append(str(key))
+	return ids
+
+
 ## Builds the board of a route, like "ruta2", with the invented stops found in
 ## paradas_dirs. Returns null (and reports why) on error.
 static func load_board(route_id: String, paradas_dirs: Array[String] = InventedStops.DIRS) -> Board:

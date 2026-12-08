@@ -19,6 +19,8 @@ var stops: Array[RouteStop] = []
 var gravel: Array[Vector2] = []
 ## Road points as (lon, lat)
 var points: PackedVector2Array = PackedVector2Array()
+## OpenStreetMap credit, shown on the map
+var attribution: String
 
 ## Km of each point in points, scaled so the last one is total_km
 var _point_km: PackedFloat64Array = PackedFloat64Array()
@@ -48,6 +50,9 @@ static func from_dict(data: Dictionary) -> RoutePath:
 	route.id = str(data.get("id", ""))
 	route.name = str(data.get("name", ""))
 	route.total_km = float(data.get("total_km", 0.0))
+	var credit: Variant = data.get("attribution", {})
+	if credit is Dictionary:
+		route.attribution = str((credit as Dictionary).get("text", ""))
 	for stop_data: Variant in data.get("stops", []):
 		if stop_data is Dictionary:
 			route.stops.append(RouteStop.from_dict(stop_data as Dictionary))
