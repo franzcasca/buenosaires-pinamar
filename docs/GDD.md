@@ -9,7 +9,7 @@ sobran pasos, llega igual. La partida termina al cerrar esa ronda: si otro
 llega en la misma ronda, empatan.
 
 Mecánicas inspiradas en juegos de tablero de carrera clásicos: tablero por
-regiones, dos caminos con riesgos distintos, paradas con ruleta, cartas que se
+regiones, dos caminos con riesgos distintos, paradas con tarjetas, cartas que se
 guardan y se juegan contra otros. Arte, nombres y textos propios.
 
 **Alcance:** una versión que se pueda hacer en 1 o 2 días de trabajo. Lo que
@@ -110,7 +110,7 @@ no entra está en "Más adelante".
 - **Salida:** un solo casillero, "Zona Norte". San Isidro o Martínez cambia
   solo dónde se dibuja.
 - **Paradas inventadas:** se agregan como datos (nombre, ruta, km, tipo y
-  ruleta) en `content/paradas/` o `content/private/paradas/`, sin tocar
+  lista de tarjetas) en `content/paradas/` o `content/private/paradas/`, sin tocar
   código. Toman el lugar del casillero de relleno más cercano entre las dos
   paradas que la rodean; si no queda ninguno libre o la parada tiene un
   error, se avisa y no se suma. En el tronco o el final aparecen en los dos
@@ -153,32 +153,43 @@ Los números son de arranque y se ajustan jugando.
 
 ## Turno
 
-1. Tira el dado (con su modificador) y avanza: la ficha salta casillero
+1. Antes de tirar, puede jugar una carta de su mano (una por turno).
+2. Tira el dado (con su modificador) y avanza: la ficha salta casillero
    por casillero con la cámara detrás (un toque termina el movimiento).
-2. Resuelve el casillero.
-3. Puede jugar una carta de su mano.
+3. Resuelve el casillero: si saca tarjeta, la ve y "Seguir".
 
 ## Casilleros
 
 | Tipo | Efecto |
 |---|---|
 | Camino | Nada |
-| Suerte | Una carta buena o un avance |
-| Desgracia | Retrocede o pierde un turno |
-| Parada | Gira la ruleta de la parada |
-| Parada obligatoria | Se detiene aunque le sobren pasos, y gira la ruleta (Atalaya, Pipinas) |
+| Suerte | Saca una tarjeta de suerte: casi siempre buena (avanzar, tirar de nuevo, ganar una carta) |
+| Desgracia | Saca una tarjeta de desgracia: casi siempre mala (volver, perder un turno) |
+| Parada | Saca una tarjeta de esa parada (baño, nafta, foto, parrilla) |
+| Parada obligatoria | Se detiene aunque le sobren pasos y saca su tarjeta (Atalaya, Pipinas) |
 | Bifurcación | Hudson: se detiene aunque le sobren pasos y elige ruta antes de pasar el turno; al turno siguiente sigue por la elegida |
-| Ripio | Ruta 11: −1 al dado mientras está en el tramo |
+| Ripio | Ruta 11: −1 al dado del que tira parado en él (`reglas.json`) |
 | Peaje | Hudson, Samborombón y La Huella: se detiene aunque le sobren pasos. Al turno siguiente tira para pagar (con la remontada, sin tránsito): con el valor del peaje o más (`tablero.json`) vuelve a tirar y avanza; si no, se queda y pasa el turno |
 
-**La ruleta de las paradas:** cuando se frena (baño, nafta, foto, parrilla,
-Atalaya), una ruleta con resultados buenos, neutros y malos según la parada:
-"Las medialunas salieron calentitas: tirá de nuevo", "Cola para el baño:
-perdés un turno", "Sacaron la foto y nada más". Cada parada tiene su lista.
+**La tarjeta del casillero:** donde frena el auto (suerte, desgracia, parada
+o parada obligatoria; no en camino, ripio, peaje ni bifurcación) sale una
+tarjeta. No está sorteada de antemano: se elige en el momento para quien cae,
+de la lista de ese casillero, con resultados buenos, neutros y malos: "Las
+medialunas salieron calentitas: tirá de nuevo", "Cola para el baño: pierde un
+turno", "Sacaron la foto y nada más". El texto puede nombrar a uno de los
+acompañantes. Lo que hace: nada, avanzar o volver (nunca detrás de un peaje o
+la bifurcación), perder un turno, tirar de nuevo o ganar una carta. Al que
+salió con tránsito atascado, cerca de Buenos Aires, la desgracia le puede
+traer "Tránsito atascado: pierde un turno". Todo en `content/tarjetas.json`.
+Suerte y desgracia se reparten sobre el relleno, con cantidades por tramo en
+`tablero.json`.
 
 ### Pagar
 
-Planeado, para sumar. No solo se pagan los peajes: muchas paradas también
+**Hoy:** el peaje se paga tirando (ver "Peaje"), o sin tirar con una carta
+de plata ("Pagar con la plata de ..."). Cuando no alcanza, el juego dice por
+qué, distinto cada vez (`toll_fails` en `tarjetas.json`). Lo de abajo está
+planeado, para sumar. No solo se pagan los peajes: muchas paradas también
 cobran. Nafta, comida, souvenirs, puestos de quesos ruteros; el baño, a
 veces (50 % de chance de que haya que pagarlo). Varios de estos puestos
 están sueltos en los casilleros de relleno.
@@ -196,16 +207,28 @@ están sueltos en los casilleros de relleno.
 - **Por decidir:** cómo se cruza con el peaje de hoy (el dado contra el
   valor del peaje), qué hace el número una vez que paga (monto o pasos) y
   qué salidas del atolladero cuestan un turno. Los motivos y las salidas son
-  listas de texto en `content/`, como las de la ruleta.
+  listas de texto en `content/`, como las tarjetas de los casilleros.
 
 ## Cartas
 
-Máximo 3 en la mano. Se ganan en casilleros de suerte y en la ruleta.
+Máximo 3 en la mano. Se ganan con las tarjetas de los casilleros (suerte y
+algunas paradas). Con una cuarta, el jugador elige cuál deja. Se ven como 3
+cartas chicas en el panel del turno; tocando una se ve grande, con "Jugar" o
+"Volver". Se juega una por turno, antes de tirar, y después se tira igual.
+Todas están en `content/tarjetas.json`.
 
-- **Para uno:** "Conozco un atajo" (+3), "Termo lleno" (anula una espera),
-  "Rueda de auxilio" (anula una pinchadura).
-- **Contra otro:** "Pinchadura" (pierde un turno), "Hay que parar a hacer
-  pis" (lo manda a la ruleta de la parada más cercana), "Tránsito atascado".
+- **Para uno:** "Conozco un atajo" (avanza 3; lo frenan los mismos
+  casilleros que al dado, no saca tarjeta donde cae, y en un peaje no se
+  puede jugar: primero hay que pagar).
+- **Contra otro** (se elige a quién por su cara; el que ya llegó no está):
+  "Pinchadura" y "Tránsito atascado" (pierde un turno), "Hay que parar a
+  hacer pis" (avanza hasta la parada más cercana y saca su tarjeta, que ahí
+  nunca es tirar de nuevo; si antes hay un peaje o la bifurcación, su cara
+  sale en gris).
+- **Se usan solas:** "Termo lleno" (evita perder un turno por una espera),
+  "Rueda de auxilio" (evita perder un turno por una pinchadura), "Plata de
+  ..." (paga un peaje sin tirar, desde el botón del peaje). La plata lleva el
+  nombre del acompañante que la tiene.
 
 ## Situaciones de la familia
 
@@ -224,7 +247,7 @@ cada uno se llena después con casos concretos, como datos.
 
 ## Contenido editable
 
-Las tarjetas de salida, las cartas, las listas de la ruleta y las paradas son
+Las tarjetas de salida, las cartas, las tarjetas de los casilleros y las paradas son
 texto en archivos de `content/`, que se editan a mano (también desde una
 planilla). El juego trae un juego genérico, escrito desde la investigación del
 recorrido, para reemplazar después. Lo personal va en `content/private/`.
@@ -245,8 +268,8 @@ juegos de karts con los objetos que reparten según el puesto.
   primero saca números bajos un poco más seguido (promedio cerca de 3,2); el
   que va muy atrás, números altos (promedio cerca de 3,9). En el medio, dado
   parejo.
-- **La ruleta:** los resultados buenos pesan más para los de atrás y los
-  malos para el primero.
+- **Las tarjetas de los casilleros:** las buenas pesan más para los de atrás
+  y las malas para el primero (`cards` en `reglas.json`).
 - **Las cartas:** el primero recibe cartas más flojas; los de atrás, más
   atajos y cartas contra el primero.
 - **Invisible:** no se muestra en ningún lado. La fuerza y las distancias

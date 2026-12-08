@@ -35,7 +35,7 @@ alcance está en el GDD.
 - [x] Salida (día y hora) y tránsito como modificador del dado (el mazo, con las cartas)
 - [x] Un tablero con bifurcación en Hudson (la ruta se elige ahí), el doble de casilleros y dos modos: viaje completo y juego rápido
 - [x] Peajes que se pagan con el dado, acompañantes y empate en la misma ronda
-- [ ] Casilleros, ruleta de las paradas y mano de 3 cartas
+- [x] Casilleros con tarjetas (la ruleta de las paradas), mano de 3 cartas, plata en el peaje
 - [x] Investigar nombres reales para el relleno y caminos secundarios (`research.md`); la rotonda de Alpargatas
 - [x] Relleno con nombre: cada casillero de relleno toma el lugar real más cercano de su tramo, como datos
 - [ ] Decidir qué uniones y desvíos reales suman bifurcaciones (RP 36, RP 20, RP 58, Calchaquí)
