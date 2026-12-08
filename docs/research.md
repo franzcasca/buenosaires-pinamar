@@ -122,6 +122,29 @@ de la Plata hasta General Conesa. Desde Conesa sigue igual que la Ruta 2.
   (RP 11 km 393). Son unos 143 km contra 87 por Madariaga, y no se usa en el
   juego.
 
+## Parada gastronómica de la Ruta 11 (propuesta)
+
+Atalaya es la parada obligatoria de la Ruta 2 (km 143 de 391, a un tercio del
+viaje). La Ruta 11 no tiene un parador con esa fama: ninguna fuente nombra uno.
+Candidatas, en `ruta11.json` como `mandatory_stop_candidates`:
+
+| Opción | km | A favor | En contra |
+|---|---:|---|---|
+| **Pipinas** (recomendada) | 211 + 9 | Historia propia: el pueblo de la cementera Corcemar, cerrada en 2001, que revivió con la cooperativa Pipinas Viva (hotel y restaurante con productos de la zona) y con su pastelería. Cae a mitad de viaje | Hay que desviarse 9 km por la RP 36 (o llegar por la RP 36 si se elige esa variante) |
+| Magdalena | 129 | Sobre el recorrido; panaderías y pastelerías del pueblo | Muy cerca del arranque; sin un lugar emblemático |
+| Punta del Indio | 170 | Río, Parque Costero del Sur (reserva de biosfera) | Más paseo que parada de ruta |
+| General Conesa | 324 | Estaciones de servicio | La Ruta 2 también pasa: no diferencia |
+
+Lugares en OSM cerca del cruce de Pipinas: pastelería Casa Mahonna y el
+restaurante Lo de Pedro (sin verificar en otras fuentes). En el juego conviene
+un nombre genérico ("la pastelería de Pipinas") y no el de un comercio.
+
+Fuentes: [Tiempo Argentino: Pipinas, pueblo pionero en turismo cooperativo](https://www.tiempoar.com.ar/ta_article/pipinas-un-pueblo-pionero-en-turismo-cooperativo/),
+[Infozona: Pipinas revive con la pastelería y el turismo comunitario](https://www.infozona.com.ar/?p=351690),
+[Bichos de Campo: la historia de Pipinas](https://bichosdecampo.com/de-la-cementera-cerrada-a-la-carne-de-pastizal-la-historia-de-pipinas-el-pueblo-que-no-quiso-morirse-y-ahora-quiere-comer-de-lo-que-produce/),
+[El Cronista: el hotel que salvó a un pueblo](https://www.cronista.com/informacion-gral/el-hotel-que-renacio-de-las-ruinas-y-salvo-a-un-pueblo-del-olvido-cual-es-y-donde-queda),
+[iProfesional: así nació la parada de Atalaya](https://www.iprofesional.com/negocios/331444-medialunas-de-atalaya-asi-nacio-la-parada-en-el-viaje-a-la-costa).
+
 ## Peajes: tarifas
 
 Auto sin acoplado, diciembre de 2026 (La Nación, 3/12/2026): Samborombón y

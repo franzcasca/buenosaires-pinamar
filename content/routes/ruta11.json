@@ -401,6 +401,52 @@
 			]
 		}
 	],
+	"mandatory_stop_candidates": [
+		{
+			"id": "pipinas",
+			"name": "Pipinas",
+			"km": 210.7,
+			"detour_km": 9.1,
+			"pos": [
+				-57.3285,
+				-35.53012
+			],
+			"note": "Recomendada. Pueblo de la vieja cementera que revivió con turismo cooperativo (hotel y restaurante Pipinas Viva) y pastelería. Queda a 9 km del cruce por la RP 36."
+		},
+		{
+			"id": "magdalena",
+			"name": "Magdalena",
+			"km": 129.0,
+			"detour_km": 0,
+			"pos": [
+				-57.51775,
+				-35.08064
+			],
+			"note": "Panaderías y pastelerías del pueblo, sobre el recorrido."
+		},
+		{
+			"id": "punta_del_indio",
+			"name": "Punta del Indio",
+			"km": 170.2,
+			"detour_km": 0,
+			"pos": [
+				-57.23102,
+				-35.27512
+			],
+			"note": "Restaurantes frente al río y el Parque Costero del Sur."
+		},
+		{
+			"id": "general_conesa",
+			"name": "General Conesa",
+			"km": 323.8,
+			"detour_km": 0,
+			"pos": [
+				-57.32369,
+				-36.51897
+			],
+			"note": "Estaciones de servicio. No sirve como diferencia: la Ruta 2 también pasa."
+		}
+	],
 	"geometry": {
 		"type": "LineString",
 		"note": "Un punto cada ~1 km, [lon, lat].",
