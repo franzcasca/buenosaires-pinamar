@@ -1,13 +1,24 @@
 tirada,texto,corre,peso
-día,Todo según lo planeado: salen el día que dijeron.,0,40
-día,El bolso estaba armado desde la semana pasada. Salen el día previsto.,0,30
-día,El auto no arrancó y hubo que esperar al mecánico: salen un día después.,1,10
-día,Apareció trabajo de último momento: salen un día después.,1,10
-día,"Con todo cargado en el baúl, no aguantaron: salen un día antes.",-1,10
-hora,Puntuales como nunca: salen a la hora planeada.,0,30
-hora,"Mate preparado, auto cargado: salen a horario.",0,25
-hora,Se quedaron dormidos: salen una hora tarde.,1,10
-hora,Se olvidaron las llaves y tuvieron que volver: dos horas tarde.,2,10
-hora,El perro se escapó justo antes de salir: tres horas tarde.,3,10
-hora,Nadie pudo dormir de la ansiedad: salen una hora antes.,-1,8
-hora,El despertador sonó de más temprano: salen dos horas antes.,-2,7
+día,Todo según lo planeado: salen el día que dijeron.,0,25
+día,El bolso estaba armado desde la semana pasada. Salen el día previsto.,0,20
+día,"Lista de cosas tildada, heladera vacía: salen el día que dijeron.",0,15
+día,Nadie se enfermó y el auto arrancó al primer intento. Salen el día previsto.,0,10
+día,El auto no arrancó y hubo que esperar al mecánico: salen un día después.,1,7
+día,Apareció trabajo de último momento: salen un día después.,1,7
+día,Falta lavar la ropa de la playa y no se seca: salen un día después.,1,6
+día,"Con todo cargado en el baúl, no aguantaron: salen un día antes.",-1,5
+día,Se liberó la agenda de golpe y se escaparon: salen un día antes.,-1,5
+hora,Puntuales como nunca: salen a la hora planeada.,0,20
+hora,"Mate preparado, auto cargado: salen a horario.",0,15
+hora,"Último pis de todos, puerta cerrada: salen a horario.",0,10
+hora,El baúl cerró a la primera. Salen a la hora planeada.,0,10
+hora,Se quedaron dormidos: salen una hora tarde.,1,5
+hora,El baúl no cierra y hay que desarmarlo y armarlo de nuevo: una hora tarde.,1,5
+hora,Se olvidaron las llaves y tuvieron que volver: dos horas tarde.,2,5
+hora,Nadie encuentra el cargador del celular: dos horas tarde.,2,5
+hora,El perro se escapó justo antes de salir: tres horas tarde.,3,5
+hora,"Pasaron a buscar a alguien que ""ya bajaba"": tres horas tarde.",3,5
+hora,Nadie pudo dormir de la ansiedad: salen una hora antes.,-1,5
+hora,"Despertador a las cinco, auto en marcha a las cinco y diez: una hora antes.",-1,3
+hora,El despertador sonó de más temprano: salen dos horas antes.,-2,4
+hora,Quieren ganarle al tránsito y salen de noche: dos horas antes.,-2,3

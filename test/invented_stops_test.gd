@@ -62,8 +62,10 @@ func test_missing_folder_is_fine() -> void:
 func test_shipped_examples_join_both_boards() -> void:
 	var ruta2 := BoardBuilder.load_board("ruta2")
 	var ruta11 := BoardBuilder.load_board("ruta11")
+	assert_object(ruta2.find_tile("pulpería_de_campo")).is_not_null()
 	assert_object(ruta2.find_tile("puesto_de_quesos_y_salames")).is_not_null()
-	assert_object(ruta11.find_tile("estación_de_servicio_con_baño")).is_not_null()
+	assert_object(ruta11.find_tile("estación_de_servicio")).is_not_null()
+	assert_object(ruta11.find_tile("mirador_del_río")).is_not_null()
 	assert_object(ruta2.find_tile("vaca_en_el_medio_del_camino")).is_not_null()
 	assert_object(ruta11.find_tile("vaca_en_el_medio_del_camino")).is_not_null()
 
