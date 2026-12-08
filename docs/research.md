@@ -175,6 +175,34 @@ Fuentes: [Tiempo Argentino: Pipinas, pueblo pionero en turismo cooperativo](http
 [El Cronista: el hotel que salvó a un pueblo](https://www.cronista.com/informacion-gral/el-hotel-que-renacio-de-las-ruinas-y-salvo-a-un-pueblo-del-olvido-cual-es-y-donde-queda),
 [iProfesional: así nació la parada de Atalaya](https://www.iprofesional.com/negocios/331444-medialunas-de-atalaya-asi-nacio-la-parada-en-el-viaje-a-la-costa).
 
+## Micros a Pinamar
+
+Sirven de referencia: qué pueblos importan y cuánto tarda el viaje. El juego
+es en auto.
+
+- **Empresas Retiro - Pinamar:** Plusmar, Rutatlántica y El Águila, según
+  Central de Pasajes (consultado el 8/12/2026). Llegan a la terminal de
+  Pinamar, Av. Bunge e Intermédanos (Jason 2250).
+- **Duración:** de 4 h 30 min (Plusmar cama, de noche) a 7 h 30 min; El Águila
+  5 h 30 min (sale 7:30, llega 13:00); Rutatlántica 5 h 40 min a 6 h 15 min.
+  Promedio de los 17 servicios: 5 h 33 min. En auto, OSRM estima 5 h 03 min
+  por la Ruta 2.
+- **Subidas en Buenos Aires:** Retiro las tres. Rutatlántica también Liniers y
+  El Talar (Pacheco, Zona Norte).
+- **Paradas intermedias:** ninguna empresa las publica. Plusmar vende pasajes
+  Retiro - General Madariaga (5 h), así que para ahí; un listado de terceros
+  nombra Dolores entre sus paradas. Los micros que paran en Chascomús, Lezama,
+  Castelli y Dolores son de otras empresas (Cóndor Estrella, Platabus). Para
+  confirmar el resto hay que llamar: Rutatlántica 11-3434-5000, Plusmar
+  0810-999-1111, El Águila 0800-999-7287.
+- Ninguna de las tres va por la Ruta 11 por la costa.
+
+Fuentes: [Central de Pasajes: Retiro - Pinamar](https://www.centraldepasajes.com.ar/cdp/pasajes-micro/retiro-buenos-aires/pinamar),
+[Retiro - General Madariaga](https://www.centraldepasajes.com.ar/cdp/pasajes-micro/retiro-buenos-aires/general-madariaga),
+[Retiro - Dolores](https://www.centraldepasajes.com.ar/cdp/pasajes-micro/retiro-buenos-aires/dolores),
+[Plataforma10: terminal de Pinamar](https://www.plataforma10.com.ar/terminales-de-omnibus/terminal-de-pinamar),
+[Rutatlántica](https://www.rutatlantica.com.ar/), [El Águila](https://elaguila.com.ar/).
+
 ## Peajes: tarifas
 
 Auto sin acoplado, diciembre de 2026 (La Nación, 3/12/2026): Samborombón y
