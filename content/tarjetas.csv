@@ -1,5 +1,5 @@
-lista,texto,tipo,efecto,valor,causa,carta,peso
-suerte,{acompañante} conoce un atajo por adentro del pueblo. Avanzan 2.,buena,avanzar,2,,,
+lista,texto,tipo,efecto,valor,causa,carta,peso,consigna
+suerte,Sale bien. Avanzan 2.,buena,avanzar,2,,,,{acompañante} conoce un atajo por adentro del pueblo.
 suerte,"Ruta libre, ni un camión a la vista. Tirá de nuevo.",buena,tirar_de_nuevo,,,,
 suerte,{acompañante} encontró plata en la guantera.,buena,carta,,,plata,
 suerte,Un vendedor de pastelitos en el semáforo les regala una carta.,buena,carta,,,,
@@ -8,22 +8,22 @@ suerte,Un tractor se corre a la banquina para dejarlos pasar. Avanzan 2.,buena,a
 suerte,{acompañante} pone la música justa y el viaje se pasa volando. Tirá de nuevo.,buena,tirar_de_nuevo,,,,
 suerte,{acompañante} se acordó de cargar el termo antes de salir.,buena,carta,,,termo,
 suerte,Revisaron la rueda de auxilio antes de salir: está inflada.,buena,carta,,,auxilio,
-suerte,Un camión les hace seña con el guiño de que pueden pasar. Avanzan 1.,buena,avanzar,1,,,
+suerte,Les hace seña de que pueden pasar. Avanzan 1.,buena,avanzar,1,,,,Un camión adelante pone el guiño.
 suerte,Pasa un auto lindo y lo miran todos. Nada más.,neutra,nada,,,,
-suerte,Ven un chimango arriba de un poste. {acompañante} jura que era un águila.,neutra,nada,,,,
-suerte,"{acompañante} pregunta si falta mucho. Falta. Vuelven 1, de puro desánimo.",mala,volver,1,,,
+suerte,{acompañante} jura que era un águila.,neutra,nada,,,,,Ven un chimango arriba de un poste.
+suerte,"Falta. Vuelven 1, de puro desánimo.",mala,volver,1,,,,{acompañante} pregunta si falta mucho.
 desgracia,Se pincha una goma.,mala,perder_turno,,pinchadura,,
 desgracia,Pisan un clavo y la goma queda chata. Pierde un turno.,mala,perder_turno,,pinchadura,,
 desgracia,{acompañante} se olvidó el cargador: vuelven 2.,mala,volver,2,,,
-desgracia,"Control policial: papeles, matafuego, balizas. Pierde un turno.",mala,perder_turno,,espera,,
+desgracia,"Papeles, matafuego, balizas: está todo, pero tardan. Pierde un turno.",mala,perder_turno,,espera,,,Control policial.
 desgracia,"Un camión jaula adelante, a 60. Vuelven 1.",mala,volver,1,,,
-desgracia,Una vaca suelta cruza el camino y se toma su tiempo. Pierde un turno.,mala,perder_turno,,espera,,
+desgracia,Y se toma su tiempo. Pierde un turno.,mala,perder_turno,,espera,,,Una vaca suelta cruza el camino.
 desgracia,{acompañante} se mareó y hay que parar un rato en la banquina. Pierde un turno.,mala,perder_turno,,espera,,
 desgracia,Desvío por obras. Vuelven 2.,mala,volver,2,,,
 desgracia,El GPS los mete por un camino de tierra. Vuelven 1.,mala,volver,1,,,
-desgracia,"{acompañante} se acuerda de la plancha. Llaman a la vecina: estaba desenchufada. Pierde un turno.",mala,perder_turno,,espera,,
-desgracia,Ruido raro en el motor. Era una botella. Nada.,neutra,nada,,,,
-desgracia,"Se viene una nube negra, pero no llueve. Nada.",neutra,nada,,,,
+desgracia,Llaman a la vecina: estaba desenchufada. Pierde un turno.,mala,perder_turno,,espera,,,{acompañante} se acuerda de la plancha.
+desgracia,Era una botella rodando abajo del asiento. Nada.,neutra,nada,,,,,Ruido raro en el motor.
+desgracia,Pasa de largo y no cae una gota. Nada.,neutra,nada,,,,,Se viene una nube negra.
 desgracia,"Un auto se quedó en la banquina, pero ustedes pasan justo. Avanzan 1.",buena,avanzar,1,,,
 desgracia,{acompañante} se tomó medio termo de mate y ya pide parar.,mala,ganas,,,,0.2
 desgracia,{acompañante} se tomó una gaseosa grande en la última parada.,mala,ganas,,,,0.2
@@ -36,7 +36,7 @@ baño,En la puerta del baño venden rifas y {acompañante} gana una.,buena,carta
 baño,{acompañante} fue al baño y volvió. Nada más.,neutra,nada,,,,
 baño,No hay papel. {acompañante} sale con una servilleta del bar. Nada más.,neutra,nada,,,,
 baño,Cola para el baño hasta la puerta. Pierde un turno.,mala,perder_turno,,espera,,
-baño,"El baño está ""fuera de servicio"" y la llave la tiene la caja. Pierde un turno.",mala,perder_turno,,espera,,
+baño,"La tiene la caja, y en la caja no hay nadie. Pierde un turno.",mala,perder_turno,,espera,,,Hay que pedir la llave del baño.
 nafta,El playero les cuenta un atajo. Avanzan 2.,buena,avanzar,2,,,
 nafta,"Con el tanque lleno, el café es gratis. Tirá de nuevo.",buena,tirar_de_nuevo,,,,
 nafta,{acompañante} se guarda el vuelto de la nafta.,buena,carta,,,plata,
@@ -44,37 +44,37 @@ nafta,{acompañante} revisa las gomas y deja la de auxilio a mano.,buena,carta,,
 nafta,Cargan nafta y {acompañante} compra alfajores. Nada más.,neutra,nada,,,,
 nafta,Les lavan el parabrisas. Nada más.,neutra,nada,,,,
 nafta,Hay un solo surtidor andando. Pierde un turno.,mala,perder_turno,,espera,,
-nafta,Se cayó el sistema y no anda el posnet. Pierde un turno.,mala,perder_turno,,espera,,
-foto,La foto salió perfecta a la primera. Tirá de nuevo.,buena,tirar_de_nuevo,,,,
+nafta,Se cayó el sistema y no anda el posnet. Pierde un turno.,mala,perder_turno,,espera,,,Van a pagar con tarjeta.
+foto,Sale perfecta a la primera. Tirá de nuevo.,buena,tirar_de_nuevo,,,,,Se acomodan todos para la foto.
 foto,Alguien que pasaba les saca la foto de todos juntos. Tirá de nuevo.,buena,tirar_de_nuevo,,,,
 foto,Sacaron la foto y nada más.,neutra,nada,,,,
 foto,{acompañante} sube la foto y ya tiene veinte me gusta. Nada más.,neutra,nada,,,,
 foto,{acompañante} quiere otra foto. Y otra. Pierde un turno.,mala,perder_turno,,espera,,
-foto,El celular se quedó sin batería justo ahora. Pierde un turno.,mala,perder_turno,,espera,,
-parrilla,El choripán sale al toque. Tirá de nuevo.,buena,tirar_de_nuevo,,,,
+foto,El celular se queda sin batería justo ahora. Pierde un turno.,mala,perder_turno,,espera,,,Se acomodan todos para la foto.
+parrilla,El choripán sale al toque. Tirá de nuevo.,buena,tirar_de_nuevo,,,,,Piden a la parrilla.
 parrilla,El parrillero les regala un salamín para el camino.,buena,carta,,,,
 parrilla,{acompañante} se guarda el vuelto de la parrilla.,buena,carta,,,plata,
-parrilla,Un choripán al paso. Nada más.,neutra,nada,,,,
+parrilla,Un choripán al paso. Nada más.,neutra,nada,,,,,Piden a la parrilla.
 parrilla,Picada de queso y salame en la vereda. Nada más.,neutra,nada,,,,
 parrilla,Se quedaron a la sobremesa. Pierde un turno.,mala,perder_turno,,espera,,
-parrilla,Pidieron asado completo y hubo que esperar la segunda vuelta. Pierde un turno.,mala,perder_turno,,espera,,
+parrilla,Asado completo: hay que esperar la segunda vuelta. Pierde un turno.,mala,perder_turno,,espera,,,Piden a la parrilla.
 atalaya,Medialunas para el camino y {acompañante} guarda unas monedas.,buena,carta,,,plata,
 atalaya,Una docena de medialunas y el termo cargado con agua caliente.,buena,carta,,,termo,
-atalaya,Sale una bandeja recién horneada justo al llegar. Tirá de nuevo.,buena,tirar_de_nuevo,,,,
-atalaya,Medialunas y café. Siguen.,neutra,nada,,,,
+atalaya,Sale una bandeja recién horneada justo al llegar. Tirá de nuevo.,buena,tirar_de_nuevo,,,,,Se ponen en la cola de las medialunas.
+atalaya,Medialunas y café. Siguen.,neutra,nada,,,,,Se ponen en la cola de las medialunas.
 atalaya,{acompañante} compra una docena para la casa y se comen media en el auto. Nada más.,neutra,nada,,,,
-atalaya,La cola de las medialunas da la vuelta a la manzana. Pierde un turno.,mala,perder_turno,,espera,,
-atalaya,No hay dónde estacionar y dan tres vueltas. Pierde un turno.,mala,perder_turno,,espera,,
+atalaya,La cola da la vuelta a la manzana. Pierde un turno.,mala,perder_turno,,espera,,,Se ponen en la cola de las medialunas.
+atalaya,Dan tres vueltas a la manzana. Pierde un turno.,mala,perder_turno,,espera,,,Buscan dónde estacionar.
 pipinas,En el pueblo les cuentan un atajo. Avanzan 2.,buena,avanzar,2,,,
-pipinas,La pastelería del pueblo tiene facturas recién hechas. Tirá de nuevo.,buena,tirar_de_nuevo,,,,
+pipinas,La pastelería tiene facturas recién hechas. Tirá de nuevo.,buena,tirar_de_nuevo,,,,,Buscan algo abierto en el pueblo.
 pipinas,En la gomería del pueblo revisan las gomas después del ripio.,buena,carta,,,auxilio,
 pipinas,Estiran las piernas en la plaza. Siguen.,neutra,nada,,,,
 pipinas,{acompañante} compra un frasco de dulce de leche casero. Nada más.,neutra,nada,,,,
 pipinas,En la cooperativa les cuentan la historia de la cementera y {acompañante} hace mil preguntas. Pierde un turno.,mala,perder_turno,,espera,,
-pipinas,El único bar está cerrado y hay que buscar otro. Pierde un turno.,mala,perder_turno,,espera,,
+pipinas,El único bar está cerrado y hay que buscar otro. Pierde un turno.,mala,perder_turno,,espera,,,Buscan algo abierto en el pueblo.
 suerte,"Semáforo en verde, otro en verde, otro más. Avanzan 2.",buena,avanzar,2,,,
-suerte,{acompañante} pone la radio con el estado de las rutas y esquivan un embotellamiento. Avanzan 3.,buena,avanzar,3,,,
-suerte,El camión de adelante dobla en la estación de servicio. Avanzan 1.,buena,avanzar,1,,,
+suerte,Esquivan un embotellamiento. Avanzan 3.,buena,avanzar,3,,,,{acompañante} pone la radio con el estado de las rutas.
+suerte,Dobla en la estación de servicio. Avanzan 1.,buena,avanzar,1,,,,Un camión adelante pone el guiño.
 suerte,Ven el primer cartel que dice Pinamar y se ponen todos contentos. Avanzan 1.,buena,avanzar,1,,,
 suerte,{acompañante} ceba un mate perfecto y nadie pide parar. Tirá de nuevo.,buena,tirar_de_nuevo,,,,
 suerte,Viento de cola. Tirá de nuevo.,buena,tirar_de_nuevo,,,,
@@ -84,21 +84,21 @@ suerte,{acompañante} trajo el gato y la llave cruz. Por las dudas.,buena,carta,
 suerte,Les sobró agua caliente de la última parada: termo lleno.,buena,carta,,,termo,
 suerte,{acompañante} cuenta las vacas del campo de al lado. Van 47. Nada más.,neutra,nada,,,,
 suerte,Un nene en el auto de al lado los saluda. Saludan. Nada más.,neutra,nada,,,,
-suerte,{acompañante} pide volver a buscar los anteojos de sol. Los tenía en la cabeza. Vuelven 1.,mala,volver,1,,,
-desgracia,Se prende una luz del tablero que nadie conoce. Paran a leer el manual. Pierde un turno.,mala,perder_turno,,espera,,
-desgracia,Un pozo enorme y la goma no aguanta. Pierde un turno.,mala,perder_turno,,pinchadura,,
+suerte,Los tenía en la cabeza. Vuelven 1.,mala,volver,1,,,,{acompañante} pide volver a buscar los anteojos de sol.
+desgracia,Se prende una luz del tablero que nadie conoce y paran a leer el manual. Pierde un turno.,mala,perder_turno,,espera,,,Ruido raro en el motor.
+desgracia,La goma no aguanta. Pierde un turno.,mala,perder_turno,,pinchadura,,,Un pozo enorme en el medio de la ruta.
 desgracia,"La goma de atrás pierde aire, de a poquito. Pierde un turno.",mala,perder_turno,,pinchadura,,
 desgracia,{acompañante} se olvidó la malla. Vuelven 2.,mala,volver,2,,,
 desgracia,{acompañante} dejó la mochila en la última parada. Vuelven 2.,mala,volver,2,,,
 desgracia,Se equivocan de salida en la rotonda. Vuelven 1.,mala,volver,1,,,
 desgracia,"Una cosechadora ocupa toda la ruta, a 20. Vuelven 1.",mala,volver,1,,,
-desgracia,Un banderillero con el cartel de PARE y nadie sabe hasta cuándo. Pierde un turno.,mala,perder_turno,,espera,,
+desgracia,Nadie sabe hasta cuándo. Pierde un turno.,mala,perder_turno,,espera,,,Un banderillero con el cartel de PARE.
 desgracia,Niebla cerrada: van a paso de hombre. Pierde un turno.,mala,perder_turno,,espera,,
-desgracia,Se vuela una gorra por la ventanilla y paran a buscarla. Pierde un turno.,mala,perder_turno,,espera,,
-desgracia,Llovizna y el limpiaparabrisas chilla. Nada más.,neutra,nada,,,,
+desgracia,Paran a buscarla. Pierde un turno.,mala,perder_turno,,espera,,,Se vuela una gorra por la ventanilla.
+desgracia,Llovizna y el limpiaparabrisas chilla. Nada más.,neutra,nada,,,,,Se viene una nube negra.
 desgracia,Un camión los pasa rápido y se mueve todo el auto. Nada más.,neutra,nada,,,,
 desgracia,Un bicho se estrella contra el parabrisas. Nada más.,neutra,nada,,,,
-desgracia,Una bandada de teros se levanta y les despeja el camino. Avanzan 1.,buena,avanzar,1,,,
+desgracia,Les despejan el camino. Avanzan 1.,buena,avanzar,1,,,,Una bandada de teros se levanta adelante.
 desgracia,{acompañante} comió sandía en la parada y ya pide baño.,mala,ganas,,,,0.2
 atascado,Un camión volcado en la banquina y todos pasan a paso de hombre. Pierde un turno.,mala,perder_turno,,espera,,0.6
 atascado,Corte de ruta: desvían todo por un solo carril. Pierde un turno.,mala,perder_turno,,espera,,0.6
@@ -108,40 +108,46 @@ baño,{acompañante} encuentra unas monedas al lado del lavatorio.,buena,carta,,
 baño,Entran y salen todos en un minuto. Nada más.,neutra,nada,,,,
 baño,El secamanos tira aire frío. Se secan en el pantalón. Nada más.,neutra,nada,,,,
 baño,{acompañante} se lava la cara y vuelve como nuevo. Nada más.,neutra,nada,,,,
-baño,"Hay que pedir la llave, y la llave tiene un llavero de un kilo. Pierde un turno.",mala,perder_turno,,espera,,
+baño,Tiene un llavero de un kilo y nadie sabe dónde está. Pierde un turno.,mala,perder_turno,,espera,,,Hay que pedir la llave del baño.
 baño,Bajó un micro entero justo antes que ustedes. Pierde un turno.,mala,perder_turno,,espera,,
-nafta,El playero les infla las gomas sin que se lo pidan. Avanzan 1.,buena,avanzar,1,,,
+nafta,El playero la infla en un minuto. Avanzan 1.,buena,avanzar,1,,,,Una goma está baja.
 nafta,Ningún auto en los surtidores. Tirá de nuevo.,buena,tirar_de_nuevo,,,,
 nafta,Con la nafta les dan unas monedas de vuelto para el peaje.,buena,carta,,,plata,
 nafta,"En el minimercado hay café, medialunas y agua caliente para el termo.",buena,carta,,,termo,
 nafta,{acompañante} compra un mapa de rutas que nadie va a abrir. Nada más.,neutra,nada,,,,
 nafta,Hielo para la conservadora. Nada más.,neutra,nada,,,,
 nafta,El tanque está del otro lado y hay que dar la vuelta. Pierde un turno.,mala,perder_turno,,espera,,
-nafta,"Una goma está baja, y el inflador, roto. Pierde un turno.",mala,perder_turno,,pinchadura,,
-foto,"Todos con los ojos abiertos, todos sonriendo. Tirá de nuevo.",buena,tirar_de_nuevo,,,,
+nafta,El inflador está roto. Pierde un turno.,mala,perder_turno,,pinchadura,,,Una goma está baja.
+foto,"Todos con los ojos abiertos, todos sonriendo. Tirá de nuevo.",buena,tirar_de_nuevo,,,,,Se acomodan todos para la foto.
 foto,La foto sale en un toque y les sobra tiempo. Avanzan 1.,buena,avanzar,1,,,
 foto,Un turista les pide que le saquen una foto a él. Nada más.,neutra,nada,,,,
-foto,Salió movida pero queda linda igual. Nada más.,neutra,nada,,,,
-foto,{acompañante} sale con los ojos cerrados en las diez. Pierde un turno.,mala,perder_turno,,espera,,
+foto,Sale movida pero queda linda igual. Nada más.,neutra,nada,,,,,Se acomodan todos para la foto.
+foto,{acompañante} sale con los ojos cerrados en las diez. Pierde un turno.,mala,perder_turno,,espera,,,Se acomodan todos para la foto.
 foto,"Nadie quiere salir en la foto, y después todos quieren. Pierde un turno.",mala,perder_turno,,espera,,
-parrilla,"Mesa libre al lado de la ventana, y la comida sale ya. Tirá de nuevo.",buena,tirar_de_nuevo,,,,
+parrilla,"Hay mesa al lado de la ventana, y la comida sale ya. Tirá de nuevo.",buena,tirar_de_nuevo,,,,,Piden a la parrilla.
 parrilla,El mozo les cuenta un camino más corto. Avanzan 2.,buena,avanzar,2,,,
 parrilla,Les envuelven lo que sobró para el viaje.,buena,carta,,,,
 parrilla,Una tira de asado para compartir. Nada más.,neutra,nada,,,,
 parrilla,{acompañante} pide un flan con dulce de leche. Nada más.,neutra,nada,,,,
-parrilla,El fuego recién se prendió. Pierde un turno.,mala,perder_turno,,espera,,
+parrilla,El fuego recién se prendió. Pierde un turno.,mala,perder_turno,,espera,,,Piden a la parrilla.
 parrilla,"{acompañante} se pone a charlar con el parrillero, que resulta ser del mismo barrio. Pierde un turno.",mala,perder_turno,,espera,,
-atalaya,{acompañante} encuentra una caja sin cola. Tirá de nuevo.,buena,tirar_de_nuevo,,,,
+atalaya,{acompañante} encuentra una caja sin cola. Tirá de nuevo.,buena,tirar_de_nuevo,,,,,Se ponen en la cola de las medialunas.
 atalaya,Las medialunas salieron calentitas y van comiendo. Avanzan 1.,buena,avanzar,1,,,
 atalaya,Con la docena les regalan una de más y el vuelto justo.,buena,carta,,,plata,
 atalaya,{acompañante} discute si son mejores las de grasa o las de manteca. Nada más.,neutra,nada,,,,
 atalaya,"Medialunas, sí. Servilletas, no. Nada más.",neutra,nada,,,,
-atalaya,Se acabaron las de manteca y hay que esperar la próxima bandeja. Pierde un turno.,mala,perder_turno,,espera,,
+atalaya,Se acabaron las de manteca y hay que esperar la próxima bandeja. Pierde un turno.,mala,perder_turno,,espera,,,Se ponen en la cola de las medialunas.
 atalaya,{acompañante} se toma un café con leche grande y ya pide baño.,mala,ganas,,,,0.3
-pipinas,Pasó la máquina hace poco y el ripio está liso. Avanzan 1.,buena,avanzar,1,,,
+pipinas,Pasó la máquina hace poco y está liso. Avanzan 1.,buena,avanzar,1,,,,Salen del pueblo por el ripio.
 pipinas,En la estación del pueblo cargan nafta sin cola. Tirá de nuevo.,buena,tirar_de_nuevo,,,,
 pipinas,Un vecino les regala un frasco de miel y les desea buen viaje.,buena,carta,,,,
-pipinas,Un perro duerme en el medio de la calle. Lo esquivan. Nada más.,neutra,nada,,,,
+pipinas,Lo esquivan. Nada más.,neutra,nada,,,,,Un perro duerme en el medio de la calle.
 pipinas,{acompañante} saca fotos de la cementera vieja. Nada más.,neutra,nada,,,,
-pipinas,Es la hora de la siesta y está todo cerrado. Pierde un turno.,mala,perder_turno,,espera,,
-pipinas,El ripio dejó la goma de adelante a la miseria. Pierde un turno.,mala,perder_turno,,pinchadura,,
+pipinas,Es la hora de la siesta y está todo cerrado. Pierde un turno.,mala,perder_turno,,espera,,,Buscan algo abierto en el pueblo.
+pipinas,Deja la goma de adelante a la miseria. Pierde un turno.,mala,perder_turno,,pinchadura,,,Salen del pueblo por el ripio.
+desgracia,Diluvio: paran abajo de un puente hasta que amaine. Pierde un turno.,mala,perder_turno,,espera,,,Se viene una nube negra.
+desgracia,Les hacen seña de que sigan. Nada.,neutra,nada,,,,,Control policial.
+desgracia,Lo esquivan por un pelo. Nada.,neutra,nada,,,,,Un pozo enorme en el medio de la ruta.
+suerte,Salen al mismo lugar que antes. Nada más.,neutra,nada,,,,,{acompañante} conoce un atajo por adentro del pueblo.
+baño,Está colgada al lado de la puerta. Nada más.,neutra,nada,,,,,Hay que pedir la llave del baño.
+nafta,Pasa a la primera. Nada más.,neutra,nada,,,,,Van a pagar con tarjeta.
