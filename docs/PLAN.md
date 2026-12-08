@@ -56,6 +56,7 @@ Resultado: `docs/research.md` completo y `content/routes/*.json` con los datos.
 
 ## Fase 5. Tablero visual
 
+- [ ] Decidir el fondo del mapa: Google Maps (Map Tiles API: clave, facturación, solo online) o teselas de OpenStreetMap
 - [ ] Mapa estilizado del recorrido real, regiones y pueblos
 - [ ] Fichas con caras, cámara que sigue al jugador del turno
 - [ ] Dado, cartas y casilleros animados

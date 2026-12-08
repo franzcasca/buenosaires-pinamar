@@ -46,13 +46,21 @@ Salir es todo un tema.
 
 1. **El plan:** cada jugador elige en secreto el día del mes y la hora a la
    que quiere salir.
-2. **El destino:** una tirada antes de salir decide si sale a horario, tarde
-   o antes, y por cuántas horas (o días). Cada resultado viene con una tarjeta
-   de inconveniente de viaje: "Se quedaron dormidos" (más probable si el plan
-   era salir muy temprano), "Se olvidaron las llaves y tuvieron que volver",
-   y otras clásicas. También hay tarjetas de salida precoz.
-3. **El resultado:** la hora y el día en que realmente sale definen su
+2. **El día:** una primera tirada decide el día real de partida contra el
+   planeado: el mismo día, antes o después. Con las demoras y adelantos se
+   puede terminar saliendo en cualquier momento del mes.
+3. **La hora:** justo antes de que el auto se ponga en movimiento, una segunda
+   tirada decide la hora real contra la planeada.
+4. **Las tarjetas:** cada resultado viene con una situación cotidiana que
+   demora o adelanta: "Se quedaron dormidos" (más probable si el plan era
+   salir muy temprano), "Se olvidaron las llaves y tuvieron que volver", y
+   también salidas anticipadas.
+5. **El resultado:** la hora y el día en que realmente sale definen su
    tránsito. Cada jugador hace lo que puede con lo que le tocó.
+
+Salir el día planeado y a la hora planeada siempre es posible, y no es raro:
+en las dos tiradas, "a horario" tiene una probabilidad alta (a calibrar en el
+simulador).
 
 ### El mes
 
@@ -70,7 +78,9 @@ de salida son datos editables en `content/`.
 
 ### El reloj
 
-Cada jugador lleva su reloj, que arranca en su hora real de salida. Avanzar
+Cada jugador lleva su reloj, que arranca en su hora real de salida: la
+demora no suma tiempo de viaje, pero lo hace salir en otro momento, con otro
+tránsito. Avanzar
 por los casilleros, las paradas obligatorias, el ripio, la banquina y los
 eventos le suman minutos según el tránsito de su momento. El reloj puede pasar
 de un día al siguiente.
