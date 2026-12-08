@@ -67,6 +67,21 @@ func test_traffic_shows_on_the_sign_and_after_the_roll() -> void:
 	assert_str(game.traffic_text()).is_equal("Tránsito atascado, ya sin efecto")
 
 
+func test_gravel_shows_on_the_sign_and_after_the_roll() -> void:
+	var race := _race(["ruta11", "ruta2"])
+	var gravel := race.players[0].board.tiles_of_type(BoardTile.GRAVEL)[0]
+	race.players[0].tile = gravel.index
+	var game := _game(race)
+	assert_str(game.traffic_text()).is_equal("Tránsito normal. Ripio: −1 al dado")
+	var turn := race.move_current(2)
+	turn.roll = 3
+	turn.change = -1
+	turn.gravel = -1
+	game.show_turn(turn)
+	game.finish_move()
+	assert_str((game.get_node("%Said") as Label).text).starts_with("P0 sacó 3, −1 por el ripio: avanza 2")
+
+
 func test_the_car_hops_one_tile_at_a_time() -> void:
 	var game := _game(_race(["ruta2"]))
 	game.show_turn(game.race.move_current(3))

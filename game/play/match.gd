@@ -1,5 +1,6 @@
 ## A race in progress: the players, whose turn it is and who won. Each turn
-## rolls the die (with the hidden catch-up and the player's traffic), moves
+## rolls the die (with the hidden catch-up, the player's traffic and the
+## gravel under the car), moves
 ## the car tile by tile and stops it at a mandatory stop, a toll or the fork.
 ## A car reaches the house with steps to spare or not. The race ends with the
 ## round where the first car arrives: the players after it still play, and
@@ -29,6 +30,8 @@ var catch_up: CatchUp
 var departures: DepartureRules
 ## The dice
 var rng := RandomNumberGenerator.new()
+## What a gravel tile adds to the die of a car on it
+var gravel_change := -1
 
 var _over := false
 
@@ -40,6 +43,7 @@ var _over := false
 static func create(p_players: Array[Player], p_catch_up: CatchUp = null, p_departures: DepartureRules = null, p_boards: Dictionary[String, Board] = {}) -> Match:
 	var race := Match.new()
 	race.players = p_players
+	race.gravel_change = load_gravel_change()
 	race.catch_up = p_catch_up if p_catch_up != null else CatchUp.load_rules()
 	race.departures = p_departures if p_departures != null else DepartureRules.load_rules()
 	race.rng.randomize()
@@ -119,10 +123,29 @@ func trip_left() -> Array[float]:
 
 ## What traffic adds to the current player's die, in the region of the tile
 ## their car is on
-func die_change() -> int:
+func traffic_change() -> int:
 	var player := current_player()
 	var region := player.board.tiles[player.tile].region
 	return departures.die_change(player.traffic(), player.board.route.id, region)
+
+
+## What the tile the current player's car is on adds to their die: gravel
+func tile_change() -> int:
+	var player := current_player()
+	return gravel_change if player.board.tiles[player.tile].type == BoardTile.GRAVEL else 0
+
+
+## Everything added to the current player's die: traffic and gravel
+func die_change() -> int:
+	return traffic_change() + tile_change()
+
+
+## What gravel adds to a die, from content/reglas.json ("tiles", "gravel_change")
+static func load_gravel_change(path: String = CatchUp.RULES_PATH) -> int:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if data is Dictionary and (data as Dictionary).get("tiles") is Dictionary:
+		return int(((data as Dictionary)["tiles"] as Dictionary).get("gravel_change", -1))
+	return -1
 
 
 ## Rolls for the current player and moves them, with the change of their
@@ -151,10 +174,14 @@ func take_turn() -> MatchTurn:
 			_pass_turn()
 			return stuck
 	var face := catch_up.roll(rng, tilt)
-	var steps := maxi(face + die_change(), 1)
+	var traffic := traffic_change()
+	var gravel := tile_change()
+	var steps := maxi(face + traffic + gravel, 1)
 	var turn := move_current(steps)
 	turn.roll = face
 	turn.change = steps - face
+	turn.traffic = traffic
+	turn.gravel = gravel
 	turn.toll_pay = pay
 	turn.toll_roll = paid_with
 	return turn

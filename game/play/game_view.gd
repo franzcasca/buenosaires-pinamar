@@ -178,15 +178,19 @@ func token_base(token: PlayerToken, at_tile: int) -> Vector2:
 
 
 ## The traffic of the player whose turn it is and what it does to the die
-## where their car is, like "Tránsito cargado: −1 al dado"
+## where their car is, like "Tránsito cargado: −1 al dado", and the gravel
+## under it, like "Tránsito normal. Ripio: −1 al dado"
 func traffic_text() -> String:
 	var level := race.current_player().traffic()
 	var text := "Tránsito %s" % race.departures.level_name(level)
-	var change := race.die_change()
+	var change := race.traffic_change()
 	if change != 0:
-		return "%s: %s al dado" % [text, signed(change)]
-	if level != DepartureRules.NORMAL:
-		return "%s, ya sin efecto" % text
+		text = "%s: %s al dado" % [text, signed(change)]
+	elif level != DepartureRules.NORMAL:
+		text = "%s, ya sin efecto" % text
+	var gravel := race.tile_change()
+	if gravel != 0:
+		text += ". Ripio: %s al dado" % signed(gravel)
 	return text
 
 
@@ -230,7 +234,10 @@ func _end_move() -> void:
 	if turn.toll_pay > 0:
 		said = "%s pagó el peaje con un %d y sacó %d" % [player.name, turn.toll_roll, turn.roll]
 	if turn.change != 0:
-		said += ", %s por el tránsito: avanza %d" % [signed(turn.change), turn.path.size()]
+		var why := "el tránsito"
+		if turn.gravel != 0:
+			why = "el tránsito y el ripio" if turn.traffic != 0 else "el ripio"
+		said += ", %s por %s: avanza %d" % [signed(turn.change), why, turn.path.size()]
 	if tile.type == BoardTile.MANDATORY_STOP:
 		said += " y se frena en %s: parada obligatoria." % tile.name
 	elif tile.type == BoardTile.TOLL:

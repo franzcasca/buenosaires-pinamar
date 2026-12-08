@@ -132,6 +132,18 @@ func test_traffic_changes_the_die_where_the_car_is() -> void:
 	assert_int(race.die_change()).is_equal(0)
 
 
+func test_gravel_takes_one_from_the_die() -> void:
+	var race := _race(["ruta11"])
+	var gravel := race.players[0].board.tiles_of_type(BoardTile.GRAVEL)[0]
+	race.players[0].tile = gravel.index
+	assert_int(race.tile_change()).is_equal(-1)
+	assert_int(race.die_change()).is_equal(-1)
+	var turn := race.take_turn()
+	assert_int(turn.gravel).is_equal(-1)
+	assert_int(turn.traffic).is_equal(0)
+	assert_int(turn.change).is_equal(maxi(turn.roll - 1, 1) - turn.roll)
+
+
 func test_traffic_moves_the_car_at_least_one_tile() -> void:
 	var race := _race(["ruta2"])
 	race.players[0].departure = _left(DepartureRules.JAMMED)
@@ -139,7 +151,7 @@ func test_traffic_moves_the_car_at_least_one_tile() -> void:
 	for i in 30:
 		race.players[0].tile = 0
 		var turn := race.take_turn()
-		assert_int(turn.path.size()).is_equal(maxi(turn.roll - 1, 1))
+		assert_int(turn.change).is_equal(maxi(turn.roll - 1, 1) - turn.roll)
 		assert_int(turn.change).is_equal(turn.path.size() - turn.roll)
 	race.players[0].departure = _left(DepartureRules.LIGHT)
 	race.players[0].tile = 0

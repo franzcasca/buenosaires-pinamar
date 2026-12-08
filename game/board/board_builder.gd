@@ -86,6 +86,7 @@ static func build(layout: Dictionary, routes: Array[RoutePath], invented: Dictio
 			anchor.region = route.region_at_km(anchor.km)
 			extra.append(anchor)
 		var board := _lay(route, stops, extra, factor)
+		_spread(board, layout, factor)
 		board.description = str(((layout.get("routes", {}) as Dictionary).get(route.id, {}) as Dictionary).get("description", ""))
 		var problem := _check(board)
 		if not problem.is_empty():
@@ -285,6 +286,43 @@ static func _lay(route: RoutePath, stops: Array[BoardAnchor], extra: Array[Board
 				_add_tile(board, route, null, _interpolate(known_at, known_km, slot + 1.0), segment, counts)
 		_add_tile(board, route, after, after.km, after.segment, counts)
 	return board
+
+
+## Turns evenly spaced plain filler tiles of each stretch (no name, not
+## gravel) into its luck and misfortune tiles, taking turns, luck first. The
+## counts come from "spread" in the layout, times factor, rounded. With too
+## few plain tiles it warns and places what fits. The same stretch comes out
+## the same on every board.
+static func _spread(board: Board, layout: Dictionary, factor: float) -> void:
+	var spread: Variant = layout.get("spread", {})
+	if not spread is Dictionary:
+		return
+	for segment: Variant in spread:
+		var counts: Variant = (spread as Dictionary)[segment]
+		if not counts is Dictionary:
+			continue
+		var left: Dictionary[String, int] = {}
+		for type in BoardTile.SPREAD_TYPES:
+			left[type] = maxi(roundi(float((counts as Dictionary).get(type, 0)) * factor), 0)
+		var plain: Array[BoardTile] = []
+		for tile in board.tiles:
+			if tile.segment == str(segment) and tile.type == BoardTile.ROAD and tile.name.is_empty():
+				plain.append(tile)
+		var types: Array[String] = []
+		var wanted := 0
+		for type in left:
+			wanted += left[type]
+		while types.size() < wanted:
+			for type in BoardTile.SPREAD_TYPES:
+				if left[type] > 0:
+					types.append(type)
+					left[type] -= 1
+		if types.size() > plain.size():
+			if segment == TRUNK or segment == TAIL or segment == board.route.id:
+				push_warning("Board %s, stretch %s: %d luck and misfortune tiles for %d plain tiles" % [board.route.id, segment, types.size(), plain.size()])
+			types.resize(plain.size())
+		for i in types.size():
+			plain[floori((i + 0.5) * plain.size() / types.size())].type = types[i]
 
 
 ## Adds a tile at a km: the anchor's, or plain road (gravel on a gravel

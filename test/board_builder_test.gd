@@ -155,3 +155,33 @@ func test_filler_between_stops_varies() -> void:
 			plain = 0
 	assert_int(gaps.max()).is_greater_equal(gaps.min() + 4)
 	assert_bool(gaps.has(0)).is_true()
+
+
+func _count(board: Board, type: String) -> int:
+	return board.tiles_of_type(type).size()
+
+
+func test_luck_and_misfortune_are_spread_per_stretch() -> void:
+	var boards := BoardBuilder.load_boards()
+	# trunk 1 and 1, the route, tail 2 and 2
+	assert_int(_count(boards["ruta2"], BoardTile.LUCK)).is_equal(7)
+	assert_int(_count(boards["ruta2"], BoardTile.MISFORTUNE)).is_equal(6)
+	assert_int(_count(boards["ruta11"], BoardTile.LUCK)).is_equal(8)
+	assert_int(_count(boards["ruta11"], BoardTile.MISFORTUNE)).is_equal(7)
+	var quick := BoardBuilder.load_boards(InventedStops.DIRS, BoardBuilder.QUICK)
+	assert_int(_count(quick["ruta2"], BoardTile.LUCK)).is_equal(2)
+	assert_int(_count(quick["ruta2"], BoardTile.MISFORTUNE)).is_equal(2)
+	for route_id in boards:
+		for tile in boards[route_id].tiles:
+			if tile.type in BoardTile.SPREAD_TYPES:
+				assert_str(tile.name).is_empty()
+				assert_str(tile.deck()).is_equal(tile.type)
+
+
+func test_landing_draws_from_the_stop_or_nothing() -> void:
+	var board := BoardBuilder.load_board("ruta2")
+	assert_str(board.find_tile("atalaya").deck()).is_equal("atalaya")
+	assert_str(board.find_tile("dolores").deck()).is_equal("fuel")
+	assert_str(board.find_tile("peaje_samborombon").deck()).is_empty()
+	assert_str(board.find_tile("hudson").deck()).is_empty()
+	assert_str(board.tiles[0].deck()).is_empty()

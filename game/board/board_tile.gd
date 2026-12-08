@@ -19,8 +19,15 @@ const GRAVEL := "gravel"
 ## A toll: stops the car even with steps left; to go on, its player has to
 ## roll the toll's value or more, one try per turn
 const TOLL := "toll"
+## Draws a luck card: mostly good. Spread by the builder over plain filler
+const LUCK := "luck"
+## Draws a misfortune card: mostly bad. Spread by the builder over plain
+## filler
+const MISFORTUNE := "misfortune"
 ## Types a tile may be given in content/
 const TYPES: Array[String] = [START, FINISH, ROAD, STOP, MANDATORY_STOP, GRAVEL, FORK, TOLL]
+## Types the builder spreads over plain filler, with the counts of the layout
+const SPREAD_TYPES: Array[String] = [LUCK, MISFORTUNE]
 ## Types that need a wheel
 const TYPES_WITH_WHEEL: Array[String] = [STOP, MANDATORY_STOP]
 ## Wheels a stop may spin (their texts come in a later step)
@@ -51,3 +58,13 @@ var segment: String
 ## Same on every board for a tile of a shared stretch, like "tail:3", so
 ## the map draws it once
 var key: String
+
+
+## Deck of the card drawn on landing here: the stop's wheel, "luck" or
+## "misfortune"; empty when landing draws nothing
+func deck() -> String:
+	if type in SPREAD_TYPES:
+		return type
+	if type in TYPES_WITH_WHEEL:
+		return wheel
+	return ""

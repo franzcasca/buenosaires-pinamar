@@ -26,6 +26,10 @@ extends Resource
 @export var mandatory_stop := Color(0.78, 0.21, 0.18)
 ## Gravel tile
 @export var gravel := Color(0.55, 0.35, 0.17)
+## Luck tile
+@export var luck := Color(0.98, 0.84, 0.3)
+## Misfortune tile
+@export var misfortune := Color(0.2, 0.2, 0.22)
 ## The fork, where each player picks a route
 @export var fork := Color(0.55, 0.2, 0.55)
 ## A toll, where the car stops and has to roll to pay
@@ -89,6 +93,10 @@ func tile_color(type: String) -> Color:
 			return toll
 		BoardTile.GRAVEL:
 			return gravel
+		BoardTile.LUCK:
+			return luck
+		BoardTile.MISFORTUNE:
+			return misfortune
 		BoardTile.START:
 			return start
 		BoardTile.FINISH:

@@ -6,8 +6,13 @@ extends RefCounted
 var player: int
 ## The die
 var roll: int
-## What traffic added to the die, already counted in the tiles moved
+## What traffic and gravel changed the die in the end, already counted in
+## the tiles moved (the car always moves at least one)
 var change: int
+## What traffic added to the die
+var traffic: int
+## What gravel added to the die
+var gravel: int
 ## Tiles the car went through, in order; the last is where it stopped
 var path: Array[int] = []
 ## Whether a mandatory stop, a toll or the fork held the car with steps left
