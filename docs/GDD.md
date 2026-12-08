@@ -18,10 +18,14 @@ no entra está en "Más adelante".
 
 - **Jugadores:** de 1 a 4, por turnos, pasándose el celular. Cada uno con su
   nombre, su cara (fotos de la familia en `content/private/caras/`; sin
-  foto, su color con la inicial) y su ruta. Antes de cada turno un cartel
-  dice a quién le toca, para que el celular llegue a las manos correctas.
+  foto, su color con la inicial) y desde dónde sale. Al empezar se elige,
+  para todos, el modo: "Viaje completo" o "Juego rápido". Antes de cada
+  turno un cartel dice a quién le toca, para que el celular llegue a las
+  manos correctas.
 - **Salida:** desde San Isidro o desde Martínez.
-- **Rutas:**
+- **Rutas:** no se eligen al empezar. Cada auto frena en la bifurcación de
+  Hudson y ahí su jugador elige, viendo el viaje entero, cuántos casilleros
+  le faltan por cada una y cómo es.
   - **Ruta 2:** más corta y más cargada: se atasca más fácil. Atalaya
     (Chascomús) es parada obligatoria.
   - **Ruta 11:** más larga (más casilleros) pero se atasca menos. Pipinas es
@@ -56,9 +60,9 @@ Planeado, todavía no está en el juego (ver "Personajes" en el plan).
   y se desplaza (pellizco o rueda, arrastre, tocar un casillero). El tren no
   se dibuja.
 - **Casilleros:** círculos con color por tipo. Las paradas inventadas se ven
-  igual que las reales. En los tramos que comparten las dos rutas, los
-  casilleros de cada una van corridos a su lado (Ruta 2 a la izquierda,
-  Ruta 11 a la derecha). Colores y tamaños provisorios en
+  igual que las reales. Los tramos que comparten las dos rutas (el tronco y
+  el final) son una sola línea gris con una sola fila de casilleros; cada
+  ruta tiene su color en su propio tramo. Colores y tamaños provisorios en
   `game/map/map_style.tres`, editables en Godot.
 - **Nombres según el zoom:** de lejos, la salida, las paradas obligatorias,
   Pinamar y las rutas; más cerca, todos los casilleros con nombre; muy

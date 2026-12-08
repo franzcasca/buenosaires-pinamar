@@ -1,7 +1,8 @@
 ## The race on the map. Before each turn a sign says whose turn it is, so the
 ## phone goes to the right hands; the die rolls, the car hops tile by tile with
 ## the camera behind it (a tap ends the move at once), a mandatory stop holds
-## it and the first car at the house wins.
+## it, the fork holds it until its player picks a route (Ruta 2, Ruta 11, or
+## the train, greyed out) and the first car at the house wins.
 class_name GameView
 extends Node2D
 
@@ -21,6 +22,10 @@ const SHOW_ROLL_TIME := 0.4
 const SPREAD := 16.0
 ## Screen pixels the turn panel takes at the bottom
 const PANEL_HEIGHT := 300.0
+## Screen pixels the fork panel takes at the bottom
+const FORK_PANEL_HEIGHT := 580.0
+## Train route file, shown at the fork but not playable
+const TRAIN_PATH := "res://content/routes/tren.json"
 
 ## The race being played
 var race: Match
@@ -44,6 +49,8 @@ func _ready() -> void:
 	map = (load(MAP_SCENE) as PackedScene).instantiate() as MapView
 	map.bottom_space = PANEL_HEIGHT
 	map.show_walk = false
+	for route_id in race.boards:
+		map.boards.append(race.boards[route_id])
 	add_child(map)
 	move_child(map, 0)
 	for player in race.players:
@@ -58,22 +65,22 @@ func _ready() -> void:
 	(%WinPanel as Control).visible = false
 	(%DiePanel as Control).visible = false
 	(%SkipArea as Control).visible = false
+	(%ForkPanel as Control).visible = false
+	_show_train()
 	_place_tokens()
 	_show_sign("")
 
 
-## Two players, one on each route, for when the game opens without setup
+## Two players in the full trip, for when the game opens without setup
 static func demo_match() -> Match:
 	var players: Array[Player] = []
 	var names: Array[String] = ["Ana", "Beto"]
-	var route_ids := BoardBuilder.route_ids()
 	for i in names.size():
 		var player := Player.new()
 		player.name = names[i]
 		player.color = Faces.color(i)
-		player.take_route(BoardBuilder.load_board(route_ids[i % route_ids.size()]))
 		players.append(player)
-	return Match.create(players)
+	return Match.create(players, null, null, BoardBuilder.load_boards())
 
 
 func _process(delta: float) -> void:
@@ -97,7 +104,7 @@ func camera() -> MapCamera:
 
 ## Rolls for the player whose turn it is and moves their car
 func roll() -> void:
-	if race.is_over() or _turn != null:
+	if race.is_over() or _turn != null or race.awaiting_route():
 		return
 	show_turn(race.take_turn())
 
@@ -186,11 +193,16 @@ func _end_move() -> void:
 		said += ", %s por el tránsito: avanza %d" % [signed(turn.change), turn.path.size()]
 	if tile.type == BoardTile.MANDATORY_STOP:
 		said += " y se frena en %s: parada obligatoria." % tile.name
+	elif turn.at_fork:
+		said += " y frena en %s, donde se abre el camino." % tile.name
 	elif not tile.name.is_empty():
 		said += " y está en %s." % tile.name
 	else:
 		said += "."
-	_show_sign(said)
+	if turn.at_fork:
+		_show_fork(said)
+	else:
+		_show_sign(said)
 
 
 ## The sign for the player whose turn it is, under what just happened
@@ -249,3 +261,76 @@ func _on_skip_input(event: InputEvent) -> void:
 		or (event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed)
 	if pressed:
 		finish_move()
+
+
+## Puts the player at the fork on a route, closes the choice and shows the
+## sign of the next player. False when the route can't be picked.
+func pick_route(route_id: String) -> bool:
+	var player := race.current_player()
+	if not race.choose_route(route_id):
+		return false
+	(%ForkPanel as Control).visible = false
+	(%TurnPanel as Control).visible = true
+	map.bottom_space = PANEL_HEIGHT
+	_show_sign("%s sigue por la %s." % [player.name, player.board.route.name])
+	return true
+
+
+## The text of a route's button at the fork: its name, the tiles to the
+## house from the fork and what it is like
+static func route_option_text(board: Board) -> String:
+	var fork := board.fork_tile()
+	var left := board.size() - 1 - (fork.index if fork != null else 0)
+	var text := "%s: %d casilleros hasta la casa" % [board.route.name, left]
+	if not board.description.is_empty():
+		text += "\n%s" % board.description
+	return text
+
+
+## Day/month/year of an ISO date, like 1/4/2025
+static func short_date(iso: String) -> String:
+	var parts := iso.split("-")
+	if parts.size() != 3:
+		return iso
+	return "%d/%d/%s" % [int(parts[2]), int(parts[1]), parts[0]]
+
+
+## The choice at the fork for the player whose turn it is: one button per
+## route and the train, greyed out, with the whole trip in view
+func _show_fork(said: String) -> void:
+	var player := race.current_player()
+	(%TurnPanel as Control).visible = false
+	(%ForkPanel as Control).visible = true
+	(%ForkSaid as Label).text = said
+	(%ForkTitle as Label).text = "¿Por dónde sigue %s?" % player.name
+	var options := %ForkOptions
+	for child: Node in options.get_children():
+		options.remove_child(child)
+		child.queue_free()
+	for route_id in race.boards:
+		var button := Button.new()
+		button.text = route_option_text(race.boards[route_id])
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.custom_minimum_size.y = 96
+		button.add_theme_font_size_override("font_size", 24)
+		button.set_meta("route", route_id)
+		button.pressed.connect(pick_route.bind(route_id))
+		options.add_child(button)
+	map.bottom_space = FORK_PANEL_HEIGHT
+	map.fit_all(true)
+
+
+func _show_train() -> void:
+	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(TRAIN_PATH))
+	if not data is Dictionary:
+		%Train.visible = false
+		return
+	var train := data as Dictionary
+	(%TrainName as Label).text = str(train.get("name", "Tren"))
+	var dates: Variant = train.get("dates", {})
+	if dates is Dictionary:
+		(%TrainDates as Label).text = "Suspendido el %s, cancelado el %s" % [
+			short_date(str((dates as Dictionary).get("suspended_from", ""))),
+			short_date(str((dates as Dictionary).get("cancellation_reported", ""))),
+		]

@@ -1,5 +1,5 @@
-## One player's choices on the setup screen: name, face, route and where
-## they leave from. Builds its own controls.
+## One player's choices on the setup screen: name, face and where they
+## leave from (the route is picked at the fork). Builds its own controls.
 class_name PlayerRow
 extends PanelContainer
 
@@ -8,8 +8,6 @@ const FACE_SIZE := 96.0
 
 ## Turn position of this player, from 0
 var index := 0
-## Chosen route id
-var route_id := ""
 ## Chosen start place id
 var start_id := ""
 
@@ -21,7 +19,7 @@ var _face: FaceIcon
 
 
 ## Builds the row for the player at this turn position
-func setup(p_index: int, route_names: Dictionary[String, String], starts: Array[StartPlace], photos: Array[String]) -> void:
+func setup(p_index: int, starts: Array[StartPlace], photos: Array[String]) -> void:
 	index = p_index
 	_photos = photos
 	_photo = index if index < photos.size() else -1
@@ -52,15 +50,12 @@ func setup(p_index: int, route_names: Dictionary[String, String], starts: Array[
 	_name_edit.text_changed.connect(func(_text: String) -> void: _show_face())
 	top.add_child(_name_edit)
 
-	box.add_child(_choice_row(route_names, func(id: String) -> void: route_id = id))
-	route_id = route_names.keys()[index % route_names.size()] if not route_names.is_empty() else ""
-	_press(box.get_child(1), route_id)
 	var start_choice: Dictionary[String, String] = {}
 	for place in starts:
 		start_choice[place.id] = place.name
 	box.add_child(_choice_row(start_choice, func(id: String) -> void: start_id = id))
 	start_id = starts[0].id if not starts.is_empty() else ""
-	_press(box.get_child(2), start_id)
+	_press(box.get_child(1), start_id)
 	_show_face()
 
 
@@ -83,15 +78,13 @@ func next_face() -> void:
 	_show_face()
 
 
-## The player as chosen, on the board of their route
-func to_player(boards: Dictionary[String, Board]) -> Player:
+## The player as chosen, without a route yet
+func to_player() -> Player:
 	var player := Player.new()
 	player.name = player_name()
 	player.face = face_path()
 	player.color = Faces.color(index)
 	player.start_id = start_id
-	if boards.has(route_id):
-		player.take_route(boards[route_id])
 	return player
 
 

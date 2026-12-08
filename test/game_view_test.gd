@@ -96,3 +96,52 @@ func test_reaching_the_house_shows_the_winner() -> void:
 	assert_str((game.get_node("%WinLabel") as Label).text).is_equal("¡Ganó P0!")
 	game.roll()
 	assert_int(race.players[1].tile).is_equal(0)
+
+
+func _open_race(count: int) -> Match:
+	var players: Array[Player] = []
+	for i in count:
+		var player := Player.new()
+		player.name = "P%d" % i
+		player.color = Faces.color(i)
+		players.append(player)
+	return Match.create(players, CatchUp.new(), null, BoardBuilder.load_boards())
+
+
+func test_the_fork_asks_for_a_route_then_passes_the_phone() -> void:
+	var race := _open_race(2)
+	var fork := race.players[0].board.fork_tile().index
+	race.players[0].tile = fork - 2
+	var game := _game(race)
+	game.show_turn(race.move_current(5))
+	game.finish_move()
+	assert_bool((game.get_node("%ForkPanel") as Control).visible).is_true()
+	assert_bool((game.get_node("%TurnPanel") as Control).visible).is_false()
+	assert_str((game.get_node("%ForkSaid") as Label).text).contains("Hudson")
+	var options := game.get_node("%ForkOptions").get_children()
+	assert_int(options.size()).is_equal(2)
+	assert_str((options[1] as Button).text).starts_with("Ruta 11: ")
+	assert_str((options[1] as Button).text).contains("Pipinas")
+	# No rolling until a route is picked
+	game.roll()
+	assert_int(race.current).is_equal(0)
+	(options[1] as Button).pressed.emit()
+	assert_bool((game.get_node("%ForkPanel") as Control).visible).is_false()
+	assert_bool((game.get_node("%TurnPanel") as Control).visible).is_true()
+	assert_str(race.players[0].route_id).is_equal("ruta11")
+	assert_str((game.get_node("%Said") as Label).text).is_equal("P0 sigue por la Ruta 11.")
+	assert_str((game.get_node("%TurnLabel") as Label).text).is_equal("Le toca a P1")
+
+
+func test_the_train_shows_cancelled_at_the_fork() -> void:
+	var game := _game(_open_race(1))
+	assert_bool((game.get_node("%Train") as Control).visible).is_true()
+	assert_str((game.get_node("%TrainName") as Label).text).contains("Tren")
+	assert_str((game.get_node("%TrainDates") as Label).text).is_equal("Suspendido el 1/4/2025, cancelado el 6/4/2026")
+	assert_str((game.get_node("%Stamp") as Label).text).is_equal("CANCELADO")
+
+
+func test_route_option_counts_the_tiles_from_the_fork() -> void:
+	var board := BoardBuilder.load_board("ruta2")
+	var left := board.size() - 1 - board.fork_tile().index
+	assert_str(GameView.route_option_text(board)).starts_with("Ruta 2: %d casilleros hasta la casa\n" % left)

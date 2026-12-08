@@ -7,12 +7,12 @@ func _setup() -> SetupView:
 	return view
 
 
-func test_starts_with_two_players_on_different_routes() -> void:
+func test_starts_with_two_players_without_a_route() -> void:
 	var view := _setup()
 	assert_int(view.player_count()).is_equal(2)
 	var players := view.chosen_players()
-	assert_str(players[0].board.route.id).is_equal("ruta2")
-	assert_str(players[1].board.route.id).is_equal("ruta11")
+	assert_bool(players[0].has_route()).is_false()
+	assert_bool(players[1].has_route()).is_false()
 	assert_str(players[0].name).is_equal("Jugador 1")
 	assert_str(players[0].start_id).is_equal("martinez")
 	assert_that(players[0].color).is_not_equal(players[1].color)
@@ -32,17 +32,26 @@ func test_fewer_players_keep_the_first_choices() -> void:
 	var view := _setup()
 	view.set_player_count(4)
 	var first := view.get_node("%Rows").get_child(0) as PlayerRow
-	first.route_id = "ruta11"
+	first.start_id = "san_isidro"
 	view.set_player_count(3)
-	assert_str(view.chosen_players()[0].board.route.id).is_equal("ruta11")
+	assert_str(view.chosen_players()[0].start_id).is_equal("san_isidro")
 
 
-func test_the_train_shows_cancelled_with_its_dates() -> void:
+func test_the_mode_picks_the_boards_of_the_race() -> void:
 	var view := _setup()
-	assert_bool((view.get_node("%Train") as Control).visible).is_true()
-	assert_str((view.get_node("%TrainName") as Label).text).contains("Tren")
-	assert_str((view.get_node("%TrainDates") as Label).text).is_equal("Suspendido el 1/4/2025, cancelado el 6/4/2026")
-	assert_str((view.get_node("%Stamp") as Label).text).is_equal("CANCELADO")
+	assert_str(view.mode).is_equal(BoardBuilder.FULL)
+	var race := view.make_race()
+	assert_int(race.boards["ruta2"].size()).is_equal(80)
+	assert_int(race.boards["ruta11"].size()).is_equal(92)
+	assert_str(race.players[0].board.route.id).is_equal("ruta2")
+	view.set_mode(BoardBuilder.QUICK)
+	var pressed := 0
+	for button: Node in view.get_node("%Modes").get_children():
+		if (button as Button).button_pressed:
+			pressed += 1
+			assert_str(button.get_meta("mode") as String).is_equal(BoardBuilder.QUICK)
+	assert_int(pressed).is_equal(1)
+	assert_int(view.make_race().boards["ruta2"].size()).is_equal(40)
 
 
 func test_start_places_come_from_content() -> void:

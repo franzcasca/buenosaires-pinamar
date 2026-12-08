@@ -1,6 +1,7 @@
-## Who plays: 1 to 4 players, each with a name, a face, a route and a start
-## place. The train shows up greyed out with its cancelled stamp. "Arrancar"
-## leaves the race in Match.next and opens the departure.
+## Who plays: 1 to 4 players, each with a name, a face and a start place,
+## and the game mode for everyone (the full trip or the quick game). The
+## route is picked later, at the fork. "Arrancar" leaves the race in
+## Match.next and opens the departure.
 class_name SetupView
 extends Control
 
@@ -8,33 +9,30 @@ extends Control
 const MAIN_SCENE := "res://game/main.tscn"
 ## Scene of the departure, before the race
 const DEPARTURE_SCENE := "res://game/play/departure_view.tscn"
-## Train route file, shown but not playable
-const TRAIN_PATH := "res://content/routes/tren.json"
 ## Fewest and most players
 const MIN_PLAYERS := 1
 const MAX_PLAYERS := 4
+## Text of each game mode button
+const MODE_NAMES: Dictionary[String, String] = {
+	BoardBuilder.FULL: "Viaje completo",
+	BoardBuilder.QUICK: "Juego rápido",
+}
 
-## Board of each route, by id
-var boards: Dictionary[String, Board] = {}
+## Chosen game mode, one of BoardBuilder.MODES
+var mode := BoardBuilder.FULL
 
-var _route_names: Dictionary[String, String] = {}
 var _starts: Array[StartPlace] = []
 var _photos: Array[String] = []
 
 
 func _ready() -> void:
-	for route_id in BoardBuilder.route_ids():
-		var board := BoardBuilder.load_board(route_id)
-		if board != null:
-			boards[route_id] = board
-			_route_names[route_id] = board.route.name
 	_starts = StartPlace.load_all()
 	_photos = Faces.photos()
 	(%Less as Button).pressed.connect(func() -> void: set_player_count(player_count() - 1))
 	(%More as Button).pressed.connect(func() -> void: set_player_count(player_count() + 1))
 	(%Back as Button).pressed.connect(func() -> void: get_tree().change_scene_to_file(MAIN_SCENE))
 	(%Start as Button).pressed.connect(_on_start_pressed)
-	_show_train()
+	_build_modes()
 	set_player_count(2)
 
 
@@ -54,48 +52,57 @@ func set_player_count(count: int) -> void:
 	while rows.get_child_count() < count:
 		var row := PlayerRow.new()
 		rows.add_child(row)
-		row.setup(rows.get_child_count() - 1, _route_names, _starts, _photos)
+		row.setup(rows.get_child_count() - 1, _starts, _photos)
 	(%Count as Label).text = str(count)
 	(%Less as Button).disabled = count <= MIN_PLAYERS
 	(%More as Button).disabled = count >= MAX_PLAYERS
+
+
+## Picks a game mode and presses its button
+func set_mode(p_mode: String) -> void:
+	if p_mode not in BoardBuilder.MODES:
+		return
+	mode = p_mode
+	for button: Node in %Modes.get_children():
+		(button as Button).set_pressed_no_signal(button.get_meta("mode", "") == mode)
 
 
 ## The players as chosen, in turn order
 func chosen_players() -> Array[Player]:
 	var players: Array[Player] = []
 	for row: Node in %Rows.get_children():
-		players.append((row as PlayerRow).to_player(boards))
+		players.append((row as PlayerRow).to_player())
 	return players
 
 
-## Day/month/year of an ISO date, like 1/4/2025
-static func short_date(iso: String) -> String:
-	var parts := iso.split("-")
-	if parts.size() != 3:
-		return iso
-	return "%d/%d/%s" % [int(parts[2]), int(parts[1]), parts[0]]
+## The race as chosen: the players and the boards of the mode, or null (and
+## reported) when the boards don't load
+func make_race() -> Match:
+	var boards := BoardBuilder.load_boards(InventedStops.DIRS, mode)
+	if boards.is_empty():
+		push_error("No boards for the race")
+		return null
+	return Match.create(chosen_players(), null, null, boards)
 
 
-func _show_train() -> void:
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(TRAIN_PATH))
-	if not data is Dictionary:
-		%Train.visible = false
-		return
-	var train := data as Dictionary
-	(%TrainName as Label).text = str(train.get("name", "Tren"))
-	var dates: Variant = train.get("dates", {})
-	if dates is Dictionary:
-		(%TrainDates as Label).text = "Suspendido el %s, cancelado el %s" % [
-			short_date(str((dates as Dictionary).get("suspended_from", ""))),
-			short_date(str((dates as Dictionary).get("cancellation_reported", ""))),
-		]
+func _build_modes() -> void:
+	var group := ButtonGroup.new()
+	for id: String in BoardBuilder.MODES:
+		var button := Button.new()
+		button.text = MODE_NAMES.get(id, id)
+		button.toggle_mode = true
+		button.button_group = group
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size.y = 64
+		button.set_meta("mode", id)
+		button.pressed.connect(set_mode.bind(id))
+		%Modes.add_child(button)
+	set_mode(mode)
 
 
 func _on_start_pressed() -> void:
-	var players := chosen_players()
-	for player in players:
-		if player.board == null:
-			push_error("No board for a player's route")
-			return
-	Match.next = Match.create(players)
+	var race := make_race()
+	if race == null:
+		return
+	Match.next = race
 	get_tree().change_scene_to_file(DEPARTURE_SCENE)

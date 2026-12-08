@@ -1,5 +1,5 @@
 {
-	"note": "El tablero: un tronco desde Zona Norte hasta la bifurcación de Hudson ('trunk'), los dos caminos ('routes': Ruta 2 y Ruta 11, de Hudson hasta Esquina de Crotto) y el final compartido hasta la casa ('tail'). Cada lista trae, en orden, las paradas reales de content/routes/<ruta>.json que tienen casillero propio. 'fill': cuántos casilleros de relleno (camino sin nombre) van antes de esa parada; 'fill_after' de cada ruta: los que van entre su última parada y Esquina de Crotto. El relleno es para el 'Viaje completo'; el 'Juego rápido' usa esa cantidad por 'quick_fill', redondeada. 'type': start (salida), finish (la casa), road (camino con nombre), stop (parada con ruleta), mandatory_stop (parada obligatoria) o fork (la bifurcación, donde se elige ruta). Las paradas llevan 'wheel', la ruleta que giran: bathroom, fuel, photo, grill, toll, atalaya o pipinas. 'name' es opcional y reemplaza el nombre de la ruta. Los casilleros de relleno que caen en un tramo de ripio pasan a ser ripio solos.",
+	"note": "El tablero: un tronco desde Zona Norte hasta la bifurcación de Hudson ('trunk'), los dos caminos ('routes': Ruta 2 y Ruta 11, de Hudson hasta Esquina de Crotto) y el final compartido hasta la casa ('tail'). Cada ruta trae una 'description', que se ve al elegirla en la bifurcación. Cada lista trae, en orden, las paradas reales de content/routes/<ruta>.json que tienen casillero propio. 'fill': cuántos casilleros de relleno (camino sin nombre) van antes de esa parada; 'fill_after' de cada ruta: los que van entre su última parada y Esquina de Crotto. El relleno es para el 'Viaje completo'; el 'Juego rápido' usa esa cantidad por 'quick_fill', redondeada. 'type': start (salida), finish (la casa), road (camino con nombre), stop (parada con ruleta), mandatory_stop (parada obligatoria) o fork (la bifurcación, donde se elige ruta). Las paradas llevan 'wheel', la ruleta que giran: bathroom, fuel, photo, grill, toll, atalaya o pipinas. 'name' es opcional y reemplaza el nombre de la ruta. Los casilleros de relleno que caen en un tramo de ripio pasan a ser ripio solos.",
 	"quick_fill": 0.34,
 	"trunk": [
 		{"stop": "martinez", "type": "start", "name": "Zona Norte"},
@@ -10,6 +10,7 @@
 	],
 	"routes": {
 		"ruta2": {
+			"description": "Más corta, pero se atasca más. Parada obligatoria en Atalaya.",
 			"stops": [
 				{"stop": "rotonda_gutierrez", "type": "road", "fill": 2},
 				{"stop": "peaje_samborombon", "type": "stop", "wheel": "toll", "fill": 6},
@@ -22,6 +23,7 @@
 			"fill_after": 6
 		},
 		"ruta11": {
+			"description": "Más larga y con ripio, pero se atasca menos. Parada obligatoria en Pipinas.",
 			"stops": [
 				{"stop": "city_bell", "type": "road", "fill": 2},
 				{"stop": "la_plata", "type": "stop", "wheel": "fuel", "fill": 2},

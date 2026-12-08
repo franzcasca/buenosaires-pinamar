@@ -6,6 +6,8 @@ extends RefCounted
 var route: RoutePath
 ## Tiles in playing order
 var tiles: Array[BoardTile] = []
+## What the route is like, shown when picking it at the fork
+var description: String
 
 
 ## Number of tiles

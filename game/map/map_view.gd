@@ -126,6 +126,8 @@ func fit_all(glide: bool = false) -> void:
 	# The trip's center goes to the center of the free area
 	var center := layout.bounds.get_center() - (fit_area(screen, bottom_space).get_center() - screen / 2.0) / zoom
 	camera.stop_following()
+	# A taller panel at the bottom may need to see the trip from farther
+	camera.min_zoom = minf(camera.min_zoom, zoom * 0.8)
 	if glide:
 		camera.glide_to(center, zoom)
 	else:

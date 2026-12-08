@@ -3,29 +3,6 @@
 [ext_resource type="Script" path="res://game/play/setup_view.gd" id="1_setup"]
 [ext_resource type="Theme" path="res://game/ui/theme.tres" id="2_theme"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_train"]
-bg_color = Color(0.85, 0.82, 0.76, 1)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
-content_margin_left = 16.0
-content_margin_top = 12.0
-content_margin_right = 16.0
-content_margin_bottom = 12.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBox_stamp"]
-bg_color = Color(1, 1, 1, 0)
-border_width_left = 4
-border_width_top = 4
-border_width_right = 4
-border_width_bottom = 4
-border_color = Color(0.78, 0.15, 0.15, 0.9)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-
 [node name="SetupView" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -99,6 +76,19 @@ custom_minimum_size = Vector2(72, 72)
 layout_mode = 2
 text = "+"
 
+[node name="Modes" type="HBoxContainer" parent="Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ForkNote" type="Label" parent="Margin/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.3, 0.3, 1)
+theme_override_font_sizes/font_size = 20
+text = "La ruta se elige en el camino, en Hudson."
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="Scroll" type="ScrollContainer" parent="Margin/Column"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -109,59 +99,6 @@ unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 16
-
-[node name="Train" type="PanelContainer" parent="Margin/Column"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBox_train")
-
-[node name="TrainRow" type="HBoxContainer" parent="Margin/Column/Train"]
-layout_mode = 2
-
-[node name="TrainText" type="VBoxContainer" parent="Margin/Column/Train/TrainRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-
-[node name="TrainName" type="Label" parent="Margin/Column/Train/TrainRow/TrainText"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
-text = "Tren"
-autowrap_mode = 3
-
-[node name="TrainDates" type="Label" parent="Margin/Column/Train/TrainRow/TrainText"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
-theme_override_font_sizes/font_size = 20
-autowrap_mode = 3
-
-[node name="TrainNote" type="Label" parent="Margin/Column/Train/TrainRow/TrainText"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
-theme_override_font_sizes/font_size = 20
-text = "No se puede elegir."
-
-[node name="StampHolder" type="Control" parent="Margin/Column/Train/TrainRow"]
-custom_minimum_size = Vector2(200, 90)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Stamp" type="Label" parent="Margin/Column/Train/TrainRow/StampHolder"]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 10.0
-offset_top = 15.0
-offset_right = 190.0
-offset_bottom = 75.0
-rotation = -0.26
-pivot_offset = Vector2(90, 30)
-theme_override_colors/font_color = Color(0.78, 0.15, 0.15, 0.9)
-theme_override_font_sizes/font_size = 30
-theme_override_styles/normal = SubResource("StyleBox_stamp")
-text = "CANCELADO"
-horizontal_alignment = 1
-vertical_alignment = 1
 
 [node name="Buttons" type="HBoxContainer" parent="Margin/Column"]
 layout_mode = 2

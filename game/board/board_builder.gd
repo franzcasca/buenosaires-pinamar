@@ -86,6 +86,7 @@ static func build(layout: Dictionary, routes: Array[RoutePath], invented: Dictio
 			anchor.region = route.region_at_km(anchor.km)
 			extra.append(anchor)
 		var board := _lay(route, stops, extra, factor)
+		board.description = str(((layout.get("routes", {}) as Dictionary).get(route.id, {}) as Dictionary).get("description", ""))
 		var problem := _check(board)
 		if not problem.is_empty():
 			push_error("Route '%s' board: %s" % [route.id, problem])
