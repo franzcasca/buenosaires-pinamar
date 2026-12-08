@@ -4,6 +4,10 @@ extends RefCounted
 
 ## Name shown on the turn sign
 var name: String
+## Id of who they are in content/personajes.json, empty without one
+var character_id := ""
+## Who rides with them; they only show in texts and faces
+var companions: Array[Character] = []
 ## Path of their face photo, empty to use the color
 var face: String
 ## Token color, also behind the photo

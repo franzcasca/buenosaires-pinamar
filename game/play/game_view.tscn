@@ -176,6 +176,12 @@ theme_override_font_sizes/font_size = 22
 text = "En el peaje: necesita 3 o más para pasar"
 autowrap_mode = 3
 
+[node name="CompanionRow" type="HBoxContainer" parent="Ui/Root/TurnPanel/Column/Who/WhoText"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
 [node name="RollButton" type="Button" parent="Ui/Root/TurnPanel/Column"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 88)

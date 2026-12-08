@@ -223,3 +223,19 @@ func test_paying_the_toll_rolls_again_and_moves() -> void:
 	game.finish_move()
 	assert_int(game.tokens[0].tile).is_equal(toll + 2)
 	assert_str((game.get_node("%Said") as Label).text).starts_with("P0 pagó el peaje con un 5 y sacó 2")
+
+
+func test_the_turn_sign_shows_who_rides_along() -> void:
+	var race := _race(["ruta2", "ruta11"])
+	var family := Characters.load_file(Characters.PATH)
+	race.players[0].companions.append(Characters.find(family, "tomi"))
+	race.players[0].companions.append(Characters.find(family, "nora"))
+	var game := _game(race)
+	var row := game.get_node("%CompanionRow")
+	assert_bool((row as Control).visible).is_true()
+	# Two faces and the names
+	assert_int(row.get_child_count()).is_equal(3)
+	assert_str((row.get_child(2) as Label).text).is_equal("con Tomi y Nora")
+	game.show_turn(race.move_current(2))
+	game.finish_move()
+	assert_bool((row as Control).visible).is_false()

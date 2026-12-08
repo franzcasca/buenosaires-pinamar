@@ -21,11 +21,13 @@ const SHOW_ROLL_TIME := 0.4
 ## Screen pixels between cars sharing a tile
 const SPREAD := 16.0
 ## Screen pixels the turn panel takes at the bottom
-const PANEL_HEIGHT := 300.0
+const PANEL_HEIGHT := 340.0
 ## Screen pixels the fork panel takes at the bottom
 const FORK_PANEL_HEIGHT := 580.0
 ## Side of the winner's face; smaller for a tie
 const WIN_FACE_SIZE := 220.0
+## Side of a companion's face on the turn sign
+const COMPANION_FACE_SIZE := 36.0
 ## Train route file, shown at the fork but not playable
 const TRAIN_PATH := "res://content/routes/tren.json"
 
@@ -255,6 +257,7 @@ func _show_sign(said: String) -> void:
 		var tile := player.board.tiles[player.tile]
 		toll.text = "En el %s: necesita %d o más para pasar" % [tile.name, tile.pay]
 	(%RollButton as Button).text = "Tirar para pagar" if toll.visible else "Tirar el dado"
+	_show_companions(player)
 	var face := %TurnFace as FaceIcon
 	face.color = player.color
 	face.photo = Faces.texture(player.face)
@@ -263,6 +266,33 @@ func _show_sign(said: String) -> void:
 	var token := tokens[race.current]
 	%Tokens.move_child(token, -1)
 	camera().glide_to(token_base(token, token.tile), maxf(camera().zoom.x, map.style.mid_zoom * 1.5))
+
+
+## Who rides with this player, small faces and their names, under the turn
+## sign; hidden when they travel alone
+func _show_companions(player: Player) -> void:
+	var row := %CompanionRow
+	for child: Node in row.get_children():
+		row.remove_child(child)
+		child.queue_free()
+	row.visible = not player.companions.is_empty()
+	var names: Array[String] = []
+	for companion in player.companions:
+		names.append(companion.name)
+		var face := FaceIcon.new()
+		face.custom_minimum_size = Vector2(COMPANION_FACE_SIZE, COMPANION_FACE_SIZE)
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		face.color = player.color
+		face.photo = Faces.texture(companion.face_path())
+		face.letter = companion.name.left(1).to_upper()
+		row.add_child(face)
+	var label := Label.new()
+	label.text = "con %s" % and_list(names)
+	label.add_theme_font_size_override("font_size", 20)
+	label.add_theme_color_override("font_color", Color(0.3, 0.3, 0.3))
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	row.add_child(label)
 
 
 ## The end of the race: the face and name of whoever reached the house, or
