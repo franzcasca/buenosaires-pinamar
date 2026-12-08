@@ -525,3 +525,9 @@ func test_back_asks_before_leaving_the_race() -> void:
 	assert_bool(panel.visible).is_true()
 	(game.map.get_node("GoBack") as GoBack).notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	assert_bool(panel.visible).is_false()
+
+
+func test_the_end_says_how_long_it_lasted() -> void:
+	assert_str(GameView.stats_text(38, 24, 7)).is_equal("Duró 38 minutos y 24 rondas. El primero cambió 7 veces.")
+	assert_str(GameView.stats_text(1, 1, 1)).is_equal("Duró 1 minuto y 1 ronda. El primero cambió 1 vez.")
+	assert_str(GameView.stats_text(0, 3, 0)).is_equal("Duró menos de un minuto y 3 rondas. El primero no cambió nunca.")

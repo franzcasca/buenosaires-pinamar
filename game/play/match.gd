@@ -58,8 +58,14 @@ var urge_relief: Array[String] = ["baño"]
 var relief_turns := 8
 ## Whether the current player already played a hand card this turn
 var played := false
+## Rounds started so far (the first is 1): at the end, how many it lasted
+var rounds := 1
+## Times the first car changed, counted at the end of each round
+var lead_changes := 0
 
 var _over := false
+## Who was first at the end of the last round, or -1 while tied
+var _leader := -1
 
 
 ## A race for these players, all at the start, with the rules of content/.
@@ -566,9 +572,11 @@ func _pass_turn() -> void:
 		current += 1
 		if current >= players.size():
 			current = 0
+			_check_leader()
 			if not winners.is_empty():
 				_over = true
 				return
+			rounds += 1
 		if current in winners:
 			continue
 		if players[current].urge != null:
@@ -579,3 +587,21 @@ func _pass_turn() -> void:
 			skipped.append(current)
 			continue
 		return
+
+
+## At the end of a round: counts a change if someone else is now first on
+## their own. A tie for first keeps the last one.
+func _check_leader() -> void:
+	var left := trip_left()
+	var best := 0
+	for i in left.size():
+		if left[i] < left[best]:
+			best = i
+	for i in left.size():
+		if i != best and is_equal_approx(left[i], left[best]):
+			return
+	if best == _leader:
+		return
+	if _leader >= 0:
+		lead_changes += 1
+	_leader = best

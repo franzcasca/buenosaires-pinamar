@@ -67,9 +67,13 @@ var _sign_key := Vector2i(-1, -1)
 var _sign := ""
 ## The hand card shown big, or null
 var _hand_card: HandCard
+## When the race started on this screen (Time.get_ticks_msec), to say how long
+## it lasted
+var _started_msec := 0
 
 
 func _ready() -> void:
+	_started_msec = Time.get_ticks_msec()
 	race = Match.next if Match.next != null else demo_match()
 	Match.next = null
 	_starts = StartPlace.load_all()
@@ -767,6 +771,21 @@ func _show_winners() -> void:
 	else:
 		(%WinLabel as Label).text = "¡Empate!"
 		(%Arrived as Label).text = "%s llegaron a la casa en la misma ronda." % and_list(names)
+	var minutes := roundi((Time.get_ticks_msec() - _started_msec) / 60000.0)
+	(%Stats as Label).text = stats_text(minutes, race.rounds, race.lead_changes)
+
+
+## How long the race lasted and how often the first car changed, to write
+## down after a match and tune the rules
+static func stats_text(minutes: int, rounds: int, changes: int) -> String:
+	var lasted := "menos de un minuto" if minutes < 1 else ("1 minuto" if minutes == 1 else "%d minutos" % minutes)
+	var round_text := "1 ronda" if rounds == 1 else "%d rondas" % rounds
+	var change_text := "El primero no cambió nunca."
+	if changes == 1:
+		change_text = "El primero cambió 1 vez."
+	elif changes > 1:
+		change_text = "El primero cambió %d veces." % changes
+	return "Duró %s y %s. %s" % [lasted, round_text, change_text]
 
 
 ## Puts every car on its tile, spreading the ones that share a spot

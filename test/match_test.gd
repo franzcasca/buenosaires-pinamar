@@ -318,3 +318,17 @@ func test_a_seeded_race_with_tolls_ends() -> void:
 		turns += 1
 	assert_bool(race.is_over()).is_true()
 	assert_int(stuck).is_greater(0)
+
+
+func test_counts_rounds_and_changes_of_the_first() -> void:
+	var race := _race(["ruta2", "ruta2"])
+	assert_int(race.rounds).is_equal(1)
+	var tiles: Array[Vector2i] = [Vector2i(5, 0), Vector2i(5, 8), Vector2i(8, 8), Vector2i(10, 8)]
+	var changes: Array[int] = [0, 1, 1, 2]
+	for round_index in tiles.size():
+		race.players[0].tile = tiles[round_index].x
+		race.players[1].tile = tiles[round_index].y
+		race.move_current(0)
+		race.move_current(0)
+		assert_int(race.rounds).is_equal(round_index + 2)
+		assert_int(race.lead_changes).is_equal(changes[round_index])

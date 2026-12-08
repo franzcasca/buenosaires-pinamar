@@ -315,7 +315,10 @@ juegos de karts con los objetos que reparten según el puesto.
 
 Gana el primero que llega a la casa. Los que le siguen en esa ronda juegan
 su turno igual, y si alguno también llega, empata. La partida termina al
-cerrar la ronda y el cartel final muestra a todos los ganadores.
+cerrar la ronda y el cartel final muestra a todos los ganadores. Abajo dice
+cuánto duró, cuántas rondas hubo y cuántas veces cambió el primero (contado
+al final de cada ronda; un empate adelante no cuenta), para anotarlo y
+ajustar el equilibrio.
 
 ## Equilibrio
 
