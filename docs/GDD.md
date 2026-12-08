@@ -159,6 +159,21 @@ Máximo 3 en la mano. Se ganan en casilleros de suerte y en la ruleta.
 - **Contra otro:** "Pinchadura" (pierde un turno), "Hay que parar a hacer
   pis" (lo manda a la ruleta de la parada más cercana), "Tránsito atascado".
 
+## Situaciones de la familia
+
+Planeado, sin contenido todavía. Son patrones que salen de viajes reales;
+cada uno se llena después con casos concretos, como datos.
+
+- **El encargo:** alguien de la familia pide que le traigan algo de un lugar
+  puntual del camino (aire embotellado, arena de cierta playa). Para
+  cumplirlo hay que frenar ahí: una parada más, que cuesta pasos o turnos.
+  Qué se gana al cumplirlo o qué pasa si no, queda por decidir.
+- **"¿Me llevás esto?":** cada viaje se aprovecha para llevar y traer
+  cosas, y se ha llevado de todo (ropa, bolsos de libros, regalos, un
+  gimnasio con pesas). Alguien le pide al conductor que le lleve algo hasta
+  el destino, a veces ridículo. Aceptarlo ocupa lugar en el auto y trae
+  consecuencias, buenas o malas, según lo que sea.
+
 ## Contenido editable
 
 Las tarjetas de salida, las cartas, las listas de la ruleta y las paradas son

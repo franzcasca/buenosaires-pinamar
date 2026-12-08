@@ -49,6 +49,15 @@ relaciones) está en `content/private/personajes.json`, fuera del repo.
 - [ ] Caras reales desde `content/private/caras/` (cuando estén las fotos)
 - [ ] Acompañantes: hasta 4 por auto, de la misma lista
 
+## Situaciones de la familia
+
+Ver "Situaciones de la familia" en el GDD. El contenido concreto lo define
+Fran más adelante.
+
+- [ ] El encargo: traer algo de un lugar puntual, lo que obliga a frenar ahí
+- [ ] "¿Me llevás esto?": cosas que ocupan lugar en el auto, con consecuencias buenas o malas
+- [ ] Decidir premios y castigos, y cómo se cruzan con acompañantes y lugar en el auto
+
 ## Más adelante
 
 Sin fecha, ver "Más adelante" en el GDD: perseguidor, banquina, trivia, clima,
