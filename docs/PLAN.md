@@ -10,7 +10,7 @@ verde).
 - [x] gdUnit4 6.2.2, smoke test y `tools/verify.ps1`
 - [x] `AGENTS.md`, `CLAUDE.md`, este plan, `GDD.md`, `research.md`
 - [x] CI en GitHub Actions: tests y smoke test
-- [x] Primer push a `franzcasca/buenosaires-pinamar`
+- [ ] Primer push a `franzcasca/buenosaires-pinamar` (desde GitHub Desktop)
 - [ ] Decidir si el repo pasa a privado (hoy es público: ver `AGENTS.md`)
 
 ## Fase 1. Investigación del recorrido

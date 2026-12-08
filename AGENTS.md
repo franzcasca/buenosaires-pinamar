@@ -1,4 +1,4 @@
-# Buenos Aires - Pinamar
+# buenosaires-pinamar
 
 Juego de tablero digital en Godot 4.7 (solo GDScript), competitivo, de 1 a 4
 jugadores por turnos en un mismo celular. Cada familia viaja entre Zona Norte

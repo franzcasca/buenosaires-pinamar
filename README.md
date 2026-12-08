@@ -1,4 +1,4 @@
-# Buenos Aires - Pinamar
+# buenosaires-pinamar
 
 Un juego de tablero digital para jugar en familia, en un mismo celular, de 1 a
 4 jugadores. Cada uno viaja entre Zona Norte y Pinamar por la Ruta 2 o por la
