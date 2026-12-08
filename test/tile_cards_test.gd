@@ -97,13 +97,17 @@ func test_a_card_gives_money_with_a_companion_name() -> void:
 	var turn := race.move_current(1)
 	assert_str(turn.gained.name).is_equal("Plata de Tomi")
 	assert_array(race.players[0].hand).is_equal([turn.gained])
-	# With a full hand the card is left
+	# With a full hand the player drops one
 	for i in 2:
 		race.players[0].hand.append(race.cards.hand["shortcut"])
 	race.players[0].tile = luck - 1
 	turn = race.move_current(1)
 	assert_bool(turn.hand_full).is_true()
-	assert_int(race.players[0].hand.size()).is_equal(Player.HAND_SIZE)
+	assert_bool(race.must_drop(0)).is_true()
+	assert_int(race.players[0].hand.size()).is_equal(Player.HAND_SIZE + 1)
+	assert_bool(race.drop_card(0, turn.gained)).is_true()
+	assert_bool(race.must_drop(0)).is_false()
+	assert_bool(race.drop_card(0, turn.gained)).is_false()
 
 
 func test_the_jam_card_only_for_who_left_in_a_jam_near_town() -> void:

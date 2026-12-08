@@ -160,9 +160,11 @@ static func load_gravel_change(path: String = CatchUp.RULES_PATH) -> int:
 
 ## Rolls for the current player and moves them, with the change of their
 ## traffic; the car always moves at least one tile. At a toll it first rolls
-## to pay, and moves only if it pays. Nothing happens while the player at the
-## fork has not picked a route.
-func take_turn() -> MatchTurn:
+## to pay, and moves only if it pays (and when it can't, says why). money, a
+## card of the player's hand that pays a toll, pays it without rolling and
+## is used up. Nothing happens while the player at the fork has not picked a
+## route.
+func take_turn(money: HandCard = null) -> MatchTurn:
 	if awaiting_route():
 		push_warning("Pick a route at the fork before rolling")
 		var none := MatchTurn.new()
@@ -172,15 +174,23 @@ func take_turn() -> MatchTurn:
 	var tilt := catch_up.tilt(current, trip_left())
 	var pay := 0
 	var paid_with := 0
+	if money != null and not can_pay_with(money):
+		push_warning("Card '%s' can't pay here" % money.name)
+		money = null
 	if at_toll():
 		var player := current_player()
 		pay = player.board.tiles[player.tile].pay
-		paid_with = catch_up.roll(rng, tilt)
-		if paid_with < pay:
+		if money != null:
+			player.hand.erase(money)
+		else:
+			paid_with = catch_up.roll(rng, tilt)
+		if money == null and paid_with < pay:
 			var stuck := MatchTurn.new()
 			stuck.player = current
 			stuck.toll_pay = pay
 			stuck.toll_roll = paid_with
+			if cards != null:
+				stuck.toll_fail = cards.toll_fail(rng)
 			_pass_turn()
 			return stuck
 	var face := catch_up.roll(rng, tilt)
@@ -194,7 +204,39 @@ func take_turn() -> MatchTurn:
 	turn.gravel = gravel
 	turn.toll_pay = pay
 	turn.toll_roll = paid_with
+	turn.toll_card = money
 	return turn
+
+
+## The first card of the current player's hand that pays the toll their car
+## is at, or null
+func toll_money() -> HandCard:
+	if not at_toll():
+		return null
+	for card in current_player().hand:
+		if card.effect == HandCard.PAY_TOLL:
+			return card
+	return null
+
+
+## Whether this card of the current player's hand pays the toll their car is
+## at
+func can_pay_with(card: HandCard) -> bool:
+	return at_toll() and card.effect == HandCard.PAY_TOLL and card in current_player().hand
+
+
+## Whether a player has more cards than fit in a hand and has to drop one
+func must_drop(who: int) -> bool:
+	return players[who].hand.size() > Player.HAND_SIZE
+
+
+## Drops a card from a player's hand. False (and nothing changes) when the
+## card is not in it.
+func drop_card(who: int, card: HandCard) -> bool:
+	if not card in players[who].hand:
+		return false
+	players[who].hand.erase(card)
+	return true
 
 
 ## Whether the current player can play this card of their hand now, on

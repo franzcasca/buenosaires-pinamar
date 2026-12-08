@@ -43,15 +43,20 @@ var lost_turn: bool
 var guarded: HandCard
 ## Hand card the card gave, or null
 var gained: HandCard
-## Whether the hand was full and the card given was left
+## Whether the card given went over Player.HAND_SIZE: the player whose car
+## it is drops one (Match.drop_card)
 var hand_full: bool
+## Why the toll could not be paid, when stuck_at_toll()
+var toll_fail: String
+## Hand card that paid the toll without rolling, used up; or null
+var toll_card: HandCard
 ## Whether this turn reached the house and won
 var won: bool
 
 
 ## Whether the car started at a toll and could not pay it
 func stuck_at_toll() -> bool:
-	return toll_pay > 0 and toll_roll < toll_pay
+	return toll_pay > 0 and toll_card == null and toll_roll < toll_pay
 
 
 ## Tile where the car ended, after the card moved it; -1 when it did not move

@@ -28,7 +28,7 @@ var board: Board
 var tile := 0
 ## How they left home, or null for normal traffic
 var departure: Departure
-## Cards they keep, up to Player.HAND_SIZE
+## Cards they keep, up to Player.HAND_SIZE (one more until they drop one)
 var hand: Array[HandCard] = []
 ## Turns they still have to skip
 var lost_turns := 0
@@ -60,12 +60,11 @@ func arrived() -> bool:
 	return tile >= board.size() - 1
 
 
-## Keeps a card in the hand; false (and nothing changes) when it is full
+## Keeps a card in the hand; false when that makes one too many and one has
+## to be dropped
 func take_card(card: HandCard) -> bool:
-	if hand.size() >= HAND_SIZE:
-		return false
 	hand.append(card)
-	return true
+	return hand.size() <= HAND_SIZE
 
 
 ## Uses up a held card that guards against losing a turn for this cause,

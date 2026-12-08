@@ -150,3 +150,38 @@ func test_a_shortcut_to_the_house_wins() -> void:
 	assert_bool(turn.won).is_true()
 	assert_array(race.winners).is_equal([0])
 	assert_int(race.current).is_equal(1)
+
+
+func test_money_pays_the_toll_without_rolling() -> void:
+	var race := _race(2)
+	var toll := _first(race, BoardTile.TOLL)
+	race.players[0].tile = toll
+	race.players[0].board.tiles[toll].pay = 7
+	var money := _give(race, 0, "money")
+	assert_object(race.toll_money()).is_same(money)
+	assert_bool(race.can_pay_with(money)).is_true()
+	var turn := race.take_turn(money)
+	assert_object(turn.toll_card).is_same(money)
+	assert_bool(turn.stuck_at_toll()).is_false()
+	assert_int(race.players[0].tile).is_greater(toll)
+	assert_array(race.players[0].hand).is_empty()
+
+
+func test_money_only_pays_at_a_toll() -> void:
+	var race := _race(2)
+	var money := _give(race, 0, "money")
+	assert_object(race.toll_money()).is_null()
+	assert_bool(race.can_pay_with(money)).is_false()
+	race.take_turn(money)
+	assert_array(race.players[0].hand).is_equal([money])
+
+
+func test_a_toll_not_paid_says_why() -> void:
+	var race := _race(2)
+	var toll := _first(race, BoardTile.TOLL)
+	race.players[0].tile = toll
+	race.players[0].board.tiles[toll].pay = 7
+	var turn := race.take_turn()
+	assert_bool(turn.stuck_at_toll()).is_true()
+	assert_array(race.cards.toll_fails).contains([turn.toll_fail])
+	assert_int(race.players[0].tile).is_equal(toll)
