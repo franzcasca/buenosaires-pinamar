@@ -1,0 +1,12 @@
+{
+	"note": "Puntos de partida en Zona Norte. offset_km se suma al km de cada parada de ruta2.json y ruta11.json, medidas desde Martínez. Las dos rutas comparten el tramo hasta el peaje Hudson.",
+	"starts": [
+		{"id": "martinez", "name": "Martínez", "offset_km": 0.0, "pos": [-58.51035, -34.49397], "default": true},
+		{"id": "san_isidro", "name": "San Isidro", "offset_km": 5.1, "pos": [-58.52649, -34.47398]}
+	],
+	"attribution": {
+		"text": "© colaboradores de OpenStreetMap, ODbL 1.0 (openstreetmap.org/copyright). Ruteo con OSRM.",
+		"url": "https://www.openstreetmap.org/copyright",
+		"retrieved": "2026-12-08"
+	}
+}
