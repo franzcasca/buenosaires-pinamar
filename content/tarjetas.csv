@@ -28,3 +28,4 @@ atalaya,La cola de las medialunas da la vuelta a la manzana. Pierde un turno.,ma
 pipinas,En el pueblo les cuentan un atajo. Avanzan 2.,buena,avanzar,2,,,
 pipinas,Estiran las piernas en la plaza. Siguen.,neutra,nada,,,,
 pipinas,El único bar está cerrado y hay que buscar otro. Pierde un turno.,mala,perder_turno,,espera,,
+desgracia,{acompañante} se tomó medio termo de mate y ya pide parar.,mala,ganas,,,,0.4

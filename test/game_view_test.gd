@@ -402,6 +402,7 @@ func test_a_card_against_another_picks_who_by_face() -> void:
 
 func test_who_cant_be_sent_to_a_stop_is_grey() -> void:
 	var race := _hand_race(2)
+	race.cards.hand["pis"] = HandCard.from_entry("pis", {"name": "Hay que parar", "target": "other", "effect": "to_stop"})
 	var pee := _deal(race, 0, "pis")
 	var game := _game(race)
 	game.open_hand(pee)
@@ -458,3 +459,49 @@ func test_a_toll_not_paid_says_why_on_the_sign() -> void:
 	var said := (game.get_node("%Said") as Label).text
 	var why := said.get_slice("o más. ", 1).trim_suffix(" Sigue ahí.")
 	assert_array(race.cards.toll_fails).contains([why])
+
+
+func test_the_urge_shows_first_in_the_hand_and_on_the_sign() -> void:
+	var race := _hand_race(2)
+	race.players[0].urge = race.cards.hand["ganas"].dealt("Ganas de hacer pis de Tomi")
+	_deal(race, 0, "atajo")
+	var game := _game(race)
+	var row := game.get_node("%HandRow") as Control
+	assert_int(row.get_child_count()).is_equal(2)
+	assert_str((row.get_child(0) as Button).text).is_equal("Ganas de hacer pis de Tomi")
+	assert_str((game.get_node("%Traffic") as Label).text).ends_with("Ganas de hacer pis: −1 al dado")
+	var turn := race.move_current(2)
+	turn.roll = 3
+	turn.change = -1
+	turn.urge = -1
+	game.show_turn(turn)
+	game.finish_move()
+	assert_str((game.get_node("%Said") as Label).text).starts_with("P0 sacó 3, −1 por las ganas de hacer pis: avanza 2")
+
+
+func test_a_pit_stop_from_the_big_card() -> void:
+	var race := _hand_race(2)
+	race.players[0].urge = race.cards.hand["ganas"].dealt("Ganas de hacer pis de Tomi")
+	var game := _game(race)
+	game.open_hand(race.players[0].urge)
+	var play := game.get_node("%HandPlay") as Button
+	assert_bool(play.visible).is_true()
+	assert_str(play.text).is_equal("Parada técnica")
+	assert_bool(game.play_hand()).is_true()
+	game.finish_move()
+	assert_str((game.get_node("%Said") as Label).text).starts_with("P0 hace una parada técnica: Ganas de hacer pis de Tomi.")
+	assert_str((game.get_node("%TurnLabel") as Label).text).is_equal("Le toca a P1")
+	assert_object(race.players[0].urge).is_null()
+	assert_int(race.players[0].tile).is_equal(0)
+
+
+func test_the_pee_card_gives_the_other_the_urge() -> void:
+	var race := _hand_race(2)
+	var pee := _deal(race, 0, "pis")
+	var game := _game(race)
+	game.open_hand(pee)
+	assert_bool(game.play_hand(1)).is_true()
+	game.finish_move()
+	assert_str((game.get_node("%Said") as Label).text).starts_with("P0 jugó Hay que parar a hacer pis. A P1 le toca: Ganas de hacer pis de P1.")
+	assert_object(race.players[1].urge).is_not_null()
+	assert_str((game.get_node("%TurnLabel") as Label).text).is_equal("Le toca a P0")

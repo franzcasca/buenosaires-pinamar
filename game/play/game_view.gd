@@ -38,6 +38,8 @@ const FORK_PANEL_HEIGHT := 580.0
 const WIN_FACE_SIZE := 220.0
 ## Side of a companion's face on the turn sign
 const COMPANION_FACE_SIZE := 36.0
+## Tint of the urge to pee among the small cards of the hand
+const URGE_COLOR := Color(1.0, 0.85, 0.3)
 ## Train route file, shown at the fork but not playable
 const TRAIN_PATH := "res://content/routes/tren.json"
 
@@ -147,7 +149,9 @@ func open_hand(card: HandCard) -> void:
 	var note := hand_note(card)
 	(%HandNote as Label).text = note
 	(%HandNote as Label).visible = not note.is_empty()
-	(%HandPlay as Button).visible = card.target == HandCard.SELF and race.can_play(card)
+	var urge := card == race.current_player().urge
+	(%HandPlay as Button).visible = (card.target == HandCard.SELF or urge) and race.can_play(card)
+	(%HandPlay as Button).text = "Parada técnica" if urge else "Jugar"
 	(%HandBack as Button).visible = true
 	_clear(%Targets)
 	(%Targets as Control).visible = card.target == HandCard.OTHER and note.is_empty()
@@ -302,21 +306,27 @@ static func pay_text(card: HandCard) -> String:
 	return "Pagar con la %s%s" % [card.name.left(1).to_lower(), card.name.substr(1)]
 
 
-## The current player's hand as small cards in the turn panel; hidden when
-## it is empty
+## The current player's hand as small cards in the turn panel, with the urge
+## to pee first, in its own color; hidden when there are none
 func _show_hand(player: Player) -> void:
 	var row := %HandRow
 	for child: Node in row.get_children():
 		row.remove_child(child)
 		child.queue_free()
-	row.visible = not player.hand.is_empty()
-	for card in player.hand:
+	var shown: Array[HandCard] = []
+	if player.urge != null:
+		shown.append(player.urge)
+	shown.append_array(player.hand)
+	row.visible = not shown.is_empty()
+	for card in shown:
 		var button := Button.new()
 		button.text = card.name
 		button.custom_minimum_size.y = HAND_CARD_HEIGHT
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.add_theme_font_size_override("font_size", 20)
+		if card == player.urge:
+			button.self_modulate = URGE_COLOR
 		button.pressed.connect(open_hand.bind(card))
 		row.add_child(button)
 
@@ -437,11 +447,23 @@ static func card_title(tile: BoardTile) -> String:
 	return "Suerte" if tile.type == BoardTile.LUCK else "Desgracia"
 
 
-## What the card of a turn did, in a short line; empty when it did nothing
+## What the card of a turn did, in a short line, and whether it took the
+## urge to pee away; empty when it did nothing
 static func card_effect_text(turn: MatchTurn) -> String:
 	if turn.card == null:
 		return ""
+	var effect := _card_effect(turn)
+	if turn.relieved:
+		effect = ("%s Se fueron las ganas de hacer pis." % effect).strip_edges()
+	return effect
+
+
+static func _card_effect(turn: MatchTurn) -> String:
 	match turn.card.effect:
+		TileCard.URGE:
+			if turn.urged == null:
+				return ""
+			return "%s: resta al dado hasta la parada técnica." % turn.urged.name
 		TileCard.MOVE:
 			var moved := turn.card_path.size()
 			if moved == 0:
@@ -486,6 +508,9 @@ func traffic_text() -> String:
 	var gravel := race.tile_change()
 	if gravel != 0:
 		text += ". Ripio: %s al dado" % signed(gravel)
+	var urge := race.urge_change_of()
+	if urge != 0:
+		text += ". Ganas de hacer pis: %s al dado" % signed(urge)
 	return text
 
 
@@ -537,10 +562,16 @@ func _end_move() -> void:
 	if turn.toll_card != null:
 		said = "%s pagó el peaje con la %s%s y sacó %d" % [player.name, turn.toll_card.name.left(1).to_lower(), turn.toll_card.name.substr(1), turn.roll]
 	if turn.change != 0:
-		var why := "el tránsito"
+		var why: Array[String] = []
+		if turn.traffic != 0:
+			why.append("el tránsito")
 		if turn.gravel != 0:
-			why = "el tránsito y el ripio" if turn.traffic != 0 else "el ripio"
-		said += ", %s por %s: avanza %d" % [signed(turn.change), why, turn.path.size()]
+			why.append("el ripio")
+		if turn.urge != 0:
+			why.append("las ganas de hacer pis")
+		if why.is_empty():
+			why.append("el tránsito")
+		said += ", %s por %s: avanza %d" % [signed(turn.change), and_list(why), turn.path.size()]
 	if tile.type == BoardTile.MANDATORY_STOP:
 		said += " y se frena en %s: parada obligatoria." % tile.name
 	elif tile.type == BoardTile.TOLL:
@@ -569,6 +600,9 @@ func _end_move() -> void:
 ## After a hand card did its part: what it did and, unless it ended the
 ## turn, the same player's sign again, to roll
 func _end_play(turn: MatchTurn) -> void:
+	if turn.pit_stop:
+		_show_sign("%s hace una parada técnica: %s. Esperan ahí este turno y se van las ganas." % [race.players[turn.by].name, turn.played.name])
+		return
 	var said := "%s jugó %s. %s" % [race.players[turn.by].name, turn.played.name, play_effect_text(turn)]
 	if turn.won:
 		said += " ¡%s llegó a la casa!" % race.players[turn.player].name
@@ -595,6 +629,10 @@ func play_effect_text(turn: MatchTurn) -> String:
 			var said := "%s va a %s." % [target.name, tile.name if not tile.name.is_empty() else "la parada"]
 			var effect := card_effect_text(turn)
 			return said + (" " + effect if not effect.is_empty() else "")
+		HandCard.GIVE_URGE:
+			if turn.urged == null:
+				return ""
+			return "A %s le toca: %s. %s al dado hasta que pare." % [target.name, turn.urged.name, signed(race.urge_change_of(turn.player))]
 	return ""
 
 

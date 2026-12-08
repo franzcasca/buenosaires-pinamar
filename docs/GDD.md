@@ -179,7 +179,8 @@ de la lista de ese casillero, con resultados buenos, neutros y malos: "Las
 medialunas salieron calentitas: tirá de nuevo", "Cola para el baño: pierde un
 turno", "Sacaron la foto y nada más". El texto puede nombrar a uno de los
 acompañantes. Lo que hace: nada, avanzar o volver (nunca detrás de un peaje o
-la bifurcación), perder un turno, tirar de nuevo o ganar una carta. Al que
+la bifurcación), perder un turno, tirar de nuevo, ganar una carta o darle
+ganas de hacer pis a alguien del auto (ver "Ganas de hacer pis"). Al que
 salió con tránsito atascado, cerca de Buenos Aires, la desgracia le puede
 traer "Tránsito atascado: pierde un turno". Todo en `content/tarjetas.csv`.
 En las paradas de nafta, a veces (30 %, `extra_decks` en `reglas.json`)
@@ -187,6 +188,27 @@ sale además una tarjeta de baño, que no mueve el auto: con las dos puede
 perder dos turnos, uno por la nafta y otro por el baño.
 Suerte y desgracia se reparten sobre el relleno, con cantidades por tramo en
 `tablero.json`.
+
+### Ganas de hacer pis
+
+La parada técnica. Pasa poco: hay viajes en los que ni aparece.
+
+- **Cómo llegan:** una tarjeta de desgracia con poco peso ("... se tomó
+  medio termo de mate y ya pide parar"), o la carta "Hay que parar a hacer
+  pis", jugada contra otro auto.
+- **La carta:** "Ganas de hacer pis de Tomi", con el nombre de un
+  acompañante (o del jugador, si viaja solo). Se ve primera en la fila de la
+  mano, de otro color. No cuenta entre las 3 y no se puede dejar.
+- **Resta al dado para avanzar** (no al del peaje), sumada al tránsito y al
+  ripio: −1 en sus primeros 3 turnos, −2 en los 3 siguientes y −3 desde ahí.
+  Cuentan también los turnos que pierde. El dado nunca baja de 1.
+- **Parada técnica:** se juega la carta en lugar de tirar ("Parada
+  técnica"): el auto se queda donde está ese turno y se van las ganas. Es la
+  carta del turno; el termo no la salva.
+- **El baño:** sacar una tarjeta de baño (en las estaciones de nafta, ver
+  arriba) saca las ganas sin perder nada más, y por 8 turnos de ese jugador
+  no vuelven: ni la tarjeta ni la carta pueden dárselas.
+- Nadie tiene dos a la vez. Números en `urge` de `reglas.json`.
 
 ### Pagar
 
@@ -226,9 +248,10 @@ Todas están en `content/cartas.csv`.
   puede jugar: primero hay que pagar).
 - **Contra otro** (se elige a quién por su cara; el que ya llegó no está):
   "Pinchadura" y "Tránsito atascado" (pierde un turno), "Hay que parar a
-  hacer pis" (avanza hasta la parada más cercana y saca su tarjeta, que ahí
-  nunca es tirar de nuevo; si antes hay un peaje o la bifurcación, su cara
-  sale en gris).
+  hacer pis" (a alguien de ese auto le dan ganas de hacer pis; el que ya las
+  tiene, o pasó por el baño hace poco, sale en gris). El efecto de antes,
+  mandar al otro a la parada más cercana, sigue en el juego como
+  `a_la_parada` en `cartas.csv`, sin ninguna carta que lo use.
 - **Se usan solas:** "Termo lleno" (evita perder un turno por una espera),
   "Rueda de auxilio" (evita perder un turno por una pinchadura), "Plata de
   ..." (paga un peaje sin tirar, desde el botón del peaje). La plata lleva el

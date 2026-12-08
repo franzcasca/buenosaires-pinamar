@@ -4,5 +4,6 @@ termo,Termo lleno,Te ahorra una espera: no perdés el turno.,sola,neutra,salva,,
 auxilio,Rueda de auxilio,"Si pinchás, no perdés el turno.",sola,neutra,salva,,pinchadura,
 plata,Plata de {acompañante},Paga un peaje sin tirar.,sola,neutra,pagar_peaje,,,0.5
 pinchadura,Pinchadura,Otro auto pincha y pierde un turno.,otro,buena,perder_turno,,pinchadura,
-pis,Hay que parar a hacer pis,Otro auto va a la parada más cercana y saca su tarjeta.,otro,buena,a_la_parada,,,
+pis,Hay que parar a hacer pis,A alguien de otro auto le agarran ganas de hacer pis: le resta al dado hasta que paren.,otro,buena,dar_ganas,,,
 atasco,Tránsito atascado,Otro auto queda atascado y pierde un turno.,otro,buena,perder_turno,,espera,
+ganas,Ganas de hacer pis de {acompañante},"Resta 1 al dado, y 1 más cada 3 turnos (hasta 3). Parada técnica: esperan un turno ahí y se van las ganas.",uno,mala,ganas,,,0
