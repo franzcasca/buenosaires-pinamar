@@ -144,11 +144,34 @@ Los números son de arranque y se ajustan jugando.
 | Parada obligatoria | Se detiene aunque le sobren pasos, y gira la ruleta (Atalaya, Pipinas) |
 | Bifurcación | Hudson: se detiene aunque le sobren pasos y elige ruta antes de pasar el turno; al turno siguiente sigue por la elegida |
 | Ripio | Ruta 11: −1 al dado mientras está en el tramo |
+| Peaje | Hudson, Samborombón y La Huella: se detiene aunque le sobren pasos. Al turno siguiente tira para pagar (con la remontada, sin tránsito): con el valor del peaje o más (`tablero.json`) vuelve a tirar y avanza; si no, se queda y pasa el turno |
 
 **La ruleta de las paradas:** cuando se frena (baño, nafta, foto, parrilla,
 Atalaya), una ruleta con resultados buenos, neutros y malos según la parada:
 "Las medialunas salieron calentitas: tirá de nuevo", "Cola para el baño:
 perdés un turno", "Sacaron la foto y nada más". Cada parada tiene su lista.
+
+### Pagar
+
+Planeado, para sumar. No solo se pagan los peajes: muchas paradas también
+cobran. Nafta, comida, souvenirs, puestos de quesos ruteros; el baño, a
+veces (50 % de chance de que haya que pagarlo). Varios de estos puestos
+están sueltos en los casilleros de relleno.
+
+- **El dado de pagar:** cuando hay que pagar, cada número del dado vale uno
+  menos, así que el 1 vale 0. Un 0 es que no se pudo pagar, y el juego dice
+  por qué, distinto cada vez: no pasa la tarjeta, no hay efectivo, tarjeta
+  sin fondos (probá otro medio), etc.
+- **Segundo intento:** con un 0 se tira de nuevo. Si vuelve a fallar, pierde
+  lo que le queda del turno.
+- **Salir del atolladero:** en el turno siguiente se resuelve, con una
+  explicación graciosa: los acompañantes rompen el chanchito o revisan los
+  bolsillos y juntan justo el monto, piden un giro, lavan los platos en el
+  restaurante y pierden un turno, etc.
+- **Por decidir:** cómo se cruza con el peaje de hoy (el dado contra el
+  valor del peaje), qué hace el número una vez que paga (monto o pasos) y
+  qué salidas del atolladero cuestan un turno. Los motivos y las salidas son
+  listas de texto en `content/`, como las de la ruleta.
 
 ## Cartas
 

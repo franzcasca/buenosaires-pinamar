@@ -58,6 +58,15 @@ Fran más adelante.
 - [ ] "¿Me llevás esto?": cosas que ocupan lugar en el auto, con consecuencias buenas o malas
 - [ ] Decidir premios y castigos, y cómo se cruzan con acompañantes y lugar en el auto
 
+## Pagar
+
+Ver "Pagar" en el GDD.
+
+- [ ] Dado de pagar: cada número vale uno menos; el 0 es no poder pagar, con su motivo
+- [ ] Segundo intento y pérdida del resto del turno; salida graciosa en el turno siguiente
+- [ ] Paradas que cobran (nafta, comida, baño al 50 %, souvenirs, quesos) y puestos sueltos en el relleno
+- [ ] Decidir cómo se cruza con el peaje actual y qué hace el número al pagar
+
 ## Más adelante
 
 Sin fecha, ver "Más adelante" en el GDD: perseguidor, banquina, trivia, clima,
