@@ -1,6 +1,7 @@
 ## Who plays: 1 to 4 players, each a character from the list (with their
-## face), with up to 4 companions and a start place, and the game mode for
-## everyone (the full trip or the quick game). Nobody rides in two cars. The
+## face), their car piece, with up to 4 companions and a start place, and
+## the game mode for everyone (the full trip or the quick game). Nobody
+## rides in two cars and no two players take the same car. The
 ## route is picked later, at the fork. "Arrancar" leaves the race in
 ## Match.next and opens the departure.
 class_name SetupView
@@ -60,6 +61,7 @@ func set_player_count(count: int) -> void:
 		var free := _free_character()
 		if not free.is_empty():
 			row.pick_character(free)
+		row.pick_car(Cars.first_free(_cars_of(row)))
 		row.changed.connect(_refresh_rows)
 	_refresh_rows()
 	(%Count as Label).text = str(count)
@@ -103,6 +105,16 @@ func _refresh_rows() -> void:
 			if other != row:
 				others.append_array(other.used_ids())
 		row.refresh(others)
+		row.refresh_cars(_cars_of(row))
+
+
+## The cars picked in every row but this one
+func _cars_of(except: PlayerRow) -> Array[String]:
+	var taken: Array[String] = []
+	for row in _rows():
+		if row != except and not row.car_id.is_empty():
+			taken.append(row.car_id)
+	return taken
 
 
 ## The first character nobody picked, or empty

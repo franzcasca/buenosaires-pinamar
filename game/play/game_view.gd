@@ -18,8 +18,10 @@ const HOP_TIME := 0.25
 const ROLL_TIME := 0.6
 ## Seconds the number shows before the car moves
 const SHOW_ROLL_TIME := 0.4
-## Screen pixels between cars sharing a tile
+## Screen pixels between face bubbles sharing a tile
 const SPREAD := 16.0
+## Screen pixels between car pieces sharing a tile
+const CAR_SPREAD := 30.0
 ## Screen pixels the turn panel takes at the bottom
 const PANEL_HEIGHT := 340.0
 ## Screen pixels the fork panel takes at the bottom
@@ -82,7 +84,8 @@ static func demo_match() -> Match:
 	for i in names.size():
 		var player := Player.new()
 		player.name = names[i]
-		player.color = Faces.color(i)
+		player.car = Cars.IDS[i]
+		player.color = Cars.color(player.car)
 		players.append(player)
 	return Match.create(players, null, null, BoardBuilder.load_boards())
 
@@ -345,8 +348,24 @@ func _place_tokens() -> void:
 		var offset := Vector2.ZERO
 		if together.size() > 1:
 			var angle := TAU * together.find(i) / together.size() - PI / 2.0
-			offset = Vector2.from_angle(angle) * SPREAD / zoom
+			var spread := CAR_SPREAD if PlayerToken.show_car else SPREAD
+			offset = Vector2.from_angle(angle) * spread / zoom
 		tokens[i].position = bases[i] + offset
+
+
+## "9" switches every piece between the car and the face bubble, while the
+## final look is decided
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key != null and key.pressed and not key.echo and key.keycode == KEY_9:
+		toggle_pieces()
+		get_viewport().set_input_as_handled()
+
+
+## Switches every piece between the car and the face bubble
+func toggle_pieces() -> void:
+	PlayerToken.show_car = not PlayerToken.show_car
+	_place_tokens()
 
 
 func _on_skip_input(event: InputEvent) -> void:

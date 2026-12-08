@@ -239,3 +239,16 @@ func test_the_turn_sign_shows_who_rides_along() -> void:
 	game.show_turn(race.move_current(2))
 	game.finish_move()
 	assert_bool((row as Control).visible).is_false()
+
+
+func test_nine_switches_the_car_and_the_face_bubble() -> void:
+	var game := _game()
+	assert_str(game.tokens[0].player.car).is_equal("red")
+	assert_bool(PlayerToken.show_car).is_true()
+	var nine := InputEventKey.new()
+	nine.keycode = KEY_9
+	nine.pressed = true
+	game._unhandled_key_input(nine)
+	assert_bool(PlayerToken.show_car).is_false()
+	game.toggle_pieces()
+	assert_bool(PlayerToken.show_car).is_true()

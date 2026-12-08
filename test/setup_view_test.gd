@@ -129,3 +129,24 @@ func test_playing_someone_who_rode_along_takes_them_out_of_the_seat() -> void:
 	assert_str(row.character_id).is_equal("tomi")
 	assert_array(row.companion_ids()).is_empty()
 	assert_str(view.chosen_players()[0].name).is_equal("Tomi")
+
+
+func test_each_player_takes_a_car_nobody_has() -> void:
+	var view := _setup()
+	var first := _row(view, 0)
+	var second := _row(view, 1)
+	# Cars go in order to whoever signs up
+	assert_str(first.car_id).is_equal("red")
+	assert_str(second.car_id).is_equal("blue")
+	# The first player's car is taken for the second
+	assert_bool(second.pick_car("red")).is_false()
+	assert_bool(second.pick_car("green")).is_true()
+	view.set_player_count(3)
+	assert_str(_row(view, 2).car_id).is_equal("blue")
+	# A dropped player's car is free again
+	view.set_player_count(2)
+	assert_bool(first.pick_car("blue")).is_true()
+	var players := view.chosen_players()
+	assert_str(players[0].car).is_equal("blue")
+	assert_that(players[0].color).is_equal(Cars.color("blue"))
+	assert_str(players[1].car).is_equal("green")

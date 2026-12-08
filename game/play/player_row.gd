@@ -1,7 +1,8 @@
 ## One player's choices on the setup screen: who they are (a character from
-## the list), who rides with them (up to MAX_COMPANIONS) and where they leave
-## from. The route is picked at the fork. Builds its own controls; the setup
-## screen keeps anyone from riding in two cars.
+## the list), their car, who rides with them (up to MAX_COMPANIONS) and
+## where they leave from. The route is picked at the fork. Builds its own
+## controls; the setup screen keeps anyone from riding in two cars and two
+## players from taking the same car.
 class_name PlayerRow
 extends PanelContainer
 
@@ -21,6 +22,8 @@ var index := 0
 var start_id := ""
 ## Id of the chosen character, empty when the list is empty
 var character_id := ""
+## Id of the chosen car in Cars, empty before one is picked
+var car_id := ""
 
 var _characters: Array[Character] = []
 ## Ids riding in the other cars
@@ -29,6 +32,7 @@ var _who: OptionButton
 var _face: FaceIcon
 var _companions: HFlowContainer
 var _add: Button
+var _cars: HBoxContainer
 
 
 ## Builds the row for the player at this turn position
@@ -53,6 +57,9 @@ func setup(p_index: int, starts: Array[StartPlace], characters: Array[Character]
 	_who.tooltip_text = "¿Quién sos?"
 	_who.item_selected.connect(func(item: int) -> void: pick_character(str(_who.get_item_metadata(item))))
 	top.add_child(_who)
+
+	_cars = _car_row()
+	box.add_child(_cars)
 
 	var start_choice: Dictionary[String, String] = {}
 	for place in starts:
@@ -166,6 +173,31 @@ func refresh(p_taken_by_others: Array[String]) -> void:
 	_add.visible = _slots().size() < MAX_COMPANIONS
 
 
+## Picks this car. False when it is unknown or another player has it.
+func pick_car(id: String) -> bool:
+	var button := _car_button(id)
+	if button == null or button.disabled:
+		return false
+	car_id = id
+	button.set_pressed_no_signal(true)
+	_face.color = player_color()
+	changed.emit()
+	return true
+
+
+## Greys out the cars of the other players
+func refresh_cars(taken_by_others: Array[String]) -> void:
+	for button: Node in _cars.get_children():
+		var taken := str(button.get_meta("id")) in taken_by_others
+		(button as Button).disabled = taken
+		(button as Button).modulate.a = 0.25 if taken else 1.0
+
+
+## Color of the chosen car, or the one of this turn position without a car
+func player_color() -> Color:
+	return Cars.color(car_id) if not car_id.is_empty() else Faces.color(index)
+
+
 ## The name of the chosen character, or the default one
 func player_name() -> String:
 	var chosen := character()
@@ -183,7 +215,8 @@ func to_player() -> Player:
 	var player := Player.new()
 	player.name = player_name()
 	player.face = face_path()
-	player.color = Faces.color(index)
+	player.color = player_color()
+	player.car = car_id
 	player.start_id = start_id
 	player.character_id = character_id
 	for id in companion_ids():
@@ -231,6 +264,35 @@ func _character_list(with_nobody: bool) -> OptionButton:
 		list.add_item(entry.name)
 		list.set_item_metadata(list.item_count - 1, entry.id)
 	return list
+
+
+## One toggle button per car, with its picture
+func _car_row() -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	var group := ButtonGroup.new()
+	for id in Cars.IDS:
+		var button := Button.new()
+		button.icon = Cars.texture(id)
+		button.expand_icon = true
+		button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		button.tooltip_text = Cars.NAMES[id]
+		button.toggle_mode = true
+		button.button_group = group
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.custom_minimum_size.y = 72
+		button.set_meta("id", id)
+		button.pressed.connect(func() -> void: pick_car(id))
+		row.add_child(button)
+	return row
+
+
+## The button of this car, or null
+func _car_button(id: String) -> Button:
+	for button: Node in _cars.get_children():
+		if str(button.get_meta("id")) == id:
+			return button as Button
+	return null
 
 
 ## Selects the item of this id in a list

@@ -52,6 +52,12 @@ no entra está en "Más adelante".
   ni como acompañante: lo que eligió otro auto aparece gris. No cambian
   ninguna regla: se ven sus caras en el cartel del turno, y las tarjetas de
   los casilleros los van a nombrar.
+- **El auto:** cada jugador elige su ficha entre 4 autos (rojo, azul,
+  amarillo y verde) al anotarse. El que ya eligió otro aparece gris; al
+  que se suma le toca el primero libre. El color del auto es el del
+  jugador (el aro de su cara). En el mapa el auto mira hacia donde avanza.
+  Provisorio: "9" alterna entre el auto y la burbuja con la cara, hasta
+  decidir cuál queda.
 - **"Nuevo"** (planeado): al final del desplegable, para sumar a un
   invitado con nombre y foto opcional, guardado para las próximas partidas.
 

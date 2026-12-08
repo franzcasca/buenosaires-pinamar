@@ -10,6 +10,8 @@ var character_id := ""
 var companions: Array[Character] = []
 ## Path of their face photo, empty to use the color
 var face: String
+## Id of their car piece in Cars, empty to show the face bubble only
+var car := ""
 ## Token color, also behind the photo
 var color := Color.WHITE
 ## Where they leave from, an id of content/routes/partidas.json
