@@ -23,17 +23,21 @@ Resultado: `docs/research.md` completo y `content/routes/*.json` con los datos.
 - [x] Puntos de partida en Zona Norte (San Isidro y Martínez; se suman otros en `partidas.json`)
 - [x] Tren Constitución - Pinamar: recorrido, estaciones, fechas de suspensión y cancelación
 - [x] Geometría desde OpenStreetMap (con atribución); Google Maps solo como referencia
+- [ ] Tránsito real a la costa por día y hora (salidas de fin de semana largo, fiestas), para el calendario
 
 ## Fase 2. Núcleo jugable sin arte
 
 - [ ] Modelo del tablero como datos: regiones, casilleros, bifurcación Ruta 2 / Ruta 11
 - [ ] Partida: 1 a 4 jugadores, ida o vuelta, ruta por jugador, turnos en un celular
-- [ ] Dado y movimiento; llegada y ganador
+- [ ] Dado y movimiento; reloj por jugador; llegada y ganador (el que tarda menos)
 - [ ] Pantalla mínima con placeholders para jugar de punta a punta
 - [ ] Tests del modelo y de una partida simulada
 
 ## Fase 3. Casilleros, perseguidor y cartas
 
+- [ ] Salida: plan secreto (día y hora), tirada del destino y tarjetas de demora o salida precoz
+- [ ] Mes genérico con días, feriados puente y fiestas; tránsito según día y hora de cada jugador
+- [ ] Cruces y amigo invisible: definir la regla (nombres, prendas, invisibilidad) y armarla
 - [ ] Tipos de casillero: suerte, desgracia, trivia, refugio, parada obligatoria, evento
 - [ ] Perseguidor por jugador (el embotellamiento) con su dado
 - [ ] Banquina (varado): salir esperando, llamando a un pariente o con la ruleta; 3 marcas = grúa al inicio de la región
