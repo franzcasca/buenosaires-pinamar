@@ -4,7 +4,8 @@
 
 Un juego de tablero digital, competitivo, para jugar en familia en un mismo
 celular. Cada jugador viaja de Zona Norte (Buenos Aires) a Pinamar en auto.
-Gana el primero que llega a la casa.
+Gana el primero que llega a la casa. No hace falta la tirada justa: si le
+sobran pasos, llega igual. La partida termina ahí.
 
 Mecánicas inspiradas en juegos de tablero de carrera clásicos: tablero por
 regiones, dos caminos con riesgos distintos, paradas con ruleta, cartas que se
@@ -16,7 +17,9 @@ no entra está en "Más adelante".
 ## Partida
 
 - **Jugadores:** de 1 a 4, por turnos, pasándose el celular. Cada uno con su
-  cara (fotos de la familia, en `content/private/`) y su ruta.
+  nombre, su cara (fotos de la familia en `content/private/caras/`; sin
+  foto, su color con la inicial) y su ruta. Antes de cada turno un cartel
+  dice a quién le toca, para que el celular llegue a las manos correctas.
 - **Salida:** desde San Isidro o desde Martínez.
 - **Rutas:**
   - **Ruta 2:** más corta y más cargada: se atasca más fácil. Atalaya
@@ -84,7 +87,8 @@ menos). Los números son de arranque y se ajustan jugando.
 
 ## Turno
 
-1. Tira el dado (con su modificador) y avanza.
+1. Tira el dado (con su modificador) y avanza: la ficha salta casillero
+   por casillero con la cámara detrás (un toque termina el movimiento).
 2. Resuelve el casillero.
 3. Puede jugar una carta de su mano.
 
