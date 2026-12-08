@@ -128,7 +128,10 @@ secreto a los de atrás y complica un poco al de adelante, como hacen los
 juegos de karts con los objetos que reparten según el puesto.
 
 - **Se mide la distancia al primero**, en casilleros (no el puesto): estar
-  último pegado al resto no ayuda; estar muy atrás, sí.
+  último pegado al resto no ayuda; estar muy atrás, sí. Cuenta la parte del
+  viaje que falta, pasada a casilleros de la ruta más corta de la partida:
+  la Ruta 11, más larga, no arranca atrás. El primero empeora según lo que
+  le saca al segundo (con todos empatados, nadie es primero).
 - **El dado:** sigue mostrando de 1 a 6, pero las chances cambian. El
   primero saca números bajos un poco más seguido (promedio cerca de 3,2); el
   que va muy atrás, números altos (promedio cerca de 3,9). En el medio, dado
@@ -137,8 +140,9 @@ juegos de karts con los objetos que reparten según el puesto.
   malos para el primero.
 - **Las cartas:** el primero recibe cartas más flojas; los de atrás, más
   atajos y cartas contra el primero.
-- **Invisible:** no se muestra en ningún lado. La fuerza es un número en
-  `content/` (0 la apaga) y solo actúa con 2 jugadores o más.
+- **Invisible:** no se muestra en ningún lado. La fuerza y las distancias
+  están en `content/reglas.json` (fuerza 0 la apaga) y solo actúa con 2
+  jugadores o más.
 
 ## Victoria
 
