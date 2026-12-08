@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/main.gd" id="1_main"]
+[ext_resource type="Texture2D" path="res://game/ui/box_cover.webp" id="2_cover"]
+[ext_resource type="Theme" path="res://game/ui/theme.tres" id="3_theme"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -9,6 +11,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("3_theme")
 script = ExtResource("1_main")
 
 [node name="Background" type="ColorRect" parent="."]
@@ -18,39 +21,32 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.96, 0.89, 0.72, 1)
+color = Color(0.45, 0.27, 0.15, 1)
 
-[node name="Center" type="VBoxContainer" parent="."]
+[node name="Cover" type="TextureRect" parent="."]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+texture = ExtResource("2_cover")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Buttons" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -208.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/separation = 16
-alignment = 1
+alignment = 2
 
-[node name="Title" type="Label" parent="Center"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
-theme_override_font_sizes/font_size = 64
-text = "Buenos Aires
-Pinamar"
-horizontal_alignment = 1
-
-[node name="Subtitle" type="Label" parent="Center"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
-theme_override_font_sizes/font_size = 28
-horizontal_alignment = 1
-
-[node name="Gap" type="Control" parent="Center"]
-custom_minimum_size = Vector2(0, 48)
-layout_mode = 2
-
-[node name="PlayButton" type="Button" parent="Center"]
+[node name="PlayButton" type="Button" parent="Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 88)
 layout_mode = 2
@@ -58,7 +54,7 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 32
 text = "Jugar"
 
-[node name="MapButton" type="Button" parent="Center"]
+[node name="MapButton" type="Button" parent="Buttons"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(320, 88)
 layout_mode = 2
