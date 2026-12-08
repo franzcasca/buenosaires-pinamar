@@ -30,6 +30,8 @@ const JAMMED := "atascado"
 const PLAYER_TAG := "{jugador}"
 ## Placeholder for someone riding with the player, or the player alone
 const COMPANION_TAG := "{acompañante}"
+## Key of the hand cards among the cards drawn lately
+const _HAND := ""
 
 ## Deck name to its cards (TileCard)
 var decks: Dictionary[String, Array] = {}
@@ -39,6 +41,14 @@ var hand: Dictionary[String, HandCard] = {}
 var toll_fails: Array[String] = []
 ## Road-work signs on the gravel, one picked each time
 var gravel_signs: Array[String] = []
+## How many draws of its deck a card rests before it can come out again
+## (at most the deck size minus one), from content/reglas.json; 0 lets it
+## come out every time
+var rest := 0
+
+## Deck name (_HAND for the hand cards) to its cards drawn lately, the
+## newest last
+var _recent: Dictionary[String, Array] = {}
 
 
 ## Reads the cards files, each from the last of these folders that has it
@@ -91,34 +101,69 @@ func has_deck(deck_name: String) -> bool:
 
 ## Picks a card from these decks together for a player at this catch-up
 ## tilt: good cards weigh more for the players behind, bad ones for the
-## leader. Cards with an effect in skip are left out. Null when the decks
-## have no cards.
+## leader. Cards with an effect in skip are left out, and so are the
+## resting ones unless only those are left. Null when the decks have no
+## cards.
 func draw(deck_names: Array[String], rng: RandomNumberGenerator, catch_up: CatchUp, p_tilt: float, skip: Array[String] = []) -> TileCard:
 	var cards: Array[TileCard] = []
+	var from: Array[String] = []
 	var weights := PackedFloat32Array()
-	for deck_name in deck_names:
-		for tile_card: TileCard in decks.get(deck_name, []):
-			if tile_card.effect in skip:
-				continue
-			cards.append(tile_card)
-			weights.append(tile_card.weight * catch_up.kind_weight(tile_card.kind, p_tilt))
+	for leave_resting: bool in [true, false]:
+		for deck_name in deck_names:
+			for tile_card: TileCard in decks.get(deck_name, []):
+				if tile_card.effect in skip or (leave_resting and _is_resting(deck_name, tile_card)):
+					continue
+				cards.append(tile_card)
+				from.append(deck_name)
+				weights.append(tile_card.weight * catch_up.kind_weight(tile_card.kind, p_tilt))
+		if not cards.is_empty():
+			break
 	var picked := rng.rand_weighted(weights) if not cards.is_empty() else -1
-	return cards[picked] if picked >= 0 else null
+	if picked < 0:
+		return null
+	_put_to_rest(from[picked], cards[picked], decks[from[picked]].size())
+	return cards[picked]
 
 
 ## Picks a hand card for a player at this catch-up tilt, with the strong
-## ones weighing more for the players behind; id picks that one. Null
-## without hand cards (or without that id).
+## ones weighing more for the players behind and the resting ones left out
+## unless only those are left; id picks that one. Null without hand cards
+## (or without that id).
 func deal(rng: RandomNumberGenerator, catch_up: CatchUp, p_tilt: float, id: String = "") -> HandCard:
 	if not id.is_empty():
-		return hand.get(id) as HandCard
+		var chosen := hand.get(id) as HandCard
+		if chosen != null:
+			_put_to_rest(_HAND, chosen, hand.size())
+		return chosen
 	var cards: Array[HandCard] = []
 	var weights := PackedFloat32Array()
-	for key in hand:
-		cards.append(hand[key])
-		weights.append(hand[key].weight * catch_up.kind_weight(hand[key].kind, p_tilt))
+	for leave_resting: bool in [true, false]:
+		for key in hand:
+			if leave_resting and _is_resting(_HAND, hand[key]):
+				continue
+			cards.append(hand[key])
+			weights.append(hand[key].weight * catch_up.kind_weight(hand[key].kind, p_tilt))
+		if not cards.is_empty():
+			break
 	var picked := rng.rand_weighted(weights) if not cards.is_empty() else -1
-	return cards[picked] if picked >= 0 else null
+	if picked < 0:
+		return null
+	_put_to_rest(_HAND, cards[picked], hand.size())
+	return cards[picked]
+
+
+## Whether this card of this deck came out in its last draws
+func _is_resting(deck_name: String, card: Object) -> bool:
+	return card in _recent.get(deck_name, [])
+
+
+## Keeps this card of a deck of deck_size cards resting for its next draws
+func _put_to_rest(deck_name: String, card: Object, deck_size: int) -> void:
+	var recent: Array = _recent.get_or_add(deck_name, [])
+	recent.erase(card)
+	recent.append(card)
+	while recent.size() > mini(rest, deck_size - 1):
+		recent.pop_front()
 
 
 ## A text with the player's name and, for {acompañante}, the same one of

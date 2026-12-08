@@ -110,6 +110,48 @@ func test_deal_picks_a_hand_card() -> void:
 	assert_bool(rules.hand.has(rules.deal(_rng(3), CatchUp.new(), 0.5).id)).is_true()
 
 
+func test_a_drawn_card_rests_before_coming_out_again() -> void:
+	var rules := CardRules.load_rules(FIXTURE)
+	# The luck deck has 3 cards: a rest of 5 is cut to 2
+	rules.rest = 5
+	var decks: Array[String] = [CardRules.LUCK]
+	var rng := _rng(4)
+	var drawn: Array[TileCard] = []
+	for _i in 30:
+		drawn.append(rules.draw(decks, rng, CatchUp.new(), 0.0))
+	for index in range(2, drawn.size()):
+		var window := [drawn[index - 2], drawn[index - 1], drawn[index]]
+		assert_int(window.count(drawn[index])).override_failure_message("Repeated at %d" % index).is_equal(1)
+
+
+func test_a_resting_card_comes_out_when_only_it_is_left() -> void:
+	var rules := CardRules.load_rules(FIXTURE)
+	rules.rest = 2
+	var decks: Array[String] = [CardRules.LUCK]
+	var first := rules.draw(decks, _rng(1), CatchUp.new(), 0.0)
+	var skip: Array[String] = []
+	for tile_card: TileCard in rules.decks[CardRules.LUCK]:
+		if tile_card != first:
+			skip.append(tile_card.effect)
+	assert_object(rules.draw(decks, _rng(2), CatchUp.new(), 0.0, skip)).is_same(first)
+
+
+func test_a_dealt_hand_card_rests_too() -> void:
+	var rules := CardRules.load_rules()
+	rules.rest = 4
+	var rng := _rng(5)
+	var dealt: Array[HandCard] = [rules.deal(rng, CatchUp.new(), 0.0, "auxilio")]
+	for _i in 40:
+		dealt.append(rules.deal(rng, CatchUp.new(), 0.0))
+	for index in range(1, dealt.size()):
+		var last := dealt.slice(maxi(index - 4, 0), index)
+		assert_bool(dealt[index] in last).override_failure_message("Repeated at %d" % index).is_false()
+
+
+func test_the_rest_comes_from_the_rules() -> void:
+	assert_int(Match.load_card_rest()).is_equal(4)
+
+
 func test_texts_name_the_player_and_a_companion() -> void:
 	var player := Player.new()
 	player.name = "Ana"

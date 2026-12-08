@@ -187,6 +187,10 @@ la bifurcación), perder un turno, tirar de nuevo, ganar una carta o darle
 ganas de hacer pis a alguien del auto (ver "Ganas de hacer pis"). Al que
 salió con tránsito atascado, cerca de Buenos Aires, la desgracia le puede
 traer "Tránsito atascado: pierde un turno". Todo en `content/tarjetas.csv`.
+Para que no se repitan, una tarjeta que sale descansa 4 sacadas de su lista
+antes de poder salir de nuevo (en una lista chica, una menos que las que
+tiene; si todas descansan, sale cualquiera). Lo mismo las cartas de la
+mano. El número es `decks.rest` en `reglas.json`.
 En las paradas de nafta, a veces (30 %, `extra_decks` en `reglas.json`)
 sale además una tarjeta de baño, que no mueve el auto: con las dos puede
 perder dos turnos, uno por la nafta y otro por el baño.

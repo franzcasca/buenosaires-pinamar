@@ -83,7 +83,10 @@ static func create(p_players: Array[Player], p_catch_up: CatchUp = null, p_depar
 	race.load_urge()
 	race.catch_up = p_catch_up if p_catch_up != null else CatchUp.load_rules()
 	race.departures = p_departures if p_departures != null else DepartureRules.load_rules()
-	race.cards = p_cards if p_cards != null else CardRules.load_rules()
+	if p_cards == null:
+		p_cards = CardRules.load_rules()
+		p_cards.rest = load_card_rest()
+	race.cards = p_cards
 	race.rng.randomize()
 	race.boards = p_boards.duplicate()
 	if race.boards.is_empty():
@@ -205,6 +208,12 @@ func die_change() -> int:
 ## What gravel adds to a die, from content/reglas.json ("tiles", "gravel_change")
 static func load_gravel_change(path: String = CatchUp.RULES_PATH) -> int:
 	return int(_tile_rules(path).get("gravel_change", -1))
+
+
+## How many draws a card rests before it can come out again, from
+## content/reglas.json ("decks", "rest")
+static func load_card_rest(path: String = CatchUp.RULES_PATH) -> int:
+	return maxi(int(_rules_part(path, "decks").get("rest", 0)), 0)
 
 
 ## Reads the stops that may draw a second card from content/reglas.json
