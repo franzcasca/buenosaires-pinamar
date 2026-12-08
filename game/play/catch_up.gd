@@ -23,6 +23,10 @@ var trailing_mean := 3.9
 var trailing_start_gap := 2.0
 ## Tiles behind the leader for the full help
 var trailing_full_gap := 8.0
+## How much the tilt changes the weight of good and bad cards: at a full
+## tilt a good card weighs 1 + cards for the player far behind and 1 - cards
+## for the leader (the other way round for bad cards)
+var cards := 0.6
 
 
 ## Reads the rules file; missing values keep their defaults
@@ -39,6 +43,7 @@ static func load_rules(path: String = RULES_PATH) -> CatchUp:
 	catch_up.trailing_mean = float(values.get("trailing_mean", catch_up.trailing_mean))
 	catch_up.trailing_start_gap = maxf(float(values.get("trailing_start_gap", catch_up.trailing_start_gap)), 0.0)
 	catch_up.trailing_full_gap = maxf(float(values.get("trailing_full_gap", catch_up.trailing_full_gap)), catch_up.trailing_start_gap + 1.0)
+	catch_up.cards = clampf(float(values.get("cards", catch_up.cards)), 0.0, 0.9)
 	return catch_up
 
 
@@ -74,6 +79,18 @@ func weights(p_tilt: float) -> PackedFloat32Array:
 	for face in range(1, 7):
 		result.append(1.0 + slope * (face - 3.5))
 	return result
+
+
+## What the weight of a card of this kind (TileCard.KINDS) is multiplied by
+## at this tilt: good cards weigh more behind, bad ones more for the leader
+func kind_weight(kind: String, p_tilt: float) -> float:
+	var shift := p_tilt * cards * strength
+	match kind:
+		TileCard.GOOD:
+			return maxf(1.0 + shift, 0.05)
+		TileCard.BAD:
+			return maxf(1.0 - shift, 0.05)
+	return 1.0
 
 
 ## Rolls the die at this tilt

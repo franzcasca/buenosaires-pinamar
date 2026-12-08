@@ -1,11 +1,12 @@
 {
-	"note": "Reglas de la partida que se ajustan jugando. 'catch_up' es la remontada invisible (ver el GDD): el dado sigue mostrando de 1 a 6, pero las chances cambian según cuánto viaje le falta a cada uno, contado en casilleros de la ruta más corta de la partida (así la Ruta 11, más larga, no arranca atrás). 'strength' multiplica todo: 0 la apaga, 1 es lo normal. El primero saca en promedio 'leader_mean' cuando le saca 'leader_full_lead' casilleros al segundo (o más); con menos ventaja, un poco menos de efecto. Los de atrás no tienen ayuda hasta estar 'trailing_start_gap' casilleros detrás del primero, y la tienen completa ('trailing_mean' de promedio) a 'trailing_full_gap'. Solo actúa con 2 jugadores o más.",
+	"note": "Reglas de la partida que se ajustan jugando. 'catch_up' es la remontada invisible (ver el GDD): el dado sigue mostrando de 1 a 6, pero las chances cambian según cuánto viaje le falta a cada uno, contado en casilleros de la ruta más corta de la partida (así la Ruta 11, más larga, no arranca atrás). 'strength' multiplica todo: 0 la apaga, 1 es lo normal. El primero saca en promedio 'leader_mean' cuando le saca 'leader_full_lead' casilleros al segundo (o más); con menos ventaja, un poco menos de efecto. Los de atrás no tienen ayuda hasta estar 'trailing_start_gap' casilleros detrás del primero, y la tienen completa ('trailing_mean' de promedio) a 'trailing_full_gap'. 'cards': cuánto cambia el peso de las tarjetas y cartas buenas y malas (0,6: con la ayuda completa, una buena pesa 1,6 para el de atrás y 0,4 para el primero). Solo actúa con 2 jugadores o más.",
 	"catch_up": {
 		"strength": 1.0,
 		"leader_mean": 3.2,
 		"leader_full_lead": 4,
 		"trailing_mean": 3.9,
 		"trailing_start_gap": 2,
-		"trailing_full_gap": 8
+		"trailing_full_gap": 8,
+		"cards": 0.6
 	}
 }
