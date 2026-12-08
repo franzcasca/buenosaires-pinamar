@@ -1,0 +1,34 @@
+## A stop that takes a tile of its own: a real one chosen in
+## content/boards/tablero.json, or an invented one from content/paradas.
+class_name BoardAnchor
+extends RefCounted
+
+## Unique within its route, like "atalaya"
+var id: String
+## Name shown in the game
+var name: String
+## Distance on the real road
+var km: float
+## Region number, from the route
+var region: int
+## One of BoardTile.TYPES
+var type: String
+## One of BoardTile.WHEELS, or empty
+var wheel: String
+## Whether it comes from content/paradas
+var invented: bool
+
+
+## Why this anchor can't go on the board, or an empty string if it can
+func check() -> String:
+	if id.is_empty():
+		return "no id"
+	if name.is_empty():
+		return "no name"
+	if type not in BoardTile.TYPES:
+		return "unknown type '%s'" % type
+	if type in BoardTile.TYPES_WITH_WHEEL and wheel not in BoardTile.WHEELS:
+		return "type '%s' needs a wheel (%s)" % [type, ", ".join(PackedStringArray(BoardTile.WHEELS))]
+	if not wheel.is_empty() and type not in BoardTile.TYPES_WITH_WHEEL:
+		return "type '%s' has no wheel" % type
+	return ""

@@ -1,0 +1,69 @@
+{
+	"note": "Casilleros del tablero de cada ruta. 'regions': cuántos casilleros tiene cada región. 'stops': qué paradas reales de content/routes/<ruta>.json tienen casillero propio. Cada una cae en el casillero más cercano a su km y el resto del camino se reparte parejo entre ellas. 'type': start (salida), finish (la casa), road (camino con nombre), stop (parada con ruleta) o mandatory_stop (parada obligatoria). Las paradas llevan 'wheel', la ruleta que giran: bathroom, fuel, photo, grill, toll, atalaya o pipinas. 'name' es opcional y reemplaza el nombre de la ruta. Los casilleros de camino que caen en un tramo de ripio pasan a ser ripio solos.",
+	"routes": {
+		"ruta2": {
+			"regions": [
+				{"region": 1, "tiles": 3},
+				{"region": 2, "tiles": 8},
+				{"region": 3, "tiles": 20},
+				{"region": 4, "tiles": 4},
+				{"region": 5, "tiles": 5}
+			],
+			"stops": [
+				{"stop": "martinez", "type": "start", "name": "Zona Norte"},
+				{"stop": "general_paz", "type": "road"},
+				{"stop": "paseo_del_bajo", "type": "road"},
+				{"stop": "peaje_hudson", "type": "stop", "wheel": "toll"},
+				{"stop": "rotonda_gutierrez", "type": "road"},
+				{"stop": "peaje_samborombon", "type": "stop", "wheel": "toll"},
+				{"stop": "atalaya", "type": "mandatory_stop", "wheel": "atalaya"},
+				{"stop": "chascomus", "type": "road"},
+				{"stop": "castelli", "type": "road"},
+				{"stop": "parrilla_dolores", "type": "stop", "wheel": "grill"},
+				{"stop": "dolores", "type": "stop", "wheel": "fuel"},
+				{"stop": "esquina_de_crotto", "type": "road"},
+				{"stop": "peaje_la_huella", "type": "stop", "wheel": "toll"},
+				{"stop": "general_conesa", "type": "road"},
+				{"stop": "general_madariaga", "type": "stop", "wheel": "fuel"},
+				{"stop": "divisadero", "type": "stop", "wheel": "photo"},
+				{"stop": "rotonda_pinamar", "type": "road"},
+				{"stop": "av_bunge", "type": "road"},
+				{"stop": "de_las_artes", "type": "road"},
+				{"stop": "de_las_gaviotas", "type": "road"},
+				{"stop": "la_casa", "type": "finish"}
+			]
+		},
+		"ruta11": {
+			"regions": [
+				{"region": 1, "tiles": 3},
+				{"region": 2, "tiles": 9},
+				{"region": 3, "tiles": 25},
+				{"region": 4, "tiles": 4},
+				{"region": 5, "tiles": 5}
+			],
+			"stops": [
+				{"stop": "martinez", "type": "start", "name": "Zona Norte"},
+				{"stop": "general_paz", "type": "road"},
+				{"stop": "paseo_del_bajo", "type": "road"},
+				{"stop": "peaje_hudson", "type": "stop", "wheel": "toll"},
+				{"stop": "city_bell", "type": "road"},
+				{"stop": "la_plata", "type": "stop", "wheel": "fuel"},
+				{"stop": "magdalena", "type": "road"},
+				{"stop": "punta_del_indio", "type": "stop", "wheel": "grill"},
+				{"stop": "pipinas", "type": "mandatory_stop", "wheel": "pipinas"},
+				{"stop": "boca_del_salado", "type": "stop", "wheel": "photo"},
+				{"stop": "cerro_de_la_gloria", "type": "road"},
+				{"stop": "esquina_de_crotto", "type": "road"},
+				{"stop": "peaje_la_huella", "type": "stop", "wheel": "toll"},
+				{"stop": "general_conesa", "type": "stop", "wheel": "fuel"},
+				{"stop": "general_madariaga", "type": "stop", "wheel": "fuel"},
+				{"stop": "divisadero", "type": "stop", "wheel": "photo"},
+				{"stop": "rotonda_pinamar", "type": "road"},
+				{"stop": "av_bunge", "type": "road"},
+				{"stop": "de_las_artes", "type": "road"},
+				{"stop": "de_las_gaviotas", "type": "road"},
+				{"stop": "la_casa", "type": "finish"}
+			]
+		}
+	}
+}
