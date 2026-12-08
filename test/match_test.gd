@@ -74,6 +74,54 @@ func test_reaching_the_house_wins_with_steps_to_spare() -> void:
 	assert_int(race.players[1].tile).is_equal(0)
 
 
+func _left(level: String) -> Departure:
+	var departure := Departure.new()
+	departure.level = level
+	return departure
+
+
+func test_without_a_departure_traffic_is_normal() -> void:
+	var race := _race(["ruta2"])
+	assert_str(race.players[0].traffic()).is_equal(DepartureRules.NORMAL)
+	assert_int(race.die_change()).is_equal(0)
+
+
+func test_traffic_changes_the_die_where_the_car_is() -> void:
+	var race := _race(["ruta2", "ruta11"])
+	race.players[0].departure = _left(DepartureRules.HEAVY)
+	race.players[1].departure = _left(DepartureRules.HEAVY)
+	assert_int(race.die_change()).is_equal(-1)
+	# On the road (region 3), Ruta 11 is lighter; in region 4 nobody has traffic
+	var road := race.players[0].board.find_tile("castelli").index
+	race.players[0].tile = road
+	assert_int(race.die_change()).is_equal(-1)
+	race.current = 1
+	race.players[1].tile = race.players[1].board.find_tile("pipinas").index
+	assert_int(race.die_change()).is_equal(0)
+	race.players[1].departure = _left(DepartureRules.JAMMED)
+	for tile in race.players[1].board.tiles:
+		if tile.region == 4:
+			race.players[1].tile = tile.index
+			break
+	assert_int(race.die_change()).is_equal(0)
+
+
+func test_traffic_moves_the_car_at_least_one_tile() -> void:
+	var race := _race(["ruta2"])
+	race.players[0].departure = _left(DepartureRules.JAMMED)
+	race.rng.seed = 3
+	for i in 30:
+		race.players[0].tile = 0
+		var turn := race.take_turn()
+		assert_int(turn.path.size()).is_equal(maxi(turn.roll - 1, 1))
+		assert_int(turn.change).is_equal(turn.path.size() - turn.roll)
+	race.players[0].departure = _left(DepartureRules.LIGHT)
+	race.players[0].tile = 0
+	var light := race.take_turn()
+	assert_int(light.change).is_equal(1)
+	assert_int(light.path.size()).is_equal(light.roll + 1)
+
+
 func test_a_seeded_race_ends() -> void:
 	var race := _race(["ruta2", "ruta11", "ruta2", "ruta11"])
 	race.rng.seed = 11

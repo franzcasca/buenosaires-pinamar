@@ -1,0 +1,96 @@
+extends GdUnitTestSuite
+
+
+func _card(shift: int) -> DepartureCard:
+	var card := DepartureCard.new()
+	card.text = "test"
+	card.shift = shift
+	return card
+
+
+func test_the_month_has_its_weekdays_and_holidays() -> void:
+	var rules := DepartureRules.load_rules()
+	assert_int(rules.days).is_equal(31)
+	assert_str(rules.day_kind(1)).is_equal("monday")
+	assert_str(rules.day_kind(2)).is_equal("weekday")
+	assert_str(rules.day_kind(5)).is_equal("friday")
+	assert_str(rules.day_kind(6)).is_equal("long_weekend")
+	assert_str(rules.day_kind(13)).is_equal("weekend")
+	assert_str(rules.day_kind(24)).is_equal("holidays")
+	assert_str(rules.day_text(8)).is_equal("lunes 8 (feriado)")
+	assert_str(rules.day_text(12)).is_equal("viernes 12")
+
+
+func test_traffic_by_day_and_hour() -> void:
+	var rules := DepartureRules.load_rules()
+	assert_str(rules.traffic(6, 14)).is_equal(DepartureRules.JAMMED)
+	assert_str(rules.traffic(24, 12)).is_equal(DepartureRules.JAMMED)
+	assert_str(rules.traffic(6, 9)).is_equal(DepartureRules.HEAVY)
+	assert_str(rules.traffic(6, 17)).is_equal(DepartureRules.HEAVY)
+	assert_str(rules.traffic(5, 16)).is_equal(DepartureRules.HEAVY)
+	assert_str(rules.traffic(15, 7)).is_equal(DepartureRules.HEAVY)
+	assert_str(rules.traffic(2, 3)).is_equal(DepartureRules.LIGHT)
+	assert_str(rules.traffic(2, 10)).is_equal(DepartureRules.NORMAL)
+	assert_str(rules.traffic(5, 21)).is_equal(DepartureRules.NORMAL)
+	assert_str(rules.level_name(DepartureRules.HEAVY)).is_equal("cargado")
+
+
+func test_traffic_changes_the_die_by_region() -> void:
+	var rules := DepartureRules.load_rules()
+	assert_int(rules.die_change(DepartureRules.LIGHT, "ruta2", 2)).is_equal(1)
+	assert_int(rules.die_change(DepartureRules.LIGHT, "ruta2", 3)).is_equal(0)
+	assert_int(rules.die_change(DepartureRules.NORMAL, "ruta2", 1)).is_equal(0)
+	assert_int(rules.die_change(DepartureRules.HEAVY, "ruta2", 1)).is_equal(-1)
+	assert_int(rules.die_change(DepartureRules.HEAVY, "ruta2", 3)).is_equal(-1)
+	assert_int(rules.die_change(DepartureRules.JAMMED, "ruta2", 4)).is_equal(0)
+	# Ruta 11 is one level lighter on the road
+	assert_int(rules.die_change(DepartureRules.HEAVY, "ruta11", 2)).is_equal(-1)
+	assert_int(rules.die_change(DepartureRules.HEAVY, "ruta11", 3)).is_equal(0)
+	assert_int(rules.die_change(DepartureRules.JAMMED, "ruta11", 3)).is_equal(-1)
+
+
+func test_cards_move_the_day_then_the_hour() -> void:
+	var rules := DepartureRules.load_rules()
+	var departure := rules.apply(10, 8, _card(1), _card(-2))
+	assert_int(departure.day).is_equal(11)
+	assert_int(departure.hour).is_equal(6)
+	assert_bool(departure.on_time()).is_false()
+	# Late at night, the hour crosses into the next day
+	departure = rules.apply(10, 23, _card(0), _card(3))
+	assert_int(departure.day).is_equal(11)
+	assert_int(departure.hour).is_equal(2)
+	# Early in the morning, into the day before
+	departure = rules.apply(10, 0, _card(0), _card(-1))
+	assert_int(departure.day).is_equal(9)
+	assert_int(departure.hour).is_equal(23)
+	# The day stays inside the month
+	assert_int(rules.apply(1, 8, _card(-1), _card(0)).day).is_equal(1)
+	assert_int(rules.apply(31, 8, _card(1), _card(0)).day).is_equal(31)
+	# Leaving on time on the long weekend at noon gets the jam
+	departure = rules.apply(6, 13, _card(0), _card(0))
+	assert_bool(departure.on_time()).is_true()
+	assert_str(departure.level).is_equal(DepartureRules.JAMMED)
+
+
+func test_rolls_follow_the_card_weights() -> void:
+	var rules := DepartureRules.load_rules()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 4
+	var same_day := 0
+	var same_hour := 0
+	var rolls := 2000
+	for i in rolls:
+		var departure := rules.roll(rng, 15, 10)
+		assert_int(absi(departure.day - 15)).is_less_equal(1)
+		same_day += int(departure.day_card.shift == 0)
+		same_hour += int(departure.hour_card.shift == 0)
+	assert_float(float(same_day) / rolls).is_between(0.65, 0.75)
+	assert_float(float(same_hour) / rolls).is_between(0.50, 0.60)
+
+
+func test_wrong_cards_are_skipped() -> void:
+	assert_object(DepartureCard.from_data({"shift": 1})).is_null()
+	assert_object(DepartureCard.from_data("nada")).is_null()
+	var card := DepartureCard.from_data({"text": "Hola", "shift": -1, "weight": 3})
+	assert_int(card.shift).is_equal(-1)
+	assert_float(card.weight).is_equal(3.0)

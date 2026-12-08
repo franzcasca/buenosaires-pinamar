@@ -6,6 +6,8 @@ extends RefCounted
 var player: int
 ## The die
 var roll: int
+## What traffic added to the die, already counted in the tiles moved
+var change: int
 ## Tiles the car went through, in order; the last is where it stopped
 var path: Array[int] = []
 ## Whether a mandatory stop held the car with steps left

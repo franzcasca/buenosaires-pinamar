@@ -14,6 +14,13 @@ var start_id := "martinez"
 var board: Board
 ## Index of the tile their car is on
 var tile := 0
+## How they left home, or null for normal traffic
+var departure: Departure
+
+
+## Their traffic level, one of DepartureRules.LEVELS
+func traffic() -> String:
+	return departure.level if departure != null else DepartureRules.NORMAL
 
 
 ## Tiles left to the house

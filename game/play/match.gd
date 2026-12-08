@@ -1,5 +1,5 @@
 ## A race in progress: the players, whose turn it is and who won. Each turn
-## rolls the die (with the hidden catch-up), moves the car tile by tile, stops
+## rolls the die (with the hidden catch-up and the player's traffic), moves the car tile by tile, stops
 ## it at a mandatory stop and ends the race when someone reaches the house,
 ## with steps to spare or not.
 class_name Match
@@ -16,15 +16,18 @@ var current := 0
 var winner := -1
 ## The hidden catch-up of the die
 var catch_up: CatchUp
+## The departure rules: how each player's traffic changes the die
+var departures: DepartureRules
 ## The dice
 var rng := RandomNumberGenerator.new()
 
 
 ## A race for these players, all at the start, with the rules of content/
-static func create(p_players: Array[Player], p_catch_up: CatchUp = null) -> Match:
+static func create(p_players: Array[Player], p_catch_up: CatchUp = null, p_departures: DepartureRules = null) -> Match:
 	var race := Match.new()
 	race.players = p_players
 	race.catch_up = p_catch_up if p_catch_up != null else CatchUp.load_rules()
+	race.departures = p_departures if p_departures != null else DepartureRules.load_rules()
 	race.rng.randomize()
 	for player in p_players:
 		player.tile = 0
@@ -53,10 +56,24 @@ func trip_left() -> Array[float]:
 	return left
 
 
-## Rolls for the current player and moves them
+## What traffic adds to the current player's die, in the region of the tile
+## their car is on
+func die_change() -> int:
+	var player := current_player()
+	var region := player.board.tiles[player.tile].region
+	return departures.die_change(player.traffic(), player.board.route.id, region)
+
+
+## Rolls for the current player and moves them, with the change of their
+## traffic; the car always moves at least one tile
 func take_turn() -> MatchTurn:
 	var tilt := catch_up.tilt(current, trip_left())
-	return move_current(catch_up.roll(rng, tilt))
+	var face := catch_up.roll(rng, tilt)
+	var steps := maxi(face + die_change(), 1)
+	var turn := move_current(steps)
+	turn.roll = face
+	turn.change = steps - face
+	return turn
 
 
 ## Moves the current player this many tiles and passes the turn
