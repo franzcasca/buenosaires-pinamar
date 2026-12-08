@@ -1,0 +1,154 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/play/departure_view.gd" id="1_departure"]
+[ext_resource type="Theme" path="res://game/ui/theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://game/play/face_icon.gd" id="3_face"]
+
+[node name="DepartureView" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_departure")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.96, 0.89, 0.72, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Column" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+theme_override_font_sizes/font_size = 40
+text = "La salida"
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="FaceHolder" type="CenterContainer" parent="Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Face" type="Control" parent="Margin/Column/FaceHolder"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_face")
+
+[node name="Body" type="Label" parent="Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Picker" type="VBoxContainer" parent="Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Month" type="Label" parent="Margin/Column/Picker"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+text = "Diciembre"
+horizontal_alignment = 1
+
+[node name="Calendar" type="GridContainer" parent="Margin/Column/Picker"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6
+columns = 7
+
+[node name="HourRow" type="HBoxContainer" parent="Margin/Column/Picker"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="HourLabel" type="Label" parent="Margin/Column/Picker/HourRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+text = "Hora"
+
+[node name="HourLess" type="Button" parent="Margin/Column/Picker/HourRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+text = "−"
+
+[node name="Hour" type="Label" parent="Margin/Column/Picker/HourRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+theme_override_font_sizes/font_size = 40
+text = "9 h"
+horizontal_alignment = 1
+
+[node name="HourMore" type="Button" parent="Margin/Column/Picker/HourRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+text = "+"
+
+[node name="Plan" type="Label" parent="Margin/Column/Picker"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Summary" type="VBoxContainer" parent="Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Spacer" type="Control" parent="Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Back" type="Button" parent="Margin/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Volver"
+
+[node name="Next" type="Button" parent="Margin/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+theme_override_font_sizes/font_size = 34
+text = "Seguir"

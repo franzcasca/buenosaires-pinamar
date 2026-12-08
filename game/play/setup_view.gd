@@ -1,13 +1,13 @@
 ## Who plays: 1 to 4 players, each with a name, a face, a route and a start
 ## place. The train shows up greyed out with its cancelled stamp. "Arrancar"
-## leaves the race in Match.next and opens the game.
+## leaves the race in Match.next and opens the departure.
 class_name SetupView
 extends Control
 
 ## Scene the back button returns to
 const MAIN_SCENE := "res://game/main.tscn"
-## Scene that plays the race
-const GAME_SCENE := "res://game/play/game_view.tscn"
+## Scene of the departure, before the race
+const DEPARTURE_SCENE := "res://game/play/departure_view.tscn"
 ## Train route file, shown but not playable
 const TRAIN_PATH := "res://content/routes/tren.json"
 ## Fewest and most players
@@ -98,4 +98,4 @@ func _on_start_pressed() -> void:
 			push_error("No board for a player's route")
 			return
 	Match.next = Match.create(players)
-	get_tree().change_scene_to_file(GAME_SCENE)
+	get_tree().change_scene_to_file(DEPARTURE_SCENE)
