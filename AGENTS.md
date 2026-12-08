@@ -29,6 +29,10 @@ powershell -ExecutionPolicy Bypass -File tools\verify.ps1
 
 # Abrir el juego en ventana
 & $env:GODOT_BIN --path .
+
+# APK de Android en build/ (lo instala si hay un celular con depuración USB).
+# Lleva content/private/: no se publica.
+powershell -ExecutionPolicy Bypass -File tools\export_android.ps1
 ```
 
 El smoke test **sale con 0 aunque un script falle**: `verify.ps1` busca `ERROR`
