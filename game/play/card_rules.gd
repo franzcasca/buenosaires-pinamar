@@ -76,12 +76,15 @@ func has_deck(deck_name: String) -> bool:
 
 ## Picks a card from these decks together for a player at this catch-up
 ## tilt: good cards weigh more for the players behind, bad ones for the
-## leader. Null when the decks have no cards.
-func draw(deck_names: Array[String], rng: RandomNumberGenerator, catch_up: CatchUp, p_tilt: float) -> TileCard:
+## leader. Cards with an effect in skip are left out. Null when the decks
+## have no cards.
+func draw(deck_names: Array[String], rng: RandomNumberGenerator, catch_up: CatchUp, p_tilt: float, skip: Array[String] = []) -> TileCard:
 	var cards: Array[TileCard] = []
 	var weights := PackedFloat32Array()
 	for deck_name in deck_names:
 		for tile_card: TileCard in decks.get(deck_name, []):
+			if tile_card.effect in skip:
+				continue
 			cards.append(tile_card)
 			weights.append(tile_card.weight * catch_up.kind_weight(tile_card.kind, p_tilt))
 	var picked := rng.rand_weighted(weights) if not cards.is_empty() else -1

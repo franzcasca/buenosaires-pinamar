@@ -10,7 +10,8 @@
 ## along it next turn. At a toll the player first rolls to pay (with the
 ## catch-up, without traffic): with the toll's value or more they roll again
 ## and move on in the same turn; with less, the car stays and the turn
-## passes.
+## passes. Before rolling, a player may play one card of their hand, for
+## their own car or against another.
 class_name Match
 extends RefCounted
 
@@ -38,6 +39,8 @@ var skipped: Array[int] = []
 var rng := RandomNumberGenerator.new()
 ## What a gravel tile adds to the die of a car on it
 var gravel_change := -1
+## Whether the current player already played a hand card this turn
+var played := false
 
 var _over := false
 
@@ -194,6 +197,89 @@ func take_turn() -> MatchTurn:
 	return turn
 
 
+## Whether the current player can play this card of their hand now, on
+## player target for a card against another car: one card a turn, before
+## rolling. A held card works by itself, and a card that moves the player's
+## own car can't skip the toll it is at.
+func can_play(card: HandCard, target: int = -1) -> bool:
+	var player := current_player()
+	if is_over() or played or awaiting_route() or not card in player.hand:
+		return false
+	match card.target:
+		HandCard.SELF:
+			return not (card.effect == HandCard.MOVE and at_toll())
+		HandCard.OTHER:
+			return target in targets(card)
+	return false
+
+
+## The players a card against another car can be played on: the others
+## still on the road. A car sent to a stop needs one ahead of it, with no
+## toll or fork before it.
+func targets(card: HandCard) -> Array[int]:
+	var found: Array[int] = []
+	for i in players.size():
+		if i == current or i in winners:
+			continue
+		if card.effect == HandCard.TO_STOP and stop_ahead(i) < 0:
+			continue
+		found.append(i)
+	return found
+
+
+## The closest stop (a stop or mandatory stop) ahead of a player's car, or
+## -1 when a toll, the fork or the house comes first
+func stop_ahead(who: int) -> int:
+	var player := players[who]
+	for index in range(player.tile + 1, player.board.size()):
+		var type := player.board.tiles[index].type
+		if type in BoardTile.TYPES_WITH_WHEEL:
+			return index
+		if type == BoardTile.TOLL or type == BoardTile.FORK or type == BoardTile.FINISH:
+			return -1
+	return -1
+
+
+## Plays a card of the current player's hand, on target for one against
+## another car, and uses it up; then the player still rolls. Returns what
+## happened to the car it was played on (player is that car's index), or
+## null when it can't be played. A card that moves a car draws no card
+## where it stops, except the one that sends a car to a stop; that one never
+## rolls again there.
+func play_card(card: HandCard, target: int = -1) -> MatchTurn:
+	if not can_play(card, target):
+		return null
+	var who := current if card.target == HandCard.SELF else target
+	current_player().hand.erase(card)
+	played = true
+	var turn := MatchTurn.new()
+	turn.player = who
+	turn.by = current
+	turn.played = card
+	match card.effect:
+		HandCard.MOVE:
+			if card.value > 0:
+				_walk(card.value, turn.path, turn, who)
+			else:
+				_walk_back(-card.value, turn.path, who)
+		HandCard.LOSE_TURN:
+			turn.guarded = players[who].take_guard(card.cause)
+			if turn.guarded == null:
+				players[who].lost_turns += 1
+				turn.lost_turn = true
+		HandCard.TO_STOP:
+			var stop := stop_ahead(who)
+			_walk(stop - players[who].tile, turn.path, turn, who)
+			var skip: Array[String] = [TileCard.ROLL_AGAIN]
+			_land(turn, who, skip)
+	if players[who].arrived() and not who in winners:
+		winners.append(who)
+		turn.won = true
+		if who == current:
+			_pass_turn()
+	return turn
+
+
 ## Moves the current player this many tiles; where the car stops, a luck,
 ## misfortune or stop tile draws a card for them and does what it says. Then
 ## the turn passes, unless the car stops at the fork without a route or the
@@ -216,10 +302,11 @@ func move_current(steps: int) -> MatchTurn:
 	return turn
 
 
-## Moves the current car forward up to steps tiles, adding each to path. A
-## mandatory stop, a toll or the fork without a route holds it.
-func _walk(steps: int, path: Array[int], turn: MatchTurn) -> void:
-	var player := current_player()
+## Moves the car of player who (the current one by default) forward up to
+## steps tiles, adding each to path. A mandatory stop, a toll or the fork
+## without a route holds it.
+func _walk(steps: int, path: Array[int], turn: MatchTurn, who: int = current) -> void:
+	var player := players[who]
 	var last := player.board.size() - 1
 	for step in steps:
 		if player.tile >= last:
@@ -233,10 +320,10 @@ func _walk(steps: int, path: Array[int], turn: MatchTurn) -> void:
 			break
 
 
-## Moves the current car back up to steps tiles, adding each to path. It
-## never goes back onto a toll or the fork, nor behind them.
-func _walk_back(steps: int, path: Array[int]) -> void:
-	var player := current_player()
+## Moves the car of player who back up to steps tiles, adding each to path.
+## It never goes back onto a toll or the fork, nor behind them.
+func _walk_back(steps: int, path: Array[int], who: int = current) -> void:
+	var player := players[who]
 	for _step in steps:
 		if player.tile <= 0:
 			break
@@ -247,10 +334,10 @@ func _walk_back(steps: int, path: Array[int]) -> void:
 		path.append(player.tile)
 
 
-## Draws the card of the tile the current car stopped on, if it has one, and
-## does what it says
-func _land(turn: MatchTurn) -> void:
-	var player := current_player()
+## Draws the card of the tile the car of player who stopped on, if it has
+## one, and does what it says; cards with an effect in skip are left out
+func _land(turn: MatchTurn, who: int = current, skip: Array[String] = []) -> void:
+	var player := players[who]
 	var tile := player.board.tiles[player.tile]
 	var deck := tile.deck()
 	if deck.is_empty() or cards == null:
@@ -259,8 +346,8 @@ func _land(turn: MatchTurn) -> void:
 	if deck == CardRules.MISFORTUNE and player.traffic() == DepartureRules.JAMMED \
 			and departures.die_change(DepartureRules.JAMMED, player.board.route.id, tile.region) != 0:
 		decks.append(CardRules.JAMMED)
-	var tilt := catch_up.tilt(current, trip_left())
-	var card := cards.draw(decks, rng, catch_up, tilt)
+	var tilt := catch_up.tilt(who, trip_left())
+	var card := cards.draw(decks, rng, catch_up, tilt, skip)
 	if card == null:
 		return
 	turn.card = card
@@ -268,9 +355,9 @@ func _land(turn: MatchTurn) -> void:
 	match card.effect:
 		TileCard.MOVE:
 			if card.value > 0:
-				_walk(card.value, turn.card_path, turn)
+				_walk(card.value, turn.card_path, turn, who)
 			else:
-				_walk_back(-card.value, turn.card_path)
+				_walk_back(-card.value, turn.card_path, who)
 		TileCard.LOSE_TURN:
 			turn.guarded = player.take_guard(card.cause)
 			if turn.guarded == null:
@@ -291,6 +378,7 @@ func _land(turn: MatchTurn) -> void:
 ## ends when the round does.
 func _pass_turn() -> void:
 	skipped.clear()
+	played = false
 	for i in players.size() * 2 + 1:
 		current += 1
 		if current >= players.size():

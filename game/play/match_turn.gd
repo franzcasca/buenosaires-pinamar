@@ -2,8 +2,14 @@
 class_name MatchTurn
 extends RefCounted
 
-## Index of the player who moved
+## Index of the player who moved (for a hand card, whose car it was played
+## on)
 var player: int
+## Hand card played, used up, when this is what a card did and not a roll;
+## or null
+var played: HandCard
+## Index of the player who played that card
+var by := -1
 ## The die
 var roll: int
 ## What traffic and gravel changed the die in the end, already counted in
