@@ -32,8 +32,20 @@ no entra está en "Más adelante".
 ## Tablero
 
 - **Un mapa propio**, dibujado desde los datos de OpenStreetMap de
-  `content/routes/`: las rutas con su forma real, girado para la pantalla
-  vertical (Zona Norte arriba, Pinamar abajo). Sin internet.
+  `content/routes/`: las rutas con su forma real, con el norte arriba (Zona
+  Norte arriba a la izquierda, Pinamar abajo a la derecha). Sin internet y
+  con la atribución de OpenStreetMap. No se gira: solo se acerca, se aleja
+  y se desplaza (pellizco o rueda, arrastre, tocar un casillero). El tren no
+  se dibuja.
+- **Casilleros:** círculos con color por tipo. Las paradas inventadas se ven
+  igual que las reales. En los tramos que comparten las dos rutas, los
+  casilleros de cada una van corridos a su lado (Ruta 2 a la izquierda,
+  Ruta 11 a la derecha). Colores y tamaños provisorios en
+  `game/map/map_style.tres`, editables en Godot.
+- **Nombres según el zoom:** de lejos, la salida, las paradas obligatorias,
+  Pinamar y las rutas; más cerca, todos los casilleros con nombre; muy
+  cerca, también los pueblos sin casillero, en gris. Si dos nombres se
+  pisan, queda el más importante.
 - **La forma es real, la distancia es de juego.** Los casilleros caen sobre
   el camino real, anclados a sus paradas, pero cuántos hay se elige para el
   juego (`content/boards/tablero.json`): cuántos casilleros tiene cada
