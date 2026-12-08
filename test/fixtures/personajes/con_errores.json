@@ -1,0 +1,10 @@
+{
+	"personajes": [
+		{"id": "ana", "nombre": "Ana", "rol": "abuela", "pareja": "beto"},
+		{"id": "beto", "nombre": "Beto", "rol": "abuelo", "pareja": "ana"},
+		{"id": "ana", "nombre": "Otra Ana"},
+		{"nombre": "Sin id"},
+		{"id": "sin_nombre"},
+		{"id": "caro", "nombre": "Caro", "rol": "hijo", "padres": ["ana", "beto"], "orden": 1}
+	]
+}

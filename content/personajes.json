@@ -1,0 +1,17 @@
+{
+	"_nota": "Personajes de ejemplo: una familia genérica. Cada jugador elige quién es de esta lista, y con quiénes viaja (hasta 4 acompañantes). Si existe content/private/personajes.json, el juego usa esa lista en lugar de esta. Claves: 'id' (único, sin espacios), 'nombre' (el que se ve), 'rol' (abuela, abuelo, hijo, nieto u otro), 'pareja' (id), 'padres' (lista de ids), 'orden' (entre hermanos) y 'relacion' (texto libre, para los que no entran en los roles). La cara de cada uno va en content/private/caras/<id>.png (o .jpg); sin foto, un color con la inicial.",
+	"personajes": [
+		{"id": "rosa", "nombre": "Rosa", "rol": "abuela", "pareja": "hector"},
+		{"id": "hector", "nombre": "Héctor", "rol": "abuelo", "pareja": "rosa"},
+		{"id": "laura", "nombre": "Laura", "rol": "hijo", "padres": ["rosa", "hector"], "orden": 1},
+		{"id": "diego", "nombre": "Diego", "rol": "hijo", "padres": ["rosa", "hector"], "orden": 2, "pareja": "sole"},
+		{"id": "marcela", "nombre": "Marcela", "rol": "hijo", "padres": ["rosa", "hector"], "orden": 3},
+		{"id": "sole", "nombre": "Sole", "rol": "otro", "relacion": "pareja de Diego", "pareja": "diego"},
+		{"id": "tomi", "nombre": "Tomi", "rol": "nieto", "padres": ["laura"]},
+		{"id": "juli", "nombre": "Juli", "rol": "nieto", "padres": ["laura"]},
+		{"id": "benja", "nombre": "Benja", "rol": "nieto", "padres": ["diego", "sole"]},
+		{"id": "cami", "nombre": "Cami", "rol": "nieto", "padres": ["diego", "sole"]},
+		{"id": "vale", "nombre": "Vale", "rol": "nieto", "padres": ["marcela"]},
+		{"id": "nora", "nombre": "Nora", "rol": "otro", "relacion": "hermana de Rosa"}
+	]
+}
