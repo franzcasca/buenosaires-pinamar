@@ -1,0 +1,5 @@
+nombre;ruta;km;tipo;lista;id
+Mirador de prueba;Ruta 2;100;;foto;
+Kiosco de prueba;ruta2;389;Parada;Nafta;
+Kiosco de prueba;ruta11;434,5;;nafta;kiosco_de_prueba
+Solo en la 11;11;100;camino;;

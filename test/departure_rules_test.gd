@@ -89,8 +89,28 @@ func test_rolls_follow_the_card_weights() -> void:
 
 
 func test_wrong_cards_are_skipped() -> void:
-	assert_object(DepartureCard.from_data({"shift": 1})).is_null()
-	assert_object(DepartureCard.from_data("nada")).is_null()
-	var card := DepartureCard.from_data({"text": "Hola", "shift": -1, "weight": 3})
+	assert_object(DepartureCard.from_row({"corre": "1"})).is_null()
+	assert_object(DepartureCard.from_row({"texto": "Hola", "corre": "dos"})).is_null()
+	var card := DepartureCard.from_row({"texto": "Hola", "corre": "-1", "peso": "3"})
 	assert_int(card.shift).is_equal(-1)
 	assert_float(card.weight).is_equal(3.0)
+
+
+func test_the_cards_of_content_load() -> void:
+	var rules := DepartureRules.load_rules()
+	assert_int(rules.day_cards.size()).is_greater(2)
+	assert_int(rules.hour_cards.size()).is_greater(2)
+
+
+func test_cards_come_from_the_last_folder_and_wrong_ones_are_skipped() -> void:
+	var dirs: Array[String] = ["res://content", "res://test/fixtures/salidas"]
+	var rules := DepartureRules.load_rules(DepartureRules.PATH, dirs)
+	assert_int(rules.day_cards.size()).is_equal(2)
+	assert_str(rules.day_cards[0].text).is_equal("Mismo día")
+	assert_float(rules.day_cards[0].weight).is_equal(7.0)
+	assert_int(rules.day_cards[1].shift).is_equal(1)
+	assert_float(rules.day_cards[1].weight).is_equal(1.0)
+	assert_int(rules.hour_cards.size()).is_equal(1)
+	assert_int(rules.hour_cards[0].shift).is_equal(-1)
+	assert_float(rules.hour_cards[0].weight).is_equal(0.5)
+	assert_int(rules.days).is_equal(31)

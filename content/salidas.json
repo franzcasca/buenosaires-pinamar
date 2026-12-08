@@ -1,5 +1,5 @@
 {
-	"note": "La salida de cada familia (GDD, 'Salida y tránsito'). Cada jugador planea un día del mes y una hora; después tira el día real con una tarjeta de 'day_cards' y la hora real con una de 'hour_cards'. 'shift' es cuánto corre la salida (días o horas, negativo es antes) y 'weight' la chance relativa de esa tarjeta. 'month': el mes genérico; 'first_weekday' es el día de la semana del 1 (0 es lunes), 'weekday_kinds' el tipo de cada día de la semana y 'special' los días con otro tipo (feriado largo, fiestas). 'traffic': cómo se sale según el tipo de día y la hora (de 'from' hasta antes de 'to'); gana la primera que coincide y si ninguna coincide es 'normal'. 'levels': el nombre de cada nivel, el cambio al dado y en qué regiones actúa (1 Zona Norte, 2 autopista, 3 la ruta). 'lighter': rutas que bajan un nivel en esas regiones (la Ruta 11 se atasca menos).",
+	"note": "La salida de cada familia (GDD, 'Salida y tránsito'). Cada jugador planea un día del mes y una hora; después tira el día real y la hora real, cada uno con una tarjeta de content/salidas.csv (tirada día u hora, texto, corre: cuántos días u horas corre la salida, negativo es antes; peso: la chance relativa). 'month': el mes genérico; 'first_weekday' es el día de la semana del 1 (0 es lunes), 'weekday_kinds' el tipo de cada día de la semana y 'special' los días con otro tipo (feriado largo, fiestas). 'traffic': cómo se sale según el tipo de día y la hora (de 'from' hasta antes de 'to'); gana la primera que coincide y si ninguna coincide es 'normal'. 'levels': el nombre de cada nivel, el cambio al dado y en qué regiones actúa (1 Zona Norte, 2 autopista, 3 la ruta). 'lighter': rutas que bajan un nivel en esas regiones (la Ruta 11 se atasca menos).",
 	"month": {
 		"name": "diciembre",
 		"days": 31,
@@ -15,22 +15,6 @@
 			{"day": 31, "kind": "holidays", "name": "fin de año"}
 		]
 	},
-	"day_cards": [
-		{"text": "Todo según lo planeado: salen el día que dijeron.", "shift": 0, "weight": 40},
-		{"text": "El bolso estaba armado desde la semana pasada. Salen el día previsto.", "shift": 0, "weight": 30},
-		{"text": "El auto no arrancó y hubo que esperar al mecánico: salen un día después.", "shift": 1, "weight": 10},
-		{"text": "Apareció trabajo de último momento: salen un día después.", "shift": 1, "weight": 10},
-		{"text": "Con todo cargado en el baúl, no aguantaron: salen un día antes.", "shift": -1, "weight": 10}
-	],
-	"hour_cards": [
-		{"text": "Puntuales como nunca: salen a la hora planeada.", "shift": 0, "weight": 30},
-		{"text": "Mate preparado, auto cargado: salen a horario.", "shift": 0, "weight": 25},
-		{"text": "Se quedaron dormidos: salen una hora tarde.", "shift": 1, "weight": 10},
-		{"text": "Se olvidaron las llaves y tuvieron que volver: dos horas tarde.", "shift": 2, "weight": 10},
-		{"text": "El perro se escapó justo antes de salir: tres horas tarde.", "shift": 3, "weight": 10},
-		{"text": "Nadie pudo dormir de la ansiedad: salen una hora antes.", "shift": -1, "weight": 8},
-		{"text": "El despertador sonó de más temprano: salen dos horas antes.", "shift": -2, "weight": 7}
-	],
 	"traffic": [
 		{"level": "jammed", "days": ["long_weekend", "holidays"], "from": 12, "to": 17},
 		{"level": "heavy", "days": ["long_weekend", "holidays"], "from": 0, "to": 24},

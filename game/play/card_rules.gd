@@ -39,7 +39,7 @@ var toll_fails: Array[String] = []
 ## Reads the cards files, each from the last of these folders that has it
 static func load_rules(dirs: Array[String] = DIRS) -> CardRules:
 	var rules := CardRules.new()
-	var table := _table(dirs, HAND_FILE)
+	var table := CsvTable.load_last(dirs, HAND_FILE)
 	for index in table.rows.size():
 		var problem: Array[String] = []
 		var hand_card := HandCard.from_row(table.rows[index], problem)
@@ -49,7 +49,7 @@ static func load_rules(dirs: Array[String] = DIRS) -> CardRules:
 			push_warning("Hand card skipped (%s): id '%s' twice" % [table.place(index), hand_card.id])
 		else:
 			rules.hand[hand_card.id] = hand_card
-	table = _table(dirs, TILE_FILE)
+	table = CsvTable.load_last(dirs, TILE_FILE)
 	for index in table.rows.size():
 		var deck_name := CsvTable.to_word(str(table.rows[index].get("lista", "")))
 		var problem: Array[String] = []
@@ -65,23 +65,13 @@ static func load_rules(dirs: Array[String] = DIRS) -> CardRules:
 			var cards: Array[TileCard] = []
 			rules.decks[deck_name] = cards
 		rules.decks[deck_name].append(tile_card)
-	table = _table(dirs, TOLL_FILE)
+	table = CsvTable.load_last(dirs, TOLL_FILE)
 	for row in table.rows:
 		var text := str(row.get("motivo", ""))
 		if not text.is_empty():
 			rules.toll_fails.append(text)
 	return rules
 
-
-## The table of this file from the last folder that has it; empty (with a
-## warning) when none has it
-static func _table(dirs: Array[String], file: String) -> CsvTable:
-	for index in range(dirs.size() - 1, -1, -1):
-		var table := CsvTable.load_file(dirs[index].path_join(file))
-		if table != null:
-			return table
-	push_warning("No %s in %s" % [file, ", ".join(PackedStringArray(dirs))])
-	return CsvTable.new()
 
 
 ## Whether there are cards to draw in this deck

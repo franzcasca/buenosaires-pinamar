@@ -110,8 +110,8 @@ no entra está en "Más adelante".
 - **Salida:** un solo casillero, "Zona Norte". San Isidro o Martínez cambia
   solo dónde se dibuja.
 - **Paradas inventadas:** se agregan como datos (nombre, ruta, km, tipo y
-  lista de tarjetas) en `content/paradas/` o `content/private/paradas/`, sin tocar
-  código. Toman el lugar del casillero de relleno más cercano entre las dos
+  lista de tarjetas), una por fila de un CSV, en `content/paradas/` o
+  `content/private/paradas/`, sin tocar código. Toman el lugar del casillero de relleno más cercano entre las dos
   paradas que la rodean; si no queda ninguno libre o la parada tiene un
   error, se avisa y no se suma. En el tronco o el final aparecen en los dos
   caminos.
@@ -148,7 +148,8 @@ Si dos filas coinciden, gana la de más arriba. La Ruta 11 baja un nivel el
 tránsito en la región de la ruta (se atasca menos). Desde General Madariaga
 hasta la casa el tránsito ya no cuenta. El dado modificado nunca baja de 1, y
 el cartel del turno dice el tránsito de cada uno y cuánto le cambia el dado.
-El mes, las tarjetas, la tabla y los efectos están en `content/salidas.json`.
+Las tarjetas están en `content/salidas.csv`; el mes, la tabla y los
+efectos, en `content/salidas.json`.
 Los números son de arranque y se ajustan jugando.
 
 ## Turno

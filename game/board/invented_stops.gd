@@ -1,8 +1,9 @@
 ## Invented stops: extra tiles added as data, without touching code.
-## Each JSON file in content/paradas (and content/private/paradas) holds
-## {"stops": [...]}, each stop with name, route (an id or a list of ids), km,
-## and optionally type (stop by default), wheel and id. A stop with a mistake
-## is reported with a warning and skipped.
+## Each CSV file in content/paradas (and content/private/paradas) has one
+## stop per row: nombre, ruta (ruta2, ruta11 or "las dos"), km, and
+## optionally tipo (parada by default, camino or obligatoria), lista (the
+## cards it draws, like nafta) and id. A stop with a mistake is reported
+## with a warning and skipped.
 class_name InventedStops
 extends RefCounted
 
@@ -10,9 +11,21 @@ extends RefCounted
 const DIRS: Array[String] = ["res://content/paradas", "res://content/private/paradas"]
 ## Types an invented stop may have
 const TYPES: Array[String] = [BoardTile.ROAD, BoardTile.STOP, BoardTile.MANDATORY_STOP]
+## Words of 'tipo' to TYPES
+const TYPE_WORDS: Dictionary[String, String] = {
+	"parada": BoardTile.STOP, "camino": BoardTile.ROAD,
+	"obligatoria": BoardTile.MANDATORY_STOP, "parada_obligatoria": BoardTile.MANDATORY_STOP,
+}
+## Words of 'ruta' (without spaces or "_") to route ids
+const ROUTE_WORDS: Dictionary[String, Array] = {
+	"ruta2": ["ruta2"], "2": ["ruta2"], "ruta11": ["ruta11"], "11": ["ruta11"],
+	"lasdos": ["ruta2", "ruta11"], "ambas": ["ruta2", "ruta11"],
+}
+## Columns every file needs
+const COLUMNS: Array[String] = ["nombre", "ruta", "km"]
 
 
-## The invented stops of a route found in the JSON files of these folders.
+## The invented stops of a route found in the CSV files of these folders.
 ## Missing folders are fine.
 static func load_dirs(dirs: Array[String], route: RoutePath) -> Array[BoardAnchor]:
 	var anchors: Array[BoardAnchor] = []
@@ -22,7 +35,7 @@ static func load_dirs(dirs: Array[String], route: RoutePath) -> Array[BoardAncho
 		var files := Array(DirAccess.get_files_at(dir))
 		files.sort()
 		for file: String in files:
-			if file.get_extension().to_lower() == "json":
+			if file.get_extension().to_lower() == "csv":
 				anchors.append_array(load_file(dir.path_join(file), route))
 	return anchors
 
@@ -30,21 +43,34 @@ static func load_dirs(dirs: Array[String], route: RoutePath) -> Array[BoardAncho
 ## The invented stops of a route in one file
 static func load_file(path: String, route: RoutePath) -> Array[BoardAnchor]:
 	var anchors: Array[BoardAnchor] = []
-	var json := JSON.new()
-	if json.parse(FileAccess.get_file_as_string(path)) != OK:
-		push_warning("Invented stops skipped: %s, line %d: %s" % [path, json.get_error_line(), json.get_error_message()])
-		return anchors
-	var data: Variant = json.data
-	if not data is Dictionary or not (data as Dictionary).get("stops") is Array:
-		push_warning("Invented stops skipped: %s is not a JSON object with a 'stops' list" % path)
-		return anchors
-	var number := 0
-	for entry: Variant in (data as Dictionary)["stops"]:
-		number += 1
-		var anchor := from_dict(entry, route, "%s, stop %d" % [path, number])
+	var table := CsvTable.load_file(path)
+	for column in COLUMNS:
+		if table == null or not table.has_column(column):
+			push_warning("Invented stops skipped: %s needs the columns %s" % [path, ", ".join(PackedStringArray(COLUMNS))])
+			return anchors
+	for index in table.rows.size():
+		var anchor := from_dict(_entry(table.rows[index]), route, table.place(index))
 		if anchor != null:
 			anchors.append(anchor)
 	return anchors
+
+
+## The entry from_dict reads, from a row of a CSV file
+static func _entry(row: Dictionary) -> Dictionary:
+	var entry := {"name": str(row.get("nombre", ""))}
+	var route_word := CsvTable.to_word(str(row.get("ruta", ""))).replace("_", "")
+	entry["route"] = ROUTE_WORDS.get(route_word, [route_word])
+	var km := CsvTable.to_number(str(row.get("km", "")), NAN)
+	if not is_nan(km):
+		entry["km"] = km
+	var type_word := CsvTable.to_word(str(row.get("tipo", "")))
+	if not type_word.is_empty():
+		entry["type"] = TYPE_WORDS.get(type_word, type_word)
+	entry["wheel"] = CsvTable.to_word(str(row.get("lista", "")))
+	var id := CsvTable.to_word(str(row.get("id", "")))
+	if not id.is_empty():
+		entry["id"] = id
+	return entry
 
 
 ## The anchor of one invented stop for a route, or null when it is for

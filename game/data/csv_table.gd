@@ -34,6 +34,18 @@ static func load_file(path: String) -> CsvTable:
 	return from_bytes(FileAccess.get_file_as_bytes(path), path)
 
 
+## The table of this file from the last of these folders that has it, so
+## one in content/private replaces the generic one; empty (with a warning)
+## when none has it
+static func load_last(dirs: Array[String], file: String) -> CsvTable:
+	for index in range(dirs.size() - 1, -1, -1):
+		var table := load_file(dirs[index].path_join(file))
+		if table != null:
+			return table
+	push_warning("No %s in %s" % [file, ", ".join(PackedStringArray(dirs))])
+	return CsvTable.new()
+
+
 ## A table from the bytes of a CSV file, UTF-8 (with or without a BOM) or
 ## Windows-1252
 static func from_bytes(bytes: PackedByteArray, p_source: String = "") -> CsvTable:

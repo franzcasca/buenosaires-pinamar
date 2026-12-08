@@ -1,12 +1,21 @@
 ## The departure and its traffic (GDD, "Salida y tránsito"): the generic
 ## month, the cards of the day and hour rolls, which traffic each day and hour
-## finds and how it changes the die in each region. Everything comes from
+## finds and how it changes the die in each region. The cards come from
+## content/salidas.csv (one in content/private replaces it), the rest from
 ## content/salidas.json.
 class_name DepartureRules
 extends RefCounted
 
 ## Rules file
 const PATH := "res://content/salidas.json"
+## Cards file: tirada (día or hora), texto, corre, peso
+const CARD_FILE := "salidas.csv"
+## Folders the cards file is read from; a later one replaces an earlier one
+const DIRS: Array[String] = ["res://content", "res://content/private"]
+## Words of 'tirada' for the day roll
+const DAY_WORDS: Array[String] = ["día", "dia"]
+## Words of 'tirada' for the hour roll
+const HOUR_WORDS: Array[String] = ["hora"]
 ## Traffic levels, from best to worst
 const LIGHT := "light"
 const NORMAL := "normal"
@@ -44,8 +53,9 @@ var level_regions: Dictionary[String, Array] = {}
 var lighter: Dictionary[String, Array] = {}
 
 
-## Reads the rules file. A wrong card or rule is warned about and skipped.
-static func load_rules(path: String = PATH) -> DepartureRules:
+## Reads the rules file and the cards file. A wrong card or rule is
+## warned about and skipped.
+static func load_rules(path: String = PATH, card_dirs: Array[String] = DIRS) -> DepartureRules:
 	var rules := DepartureRules.new()
 	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if not parsed is Dictionary:
@@ -67,8 +77,7 @@ static func load_rules(path: String = PATH) -> DepartureRules:
 				var day := int((entry as Dictionary)["day"])
 				rules.special_kinds[day] = str((entry as Dictionary).get("kind", ""))
 				rules.special_names[day] = str((entry as Dictionary).get("name", ""))
-	rules.day_cards = _cards(data.get("day_cards", []), path)
-	rules.hour_cards = _cards(data.get("hour_cards", []), path)
+	rules._read_cards(CsvTable.load_last(card_dirs, CARD_FILE))
 	for entry: Variant in data.get("traffic", []):
 		if entry is Dictionary and str((entry as Dictionary).get("level", "")) in LEVELS:
 			rules.traffic_rules.append(entry as Dictionary)
@@ -167,17 +176,20 @@ static func _pick(rng: RandomNumberGenerator, cards: Array[DepartureCard]) -> De
 	return cards[picked] if picked >= 0 else cards[0]
 
 
-static func _cards(entries: Variant, path: String) -> Array[DepartureCard]:
-	var cards: Array[DepartureCard] = []
-	if not entries is Array:
-		return cards
-	for entry: Variant in entries:
-		var card := DepartureCard.from_data(entry)
-		if card == null:
-			push_warning("Wrong departure card in %s: %s" % [path, entry])
+## Adds the cards of the table to the day and hour rolls
+func _read_cards(table: CsvTable) -> void:
+	for index in table.rows.size():
+		var row_roll := CsvTable.to_word(str(table.rows[index].get("tirada", "")))
+		var problem: Array[String] = []
+		var card := DepartureCard.from_row(table.rows[index], problem)
+		if problem.is_empty() and not row_roll in DAY_WORDS and not row_roll in HOUR_WORDS:
+			problem.append("'tirada' must be día or hora")
+		if not problem.is_empty():
+			push_warning("Departure card skipped (%s): %s" % [table.place(index), problem[0]])
+		elif row_roll in DAY_WORDS:
+			day_cards.append(card)
 		else:
-			cards.append(card)
-	return cards
+			hour_cards.append(card)
 
 
 static func _ints(values: Variant) -> Array[int]:

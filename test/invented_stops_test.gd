@@ -66,3 +66,12 @@ func test_shipped_examples_join_both_boards() -> void:
 	assert_object(ruta11.find_tile("estación_de_servicio_con_baño")).is_not_null()
 	assert_object(ruta2.find_tile("vaca_en_el_medio_del_camino")).is_not_null()
 	assert_object(ruta11.find_tile("vaca_en_el_medio_del_camino")).is_not_null()
+
+
+func test_spanish_words_of_a_row() -> void:
+	var route := RoutePath.load_route("ruta11")
+	var anchors := InventedStops.load_file(OK_DIR.path_join("extra.csv"), route)
+	var names: Array[String] = []
+	for anchor in anchors:
+		names.append("%s:%s:%.1f" % [anchor.id, anchor.type, anchor.km])
+	assert_array(names).is_equal(["kiosco_de_prueba:stop:434.5", "solo_en_la_11:road:100.0"])

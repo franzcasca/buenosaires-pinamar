@@ -1,0 +1,10 @@
+nombre,ruta,km,tipo,lista,id
+,ruta2,100,,foto,
+Ruta inventada,ruta3,100,,foto,
+Muy lejos,ruta2,900,,foto,
+Sin km,ruta2,,,foto,
+Km raro,ruta2,cien,,foto,
+Sin ruleta,ruta2,100,,,
+Ruleta rara,ruta2,100,,casino,
+Otra casa,ruta2,100,finish,,
+Atalaya trucha,ruta2,100,,foto,atalaya

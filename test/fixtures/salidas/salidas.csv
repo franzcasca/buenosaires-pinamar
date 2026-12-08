@@ -1,0 +1,8 @@
+tirada;texto;corre;peso
+Día;Mismo día;0;7
+dia;Un día después;1;
+hora;Una hora antes;-1;0,5
+semana;Una semana;7;
+hora;;1;
+hora;Media hora;0,5;
+hora;Peso raro;1;mucho

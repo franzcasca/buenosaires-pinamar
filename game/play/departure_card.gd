@@ -11,13 +11,20 @@ var shift: int
 var weight := 1.0
 
 
-## A card from one entry of content/salidas.json, or null if it is wrong
-static func from_data(data: Variant) -> DepartureCard:
-	if not data is Dictionary or str((data as Dictionary).get("text", "")).is_empty():
+## A card from a row of content/salidas.csv (texto, corre, peso), or null
+## (with the reason in problem[0]) when it is wrong
+static func from_row(row: Dictionary, problem: Array[String] = []) -> DepartureCard:
+	var row_text := str(row.get("texto", ""))
+	var row_shift := CsvTable.to_number(str(row.get("corre", "")))
+	var row_weight := CsvTable.to_number(str(row.get("peso", "")), 1.0)
+	if row_text.is_empty():
+		problem.append("needs a 'texto'")
+	elif is_nan(row_shift) or is_nan(row_weight) or row_shift != roundf(row_shift):
+		problem.append("'corre' must be a whole number and 'peso' a number")
+	if not problem.is_empty():
 		return null
-	var entry := data as Dictionary
 	var card := DepartureCard.new()
-	card.text = str(entry["text"])
-	card.shift = int(entry.get("shift", 0))
-	card.weight = maxf(float(entry.get("weight", 1.0)), 0.0)
+	card.text = row_text
+	card.shift = roundi(row_shift)
+	card.weight = maxf(row_weight, 0.0)
 	return card

@@ -1,0 +1,13 @@
+tirada,texto,corre,peso
+día,Todo según lo planeado: salen el día que dijeron.,0,40
+día,El bolso estaba armado desde la semana pasada. Salen el día previsto.,0,30
+día,El auto no arrancó y hubo que esperar al mecánico: salen un día después.,1,10
+día,Apareció trabajo de último momento: salen un día después.,1,10
+día,"Con todo cargado en el baúl, no aguantaron: salen un día antes.",-1,10
+hora,Puntuales como nunca: salen a la hora planeada.,0,30
+hora,"Mate preparado, auto cargado: salen a horario.",0,25
+hora,Se quedaron dormidos: salen una hora tarde.,1,10
+hora,Se olvidaron las llaves y tuvieron que volver: dos horas tarde.,2,10
+hora,El perro se escapó justo antes de salir: tres horas tarde.,3,10
+hora,Nadie pudo dormir de la ansiedad: salen una hora antes.,-1,8
+hora,El despertador sonó de más temprano: salen dos horas antes.,-2,7

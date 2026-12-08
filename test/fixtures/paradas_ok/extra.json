@@ -1,8 +1,0 @@
-{
-	"stops": [
-		{"name": "Mirador de prueba", "route": "ruta2", "km": 100.0, "wheel": "foto"},
-		{"name": "Kiosco de prueba", "route": "ruta2", "km": 389.0, "wheel": "nafta"},
-		{"id": "kiosco_de_prueba", "name": "Kiosco de prueba", "route": "ruta11", "km": 434.5, "wheel": "nafta"},
-		{"name": "Solo en la 11", "route": "ruta11", "km": 100.0, "type": "road"}
-	]
-}
