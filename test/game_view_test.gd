@@ -97,6 +97,36 @@ func test_the_car_hops_one_tile_at_a_time() -> void:
 	assert_int(game.tokens[0].tile).is_equal(3)
 
 
+func test_the_camera_comes_closer_for_tiles_nearly_on_top_of_each_other() -> void:
+	# Retiro and Paseo del Bajo are 300 m apart: a few map pixels
+	var race := _race(["ruta2"])
+	race.players[0].tile = 6
+	var game := _game(race)
+	var token := game.tokens[0]
+	var gap := game.token_base(token, 6).distance_to(game.token_base(token, 7))
+	assert_float(gap * game.camera().zoom.x).is_less(GameView.MIN_HOP_SCREEN)
+	var close := game.hop_zoom(token, 6, 7, game.camera().zoom.x)
+	assert_float(gap * close).is_greater_equal(GameView.MIN_HOP_SCREEN - 0.01)
+	var start := game.camera().zoom.x
+	game.show_turn(race.move_current(1))
+	await await_millis(int((GameView.ROLL_TIME + GameView.SHOW_ROLL_TIME + GameView.HOP_TIME * 0.9) * 1000))
+	assert_float(game.camera().zoom.x).is_greater(start * 2.0)
+	# Once the move ends, back to where it was (the turn sign comes no
+	# farther than the middle zoom)
+	await await_millis(int((GameView.HOP_TIME + MapCamera.GLIDE_TIME) * 1000) + 300)
+	var back := maxf(start, game.map.style.mid_zoom * 1.5)
+	assert_float(game.camera().zoom.x).is_equal_approx(back, 0.01)
+
+
+func test_a_long_hop_keeps_the_zoom() -> void:
+	var game := _game(_race(["ruta2"]))
+	var token := game.tokens[0]
+	var far := 1
+	while game.token_base(token, far).distance_to(game.token_base(token, far + 1)) < 100.0:
+		far += 1
+	assert_float(game.hop_zoom(token, far, far + 1, 1.2)).is_equal_approx(1.2, 0.001)
+
+
 func test_a_car_sharing_a_tile_hops_from_where_it_rests() -> void:
 	var race := _race(["ruta2", "ruta2"])
 	race.players[0].tile = 5

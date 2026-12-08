@@ -18,6 +18,10 @@ const SETUP_SCENE := "res://game/play/setup_view.tscn"
 const MAIN_SCENE := "res://game/main.tscn"
 ## Seconds a hop from one tile to the next takes
 const HOP_TIME := 0.25
+## Screen pixels a hop covers at least: the camera comes closer for tiles
+## that sit nearly on top of each other, so a hop never looks like a jump in
+## place
+const MIN_HOP_SCREEN := 48.0
 ## Seconds the die spins before showing its number
 const ROLL_TIME := 0.6
 ## Seconds the number shows before the car moves
@@ -55,6 +59,8 @@ var _turn: MatchTurn
 ## Tiles of the turn still to hop
 var _hops: Array[int] = []
 var _roll_tween: Tween
+## Zoom before the camera came closer for short hops, or 0 when it did not
+var _zoom_before_hops := 0.0
 ## Whether the card of the turn being shown was already shown
 var _card_seen := false
 ## Whether the second card of the turn (the bathroom) was already shown
@@ -139,7 +145,9 @@ static func demo_match() -> Match:
 func _process(delta: float) -> void:
 	if not _hops.is_empty():
 		var token := tokens[_turn.player]
-		token.hop_to = _hops[0]
+		if token.hop_to < 0:
+			token.hop_to = _hops[0]
+			_zoom_for_hop(token)
 		token.hop += delta / HOP_TIME
 		if token.hop >= 1.0:
 			token.tile = int(_hops.pop_front())
@@ -148,6 +156,25 @@ func _process(delta: float) -> void:
 			if _hops.is_empty():
 				_hops_done()
 	_place_tokens()
+
+
+## The zoom at which the hop of this car from one tile to the next covers
+## at least MIN_HOP_SCREEN, never farther than at_least
+func hop_zoom(token: PlayerToken, from_tile: int, to_tile: int, at_least: float) -> float:
+	var length := token_base(token, from_tile).distance_to(token_base(token, to_tile))
+	if length <= 0.0:
+		return camera().max_zoom
+	return clampf(MIN_HOP_SCREEN / length, at_least, camera().max_zoom)
+
+
+## Comes closer for a short hop and back for a long one, never farther than
+## the zoom the move started at
+func _zoom_for_hop(token: PlayerToken) -> void:
+	if _zoom_before_hops <= 0.0:
+		_zoom_before_hops = camera().zoom.x
+	var to_zoom := hop_zoom(token, token.tile, token.hop_to, _zoom_before_hops)
+	if not is_equal_approx(to_zoom, camera().zoom.x):
+		camera().zoom_to(to_zoom, HOP_TIME)
 
 
 ## The map camera
@@ -296,6 +323,7 @@ func play_hand(target: int = -1) -> bool:
 	_card_seen = false
 	_extra_seen = false
 	_turn = played
+	_zoom_before_hops = 0.0
 	(%RollButton as Button).disabled = true
 	_set_hand_disabled(true)
 	(%SkipArea as Control).visible = true
@@ -364,6 +392,7 @@ func _set_hand_disabled(disabled: bool) -> void:
 ## pay; then the die, then the car hopping
 func show_turn(turn: MatchTurn) -> void:
 	_turn = turn
+	_zoom_before_hops = 0.0
 	(%RollButton as Button).disabled = true
 	(%PayButton as Button).disabled = true
 	_set_hand_disabled(true)
@@ -579,6 +608,8 @@ func _end_move() -> void:
 	(%SkipArea as Control).visible = false
 	(%DiePanel as Control).visible = false
 	camera().stop_following()
+	if _zoom_before_hops > 0.0:
+		camera().zoom_to(_zoom_before_hops, MapCamera.GLIDE_TIME)
 	var player := race.players[turn.player]
 	if race.is_over():
 		_show_winners()
@@ -713,7 +744,9 @@ func _show_sign(said: String, with_skipped: bool = true) -> void:
 	(%RollButton as Button).disabled = false
 	var token := tokens[race.current]
 	%Tokens.move_child(token, -1)
-	camera().glide_to(token_base(token, token.tile), maxf(camera().zoom.x, map.style.mid_zoom * 1.5))
+	var zoom := _zoom_before_hops if _zoom_before_hops > 0.0 else camera().zoom.x
+	_zoom_before_hops = 0.0
+	camera().glide_to(token_base(token, token.tile), maxf(zoom, map.style.mid_zoom * 1.5))
 
 
 ## Who rides with this player, small faces and their names, under the turn

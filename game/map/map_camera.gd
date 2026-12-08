@@ -29,6 +29,7 @@ var _touches: Dictionary[int, Vector2] = {}
 var _press_at := Vector2.INF
 var _dragged := false
 var _glide: Tween
+var _zoom_tween: Tween
 
 
 ## The map point under a screen point
@@ -53,10 +54,21 @@ func pan(screen_delta: Vector2) -> void:
 func glide_to(map_point: Vector2, to_zoom: float) -> void:
 	if _glide != null:
 		_glide.kill()
+	if _zoom_tween != null:
+		_zoom_tween.kill()
 	var end_zoom := clampf(to_zoom, min_zoom, max_zoom)
-	_glide = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_glide =create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	_glide.tween_property(self, "position", _clamped(map_point), GLIDE_TIME)
 	_glide.tween_property(self, "zoom", Vector2(end_zoom, end_zoom), GLIDE_TIME)
+
+
+## Zooms smoothly in this many seconds, wherever the camera is or goes
+func zoom_to(to_zoom: float, time: float) -> void:
+	if _zoom_tween != null:
+		_zoom_tween.kill()
+	var end_zoom := clampf(to_zoom, min_zoom, max_zoom)
+	_zoom_tween = create_tween().set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_zoom_tween.tween_property(self, "zoom", Vector2(end_zoom, end_zoom), time)
 
 
 ## Keeps a node in the middle of the screen until stop_following or a drag

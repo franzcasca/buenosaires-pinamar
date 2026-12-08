@@ -159,6 +159,8 @@ Los números son de arranque y se ajustan jugando.
 1. Antes de tirar, puede jugar una carta de su mano (una por turno).
 2. Tira el dado (con su modificador) y avanza: la ficha salta casillero
    por casillero con la cámara detrás (un toque termina el movimiento).
+   Donde los casilleros quedan casi encima (Retiro, la llegada a Pinamar)
+   la cámara se acerca para que cada salto se vea, y después vuelve.
 3. Resuelve el casillero: si saca tarjeta, la ve y "Seguir".
 
 ## Casilleros
