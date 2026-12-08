@@ -5,6 +5,9 @@
 class_name Match
 extends RefCounted
 
+## The race the game screen plays next, left by the setup screen
+static var next: Match
+
 ## Everyone in the race, in turn order
 var players: Array[Player] = []
 ## Index of the player whose turn it is

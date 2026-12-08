@@ -1,0 +1,259 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/play/setup_view.gd" id="1_setup"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_button"]
+bg_color = Color(1, 0.98, 0.93, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.13, 0.22, 0.36, 0.35)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_button_on"]
+bg_color = Color(0.13, 0.22, 0.36, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_button_off"]
+bg_color = Color(0.9, 0.87, 0.8, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_row"]
+bg_color = Color(1, 0.97, 0.9, 1)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+content_margin_left = 14.0
+content_margin_top = 14.0
+content_margin_right = 14.0
+content_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_edit"]
+bg_color = Color(1, 1, 1, 1)
+border_width_bottom = 3
+border_color = Color(0.13, 0.22, 0.36, 0.5)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBox_empty"]
+
+[sub_resource type="Theme" id="Theme_setup"]
+default_font_size = 28
+Button/colors/font_color = Color(0.13, 0.22, 0.36, 1)
+Button/colors/font_hover_color = Color(0.13, 0.22, 0.36, 1)
+Button/colors/font_pressed_color = Color(1, 1, 1, 1)
+Button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+Button/colors/font_focus_color = Color(0.13, 0.22, 0.36, 1)
+Button/colors/font_disabled_color = Color(0.13, 0.22, 0.36, 0.35)
+Button/styles/normal = SubResource("StyleBox_button")
+Button/styles/hover = SubResource("StyleBox_button")
+Button/styles/pressed = SubResource("StyleBox_button_on")
+Button/styles/hover_pressed = SubResource("StyleBox_button_on")
+Button/styles/disabled = SubResource("StyleBox_button_off")
+Button/styles/focus = SubResource("StyleBox_empty")
+LineEdit/colors/font_color = Color(0.13, 0.22, 0.36, 1)
+LineEdit/styles/normal = SubResource("StyleBox_edit")
+LineEdit/styles/focus = SubResource("StyleBox_empty")
+PanelContainer/styles/panel = SubResource("StyleBox_row")
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_train"]
+bg_color = Color(0.85, 0.82, 0.76, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_stamp"]
+bg_color = Color(1, 1, 1, 0)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.78, 0.15, 0.15, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="SetupView" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("Theme_setup")
+script = ExtResource("1_setup")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.96, 0.89, 0.72, 1)
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="Column" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="Margin/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+theme_override_font_sizes/font_size = 44
+text = "¿Quiénes viajan?"
+horizontal_alignment = 1
+
+[node name="CountRow" type="HBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 16
+
+[node name="CountLabel" type="Label" parent="Margin/Column/CountRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+text = "Jugadores"
+
+[node name="Less" type="Button" parent="Margin/Column/CountRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+text = "−"
+
+[node name="Count" type="Label" parent="Margin/Column/CountRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+theme_override_font_sizes/font_size = 40
+text = "2"
+horizontal_alignment = 1
+
+[node name="More" type="Button" parent="Margin/Column/CountRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(72, 72)
+layout_mode = 2
+text = "+"
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/Column"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Margin/Column/Scroll"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 16
+
+[node name="Train" type="PanelContainer" parent="Margin/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_train")
+
+[node name="TrainRow" type="HBoxContainer" parent="Margin/Column/Train"]
+layout_mode = 2
+
+[node name="TrainText" type="VBoxContainer" parent="Margin/Column/Train/TrainRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TrainName" type="Label" parent="Margin/Column/Train/TrainRow/TrainText"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
+text = "Tren"
+autowrap_mode = 3
+
+[node name="TrainDates" type="Label" parent="Margin/Column/Train/TrainRow/TrainText"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
+theme_override_font_sizes/font_size = 20
+autowrap_mode = 3
+
+[node name="TrainNote" type="Label" parent="Margin/Column/Train/TrainRow/TrainText"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.5, 0.5, 1)
+theme_override_font_sizes/font_size = 20
+text = "No se puede elegir."
+
+[node name="StampHolder" type="Control" parent="Margin/Column/Train/TrainRow"]
+custom_minimum_size = Vector2(200, 90)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Stamp" type="Label" parent="Margin/Column/Train/TrainRow/StampHolder"]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 10.0
+offset_top = 15.0
+offset_right = 190.0
+offset_bottom = 75.0
+rotation = -0.26
+pivot_offset = Vector2(90, 30)
+theme_override_colors/font_color = Color(0.78, 0.15, 0.15, 0.9)
+theme_override_font_sizes/font_size = 30
+theme_override_styles/normal = SubResource("StyleBox_stamp")
+text = "CANCELADO"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Margin/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Back" type="Button" parent="Margin/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Volver"
+
+[node name="Start" type="Button" parent="Margin/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 34
+text = "Arrancar"
