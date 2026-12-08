@@ -22,14 +22,19 @@ const TO_STOP := "to_stop"
 const PAY_TOLL := "pay_toll"
 ## Saves a lost turn of its cause
 const GUARD := "guard"
+## Someone needs to pee: takes from the die until played, as a pit stop that
+## spends the turn (Player.urge, never one of the hand)
+const URGE := "urge"
+## Another car gets the urge to pee
+const GIVE_URGE := "give_urge"
 ## What a hand card may do
-const EFFECTS: Array[String] = [MOVE, LOSE_TURN, TO_STOP, PAY_TOLL, GUARD]
+const EFFECTS: Array[String] = [MOVE, LOSE_TURN, TO_STOP, PAY_TOLL, GUARD, URGE, GIVE_URGE]
 ## Words of 'para' in content/cartas.csv to TARGETS
 const TARGET_WORDS: Dictionary[String, String] = {"uno": SELF, "otro": OTHER, "sola": HELD}
 ## Words of 'efecto' in content/cartas.csv to EFFECTS
 const EFFECT_WORDS: Dictionary[String, String] = {
 	"avanzar": MOVE, "perder_turno": LOSE_TURN, "a_la_parada": TO_STOP,
-	"pagar_peaje": PAY_TOLL, "salva": GUARD,
+	"pagar_peaje": PAY_TOLL, "salva": GUARD, "ganas": URGE, "dar_ganas": GIVE_URGE,
 }
 
 ## Id in content/cartas.csv, like "atajo"

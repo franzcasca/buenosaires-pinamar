@@ -19,6 +19,14 @@ var change: int
 var traffic: int
 ## What gravel added to the die
 var gravel: int
+## What the urge to pee added to the die
+var urge: int
+## Urge to pee the card gave (Player.urge), or null
+var urged: HandCard
+## Whether the card came from a bathroom and took the urge away
+var relieved: bool
+## Whether the urge card was played: a pit stop that spent the turn
+var pit_stop: bool
 ## Tiles the car went through, in order; the last is where it stopped
 var path: Array[int] = []
 ## Whether a mandatory stop, a toll or the fork held the car with steps left

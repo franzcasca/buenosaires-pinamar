@@ -32,6 +32,12 @@ var departure: Departure
 var hand: Array[HandCard] = []
 ## Turns they still have to skip
 var lost_turns := 0
+## Someone in the car needs to pee (HandCard.URGE, named after them), or
+## null. It takes from the die until it is played (a pit stop) or the car
+## stops at a bathroom. It is not one of the hand: it can't be dropped.
+var urge: HandCard
+## Turns of theirs that started with the urge, the one it came in not counted
+var urge_turns := 0
 
 
 ## Puts them on the board of a route, on the same tile

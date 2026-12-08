@@ -112,12 +112,20 @@ func deal(rng: RandomNumberGenerator, catch_up: CatchUp, p_tilt: float, id: Stri
 
 
 ## A text with the player's name and, for {acompañante}, the same one of
-## their companions in all of it (the player when they travel alone)
-static func say(text: String, player: Player, rng: RandomNumberGenerator) -> String:
-	var companion := player.name
-	if not player.companions.is_empty():
-		companion = player.companions[rng.randi_range(0, player.companions.size() - 1)].name
+## their companions in all of it (the player when they travel alone);
+## companion, when given, is that one
+static func say(text: String, player: Player, rng: RandomNumberGenerator, companion: String = "") -> String:
+	if companion.is_empty():
+		companion = pick_companion(player, rng)
 	return text.replace(PLAYER_TAG, player.name).replace(COMPANION_TAG, companion)
+
+
+## The name of one of the player's companions, or the player's when they
+## travel alone
+static func pick_companion(player: Player, rng: RandomNumberGenerator) -> String:
+	if player.companions.is_empty():
+		return player.name
+	return player.companions[rng.randi_range(0, player.companions.size() - 1)].name
 
 
 ## Why a toll could not be paid, a different one each time it can

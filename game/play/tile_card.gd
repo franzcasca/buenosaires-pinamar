@@ -13,8 +13,11 @@ const LOSE_TURN := "lose_turn"
 const ROLL_AGAIN := "roll_again"
 ## Gains a hand card: card, or a random one when empty
 const CARD := "card"
+## Someone in the car needs to pee (Player.urge); never drawn by a car that
+## already has the urge
+const URGE := "urge"
 ## What a tile card may do
-const EFFECTS: Array[String] = [NONE, MOVE, LOSE_TURN, ROLL_AGAIN, CARD]
+const EFFECTS: Array[String] = [NONE, MOVE, LOSE_TURN, ROLL_AGAIN, CARD, URGE]
 ## Good for whoever draws it: weighs more for the players behind
 const GOOD := "good"
 ## Neither good nor bad
@@ -29,7 +32,7 @@ const KIND_WORDS: Dictionary[String, String] = {"buena": GOOD, "neutra": NEUTRAL
 ## backwards)
 const EFFECT_WORDS: Dictionary[String, String] = {
 	"nada": NONE, "avanzar": MOVE, "volver": MOVE, "perder_turno": LOSE_TURN,
-	"tirar_de_nuevo": ROLL_AGAIN, "carta": CARD,
+	"tirar_de_nuevo": ROLL_AGAIN, "carta": CARD, "ganas": URGE,
 }
 
 ## Text shown; may say {jugador} or {acompañante}

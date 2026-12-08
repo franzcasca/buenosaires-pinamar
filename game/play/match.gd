@@ -44,6 +44,16 @@ var gravel_change := -1
 var extra_decks: Dictionary[String, String] = {}
 ## Chance of that second card, by stop deck
 var extra_chances: Dictionary[String, float] = {}
+## Id of the hand card that is the urge to pee
+var urge_card := "ganas"
+## What the urge to pee adds to the die at first
+var urge_change := -1
+## Turns of the player after which the urge takes that much more
+var urge_every := 3
+## The most the urge takes from the die
+var urge_max := -3
+## Decks whose cards take the urge away (a bathroom)
+var urge_relief: Array[String] = ["baño"]
 ## Whether the current player already played a hand card this turn
 var played := false
 
@@ -59,6 +69,7 @@ static func create(p_players: Array[Player], p_catch_up: CatchUp = null, p_depar
 	race.players = p_players
 	race.gravel_change = load_gravel_change()
 	race.load_extra_decks()
+	race.load_urge()
 	race.catch_up = p_catch_up if p_catch_up != null else CatchUp.load_rules()
 	race.departures = p_departures if p_departures != null else DepartureRules.load_rules()
 	race.cards = p_cards if p_cards != null else CardRules.load_rules()
@@ -151,9 +162,21 @@ func tile_change() -> int:
 	return gravel_change if player.board.tiles[player.tile].type == BoardTile.GRAVEL else 0
 
 
-## Everything added to the current player's die: traffic and gravel
+## What the urge to pee adds to the die of player who (the current one by
+## default): urge_change, and that much more every urge_every of their
+## turns, down to urge_max; 0 without the urge
+func urge_change_of(who: int = current) -> int:
+	var player := players[who]
+	if player.urge == null:
+		return 0
+	var more := floori(float(maxi(player.urge_turns, 1) - 1) / maxi(urge_every, 1))
+	return maxi(urge_change * (1 + more), urge_max)
+
+
+## Everything added to the current player's die: traffic, gravel and the
+## urge to pee
 func die_change() -> int:
-	return traffic_change() + tile_change()
+	return traffic_change() + tile_change() + urge_change_of()
 
 
 ## What gravel adds to a die, from content/reglas.json ("tiles", "gravel_change")
@@ -178,11 +201,31 @@ func load_extra_decks(path: String = CatchUp.RULES_PATH) -> void:
 		extra_chances[str(deck)] = clampf(float((entry as Dictionary).get("chance", 0.0)), 0.0, 1.0)
 
 
+## Reads the urge to pee from content/reglas.json ("urge": card, change,
+## every, max, relieved_by)
+func load_urge(path: String = CatchUp.RULES_PATH) -> void:
+	var urge := _rules_part(path, "urge")
+	urge_card = str(urge.get("card", urge_card))
+	urge_change = int(urge.get("change", urge_change))
+	urge_every = maxi(int(urge.get("every", urge_every)), 1)
+	urge_max = int(urge.get("max", urge_max))
+	var relief: Variant = urge.get("relieved_by")
+	if relief is Array:
+		urge_relief.clear()
+		for deck: Variant in relief:
+			urge_relief.append(str(deck))
+
+
 ## The "tiles" part of content/reglas.json, empty when it is missing
 static func _tile_rules(path: String) -> Dictionary:
+	return _rules_part(path, "tiles")
+
+
+## A part of content/reglas.json, empty when it is missing
+static func _rules_part(path: String, part: String) -> Dictionary:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if data is Dictionary and (data as Dictionary).get("tiles") is Dictionary:
-		return (data as Dictionary)["tiles"]
+	if data is Dictionary and (data as Dictionary).get(part) is Dictionary:
+		return (data as Dictionary)[part]
 	return {}
 
 
@@ -224,12 +267,14 @@ func take_turn(money: HandCard = null) -> MatchTurn:
 	var face := catch_up.roll(rng, tilt)
 	var traffic := traffic_change()
 	var gravel := tile_change()
-	var steps := maxi(face + traffic + gravel, 1)
+	var urge := urge_change_of()
+	var steps := maxi(face + traffic + gravel + urge, 1)
 	var turn := move_current(steps)
 	turn.roll = face
 	turn.change = steps - face
 	turn.traffic = traffic
 	turn.gravel = gravel
+	turn.urge = urge
 	turn.toll_pay = pay
 	turn.toll_roll = paid_with
 	turn.toll_card = money
@@ -273,7 +318,11 @@ func drop_card(who: int, card: HandCard) -> bool:
 ## own car can't skip the toll it is at.
 func can_play(card: HandCard, target: int = -1) -> bool:
 	var player := current_player()
-	if is_over() or played or awaiting_route() or not card in player.hand:
+	if is_over() or played or awaiting_route():
+		return false
+	if card == player.urge and card != null:
+		return true
+	if not card in player.hand:
 		return false
 	match card.target:
 		HandCard.SELF:
@@ -292,6 +341,8 @@ func targets(card: HandCard) -> Array[int]:
 		if i == current or i in winners:
 			continue
 		if card.effect == HandCard.TO_STOP and stop_ahead(i) < 0:
+			continue
+		if card.effect == HandCard.GIVE_URGE and (players[i].urge != null or cards == null or not cards.hand.has(urge_card)):
 			continue
 		found.append(i)
 	return found
@@ -319,13 +370,19 @@ func stop_ahead(who: int) -> int:
 func play_card(card: HandCard, target: int = -1) -> MatchTurn:
 	if not can_play(card, target):
 		return null
-	var who := current if card.target == HandCard.SELF else target
+	var who := current if card.target == HandCard.SELF or card == current_player().urge else target
 	current_player().hand.erase(card)
 	played = true
 	var turn := MatchTurn.new()
 	turn.player = who
 	turn.by = current
 	turn.played = card
+	if card == current_player().urge:
+		current_player().urge = null
+		current_player().urge_turns = 0
+		turn.pit_stop = true
+		_pass_turn()
+		return turn
 	match card.effect:
 		HandCard.MOVE:
 			if card.value > 0:
@@ -342,6 +399,8 @@ func play_card(card: HandCard, target: int = -1) -> MatchTurn:
 			_walk(stop - players[who].tile, turn.path, turn, who)
 			var skip: Array[String] = [TileCard.ROLL_AGAIN]
 			_land(turn, who, skip)
+		HandCard.GIVE_URGE:
+			turn.urged = _give_urge(who, CardRules.pick_companion(players[who], rng))
 	if players[who].arrived() and not who in winners:
 		winners.append(who)
 		turn.won = true
@@ -418,6 +477,9 @@ func _land(turn: MatchTurn, who: int = current, skip: Array[String] = []) -> voi
 	if deck == CardRules.MISFORTUNE and player.traffic() == DepartureRules.JAMMED \
 			and departures.die_change(DepartureRules.JAMMED, player.board.route.id, tile.region) != 0:
 		decks.append(CardRules.JAMMED)
+	if player.urge != null:
+		skip = skip.duplicate()
+		skip.append(TileCard.URGE)
 	_draw(turn, who, decks, skip)
 	var extra: String = extra_decks.get(deck, "")
 	if extra.is_empty() or rng.randf() >= extra_chances.get(deck, 0.0):
@@ -441,8 +503,13 @@ func _draw(into: MatchTurn, who: int, decks: Array[String], skip: Array[String])
 	var card := cards.draw(decks, rng, catch_up, tilt, skip)
 	if card == null:
 		return false
+	var companion := CardRules.pick_companion(player, rng)
 	into.card = card
-	into.card_text = CardRules.say(card.text, player, rng)
+	into.card_text = CardRules.say(card.text, player, rng, companion)
+	if player.urge != null and decks.any(func(deck: String) -> bool: return deck in urge_relief):
+		player.urge = null
+		player.urge_turns = 0
+		into.relieved = true
 	match card.effect:
 		TileCard.MOVE:
 			if card.value > 0:
@@ -459,9 +526,24 @@ func _draw(into: MatchTurn, who: int, decks: Array[String], skip: Array[String])
 		TileCard.CARD:
 			var gained := cards.deal(rng, catch_up, tilt, card.card)
 			if gained != null:
-				into.gained = gained.dealt(CardRules.say(gained.name, player, rng))
+				into.gained = gained.dealt(CardRules.say(gained.name, player, rng, companion))
 				into.hand_full = not player.take_card(into.gained)
+		TileCard.URGE:
+			into.urged = _give_urge(who, companion)
 	return true
+
+
+## Gives the urge to pee to the car of player who, named after companion;
+## null (and nothing changes) when they already have it or there is no
+## urge card
+func _give_urge(who: int, companion: String) -> HandCard:
+	var player := players[who]
+	if player.urge != null or cards == null or not cards.hand.has(urge_card):
+		return null
+	var urge := cards.hand[urge_card]
+	player.urge = urge.dealt(CardRules.say(urge.name, player, rng, companion))
+	player.urge_turns = 0
+	return player.urge
 
 
 ## Gives the turn to the next player who is still on the road; one who lost
@@ -479,6 +561,8 @@ func _pass_turn() -> void:
 				return
 		if current in winners:
 			continue
+		if players[current].urge != null:
+			players[current].urge_turns += 1
 		if players[current].lost_turns > 0:
 			players[current].lost_turns -= 1
 			skipped.append(current)
