@@ -3,8 +3,8 @@
 	"name": "Ruta 11",
 	"direction": "ida",
 	"summary": "Autopista Buenos Aires - La Plata hasta La Plata y RP 11 por la costa del Río de la Plata (Magdalena, Punta del Indio, cruce a Pipinas) hasta General Conesa. Desde Conesa, RP 56 y RP 74 como la Ruta 2.",
-	"total_km": 436.6,
-	"drive_hours": 5.89,
+	"total_km": 436.8,
+	"drive_hours": 5.87,
 	"segments": [
 		{
 			"from_km": 135.2,
@@ -379,15 +379,15 @@
 		},
 		{
 			"id": "general_conesa",
-			"km": 342.0,
+			"km": 342.2,
 			"name": "General Conesa",
 			"kind": "town",
 			"road": "RP 11",
 			"region": 3,
 			"note": "Fin de la región de la ruta: las dos rutas se juntan acá. Sale la RP 56.",
 			"pos": [
-				-57.32418,
-				-36.51835
+				-57.32368,
+				-36.5191
 			],
 			"services": [
 				"combustible"
@@ -423,44 +423,84 @@
 		},
 		{
 			"id": "divisadero",
-			"km": 432.5,
+			"km": 431.4,
 			"name": "Estación Divisadero de Pinamar",
 			"kind": "landmark",
 			"road": "RP 74",
 			"region": 4,
 			"note": "Estación del tren cancelado, km 1,4 de la RP 74.",
 			"pos": [
-				-56.89053,
-				-37.10159
+				-56.90213,
+				-37.10083
 			]
 		},
 		{
 			"id": "rotonda_pinamar",
-			"km": 433.9,
-			"name": "Rotonda de Pinamar",
+			"km": 432.8,
+			"name": "La rotonda de Pinamar",
 			"kind": "landmark",
 			"road": "RP 11 / RP 74 / Av. Bunge",
 			"region": 5,
-			"note": "Casillero especial de esperanza (GDD).",
+			"note": "La entrada a Pinamar. Casillero especial de esperanza (GDD).",
 			"pos": [
-				-56.87902,
-				-37.10952
+				-56.88788,
+				-37.10269
+			],
+			"services": [
+				"taller",
+				"combustible"
 			]
 		},
 		{
-			"id": "pinamar_centro",
-			"km": 436.6,
-			"name": "Pinamar (centro, Av. Bunge y Libertador)",
-			"kind": "destination",
+			"id": "av_bunge",
+			"km": 434.0,
+			"name": "Av. Bunge",
+			"kind": "street",
 			"road": "Av. Arq. Jorge Bunge",
 			"region": 5,
-			"note": "Lo que sigue hasta la casa va en content/private/.",
+			"note": "Bajando por Bunge hacia el mar.",
 			"pos": [
-				-56.85417,
-				-37.10958
-			],
-			"services": [
-				"taller"
+				-56.87877,
+				-37.1099
+			]
+		},
+		{
+			"id": "de_las_artes",
+			"km": 436.2,
+			"name": "De las Artes",
+			"kind": "street",
+			"road": "De las Artes",
+			"region": 5,
+			"note": "Se deja Bunge.",
+			"pos": [
+				-56.8573,
+				-37.11527
+			]
+		},
+		{
+			"id": "de_las_gaviotas",
+			"km": 436.4,
+			"name": "De las Gaviotas",
+			"kind": "street",
+			"road": "De las Gaviotas",
+			"region": 5,
+			"note": "La última calle.",
+			"pos": [
+				-56.85813,
+				-37.11421
+			]
+		},
+		{
+			"id": "la_casa",
+			"km": 436.8,
+			"name": "La casa",
+			"kind": "destination",
+			"road": "De las Gaviotas",
+			"region": 5,
+			"note": "Llegada. El clásico familiar: rotonda, Bunge, De las Artes y De las Gaviotas.",
+			"pos": [
+				-56.8543,
+				-37.1148
 			]
 		}
 	],
@@ -1857,12 +1897,12 @@
 				-37.11272
 			],
 			[
-				-56.85658,
-				-37.11224
+				-56.8573,
+				-37.11527
 			],
 			[
-				-56.85417,
-				-37.10958
+				-56.8543,
+				-37.1148
 			]
 		]
 	},

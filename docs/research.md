@@ -66,9 +66,9 @@ Martínez.**
 | 297 | General Conesa: sale la RP 56 | RP 11 (km 250) |
 | 360 | General Madariaga | RP 56 (km 61) |
 | 363 | Empalme con la RP 74 | RP 74 (km 24,7) |
-| 387 | Estación Divisadero de Pinamar | RP 74 (km 1,4) |
-| 388,5 | Rotonda de Pinamar | RP 74 (km 0) / RP 11 (km 393) |
-| 391 | Pinamar centro (Av. Bunge y Libertador) | |
+| 386 | Estación Divisadero de Pinamar | RP 74 (km 1,4) |
+| 387,5 | **La rotonda de Pinamar** | RP 74 (km 0) / RP 11 (km 393) |
+| 391,5 | La casa, por Bunge, De las Artes y De las Gaviotas | |
 
 - La RP 63 tiene 29,4 km y no tiene peaje. La RP 56 tiene 62 km, sin peaje.
 - El peaje de Madariaga (RP 74, km 28) queda al oeste del empalme con la RP 56:
@@ -110,9 +110,9 @@ Ruta 2. OSRM estima 5 h 53 min de manejo contra 5 h 03 min de la Ruta 2.
 | 342 | General Conesa: sale la RP 56 | RP 11 (km 250) |
 | 405 | General Madariaga | RP 56 (km 61) |
 | 408 | Empalme con la RP 74 | RP 74 (km 24,7) |
-| 432,5 | Estación Divisadero de Pinamar | RP 74 (km 1,4) |
-| 434 | Rotonda de Pinamar | RP 74 (km 0) |
-| 436,5 | Pinamar centro | |
+| 431,5 | Estación Divisadero de Pinamar | RP 74 (km 1,4) |
+| 433 | **La rotonda de Pinamar** | RP 74 (km 0) |
+| 437 | La casa, por Bunge, De las Artes y De las Gaviotas | |
 
 - Peajes: Hudson y La Huella. No hay peaje entre La Plata y Conesa.
 - El recorrido entra a Magdalena (km 129), que queda a un costado de la RP 11.
@@ -248,12 +248,17 @@ aunque el cuerpo de su nota cita a enelSubte. Infobonaerenses y La Quinta
 Digital lo dieron por confirmado unos días después. Para el juego: **suspendido
 el 1/4/2025, cancelado el 6/4/2026**.
 
-## Destino en Pinamar
+## Llegada a Pinamar
 
-La dirección de la casa no se publica mientras el repo sea público. Va en
-`content/private/`. El tramo público termina en Av. Bunge y Av. del Libertador.
-Desde la rotonda: Av. Arq. Jorge Bunge unos 1,7 km hacia el mar, rotonda de
-Av. del Libertador y de ahí a la casa.
+El recorrido de la familia, un clásico que merece casilleros propios: la
+rotonda de entrada (RP 11 y RP 74), Av. Arq. Jorge Bunge hacia el mar, De las
+Artes y De las Gaviotas hasta la casa. Son unos 4 km desde la rotonda. Las
+calles salen de OSM; la casa es un punto genérico sobre De las Gaviotas, no
+una dirección. En OSM, De las Artes y De las Gaviotas son de mano única en el
+sentido contrario: el juego no lo tiene en cuenta.
+
+Las salidas también son genéricas: "desde San Isidro" y "desde Martínez"
+(`partidas.json`), sin direcciones.
 
 ## Fuentes
 

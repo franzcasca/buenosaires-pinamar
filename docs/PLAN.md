@@ -19,7 +19,7 @@ Resultado: `docs/research.md` completo y `content/routes/*.json` con los datos.
 
 - [x] Ruta 2: pueblos, km, peajes y paradas, de Zona Norte a Pinamar
 - [x] Ruta 11: ídem (La Plata, Magdalena, Punta Indio, Pipinas, General Conesa...)
-- [ ] Tramo final en Pinamar, cuadra por cuadra (rotonda, avenidas, calles)
+- [x] Tramo final en Pinamar: rotonda, Bunge, De las Artes, De las Gaviotas
 - [x] Puntos de partida en Zona Norte (San Isidro y Martínez; se suman otros en `partidas.json`)
 - [x] Tren Constitución - Pinamar: recorrido, estaciones, fechas de suspensión y cancelación
 - [x] Geometría desde OpenStreetMap (con atribución); Google Maps solo como referencia
