@@ -54,6 +54,8 @@ var urge_every := 3
 var urge_max := -3
 ## Decks whose cards take the urge away (a bathroom)
 var urge_relief: Array[String] = ["baño"]
+## Turns of the player without the urge after a card of those decks
+var relief_turns := 8
 ## Whether the current player already played a hand card this turn
 var played := false
 
@@ -209,6 +211,7 @@ func load_urge(path: String = CatchUp.RULES_PATH) -> void:
 	urge_change = int(urge.get("change", urge_change))
 	urge_every = maxi(int(urge.get("every", urge_every)), 1)
 	urge_max = int(urge.get("max", urge_max))
+	relief_turns = maxi(int(urge.get("relief_turns", relief_turns)), 0)
 	var relief: Variant = urge.get("relieved_by")
 	if relief is Array:
 		urge_relief.clear()
@@ -342,7 +345,7 @@ func targets(card: HandCard) -> Array[int]:
 			continue
 		if card.effect == HandCard.TO_STOP and stop_ahead(i) < 0:
 			continue
-		if card.effect == HandCard.GIVE_URGE and (players[i].urge != null or cards == null or not cards.hand.has(urge_card)):
+		if card.effect == HandCard.GIVE_URGE and not can_get_urge(i):
 			continue
 		found.append(i)
 	return found
@@ -477,7 +480,7 @@ func _land(turn: MatchTurn, who: int = current, skip: Array[String] = []) -> voi
 	if deck == CardRules.MISFORTUNE and player.traffic() == DepartureRules.JAMMED \
 			and departures.die_change(DepartureRules.JAMMED, player.board.route.id, tile.region) != 0:
 		decks.append(CardRules.JAMMED)
-	if player.urge != null:
+	if not can_get_urge(who):
 		skip = skip.duplicate()
 		skip.append(TileCard.URGE)
 	_draw(turn, who, decks, skip)
@@ -506,10 +509,11 @@ func _draw(into: MatchTurn, who: int, decks: Array[String], skip: Array[String])
 	var companion := CardRules.pick_companion(player, rng)
 	into.card = card
 	into.card_text = CardRules.say(card.text, player, rng, companion)
-	if player.urge != null and decks.any(func(deck: String) -> bool: return deck in urge_relief):
+	if decks.any(func(deck: String) -> bool: return deck in urge_relief):
+		into.relieved = player.urge != null
 		player.urge = null
 		player.urge_turns = 0
-		into.relieved = true
+		player.relief_turns = relief_turns
 	match card.effect:
 		TileCard.MOVE:
 			if card.value > 0:
@@ -533,12 +537,18 @@ func _draw(into: MatchTurn, who: int, decks: Array[String], skip: Array[String])
 	return true
 
 
+## Whether the car of player who can get the urge to pee: not when it
+## already has it, nor for relief_turns of theirs after a bathroom
+func can_get_urge(who: int) -> bool:
+	var player := players[who]
+	return player.urge == null and player.relief_turns <= 0 and cards != null and cards.hand.has(urge_card)
+
+
 ## Gives the urge to pee to the car of player who, named after companion;
-## null (and nothing changes) when they already have it or there is no
-## urge card
+## null (and nothing changes) when it can't get it
 func _give_urge(who: int, companion: String) -> HandCard:
 	var player := players[who]
-	if player.urge != null or cards == null or not cards.hand.has(urge_card):
+	if not can_get_urge(who):
 		return null
 	var urge := cards.hand[urge_card]
 	player.urge = urge.dealt(CardRules.say(urge.name, player, rng, companion))
@@ -563,6 +573,7 @@ func _pass_turn() -> void:
 			continue
 		if players[current].urge != null:
 			players[current].urge_turns += 1
+		players[current].relief_turns = maxi(players[current].relief_turns - 1, 0)
 		if players[current].lost_turns > 0:
 			players[current].lost_turns -= 1
 			skipped.append(current)

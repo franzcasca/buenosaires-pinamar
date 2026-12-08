@@ -140,3 +140,43 @@ func test_the_pee_card_gives_another_car_the_urge() -> void:
 	assert_str(turn.urged.name).is_equal("Ganas de P1")
 	# The player who played it still rolls
 	assert_int(race.current).is_equal(0)
+
+
+func test_after_a_bathroom_no_urge_for_a_while() -> void:
+	var race := _race(2, [{"text": "Ganas", "kind": "bad", "effect": "urge"}, {"text": "Nada"}])
+	race.relief_turns = 8
+	race.players[0].relief_turns = 8
+	assert_bool(race.can_get_urge(0)).is_false()
+	var pee := race.cards.hand["pis"].dealt("Pis")
+	race.players[1].hand.append(pee)
+	race.current = 1
+	assert_array(race.targets(pee)).is_empty()
+	race.current = 0
+	for i in 20:
+		race.current = 0
+		_before(race, BoardTile.MISFORTUNE)
+		race.players[0].relief_turns = 8
+		assert_str(race.move_current(1).card_text).is_equal("Nada")
+	# Each of their turns counts down
+	race.current = 0
+	race.players[0].relief_turns = 2
+	race.move_current(1)
+	race.move_current(1)
+	assert_int(race.players[0].relief_turns).is_equal(1)
+	race.move_current(1)
+	race.move_current(1)
+	assert_bool(race.can_get_urge(0)).is_true()
+
+
+func test_a_bathroom_card_starts_the_relief() -> void:
+	var race := _race(2)
+	race.relief_turns = 8
+	race.extra_decks = {"nafta": "baño"}
+	race.extra_chances = {"nafta": 1.0}
+	var fork := race.players[0].board.fork_tile().index
+	for tile in race.players[0].board.tiles:
+		if tile.index > fork + 1 and tile.wheel == "nafta":
+			race.players[0].tile = tile.index - 1
+			break
+	race.move_current(1)
+	assert_int(race.players[0].relief_turns).is_equal(8)

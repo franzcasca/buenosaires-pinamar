@@ -38,6 +38,8 @@ var lost_turns := 0
 var urge: HandCard
 ## Turns of theirs that started with the urge, the one it came in not counted
 var urge_turns := 0
+## Turns of theirs left without the urge, after a bathroom
+var relief_turns := 0
 
 
 ## Puts them on the board of a route, on the same tile
