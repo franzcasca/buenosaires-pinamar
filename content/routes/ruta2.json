@@ -4,6 +4,8 @@
 	"direction": "ida",
 	"summary": "Autovía 2 hasta Dolores, RP 63 hasta Esquina de Crotto, RP 11 hasta General Conesa, RP 56 hasta General Madariaga y RP 74 hasta Pinamar. Es el camino más usado.",
 	"total_km": 391.4,
+	"drive_hours": 5.05,
+	"segments": [],
 	"km_note": "Km medidos sobre el recorrido desde Martínez (OSM + OSRM). Entre paréntesis en 'road', el km de la ruta según Wikipedia. La vuelta usa el mismo recorrido al revés.",
 	"regions": [
 		{
@@ -150,6 +152,9 @@
 			"pos": [
 				-58.18543,
 				-34.83345
+			],
+			"services": [
+				"taller"
 			]
 		},
 		{
@@ -211,6 +216,9 @@
 			"pos": [
 				-58.02512,
 				-35.51044
+			],
+			"services": [
+				"combustible"
 			]
 		},
 		{
@@ -223,6 +231,9 @@
 			"pos": [
 				-57.98305,
 				-35.55665
+			],
+			"services": [
+				"taller"
 			]
 		},
 		{
@@ -232,9 +243,13 @@
 			"kind": "town",
 			"road": "Autovía 2",
 			"region": 3,
+			"note": "Pulpería con parrilla al costado de la ruta (OSM: Pulpería Adela).",
 			"pos": [
 				-57.95604,
 				-35.68418
+			],
+			"services": [
+				"parrilla"
 			]
 		},
 		{
@@ -259,6 +274,9 @@
 			"pos": [
 				-57.896,
 				-35.87363
+			],
+			"services": [
+				"taller"
 			]
 		},
 		{
@@ -271,6 +289,25 @@
 			"pos": [
 				-57.8115,
 				-36.09367
+			],
+			"services": [
+				"taller"
+			]
+		},
+		{
+			"id": "parrilla_sevigne",
+			"km": 226.2,
+			"name": "Parrilla al costado del camino",
+			"kind": "grill",
+			"road": "Autovía 2 (km 196)",
+			"region": 3,
+			"note": "En OSM: Parrilla El Rutero, Sevigné.",
+			"pos": [
+				-57.74303,
+				-36.20462
+			],
+			"services": [
+				"parrilla"
 			]
 		},
 		{
@@ -286,6 +323,22 @@
 			]
 		},
 		{
+			"id": "parrilla_dolores",
+			"km": 236.4,
+			"name": "Parrilla al costado del camino",
+			"kind": "grill",
+			"road": "Autovía 2 (km 200)",
+			"region": 3,
+			"note": "En OSM: La Alameda y Parrilla Carlitos, llegando a Dolores.",
+			"pos": [
+				-57.703,
+				-36.28795
+			],
+			"services": [
+				"parrilla"
+			]
+		},
+		{
 			"id": "dolores",
 			"km": 242.7,
 			"name": "Dolores",
@@ -296,6 +349,10 @@
 			"pos": [
 				-57.67473,
 				-36.31558
+			],
+			"services": [
+				"taller",
+				"gomería"
 			]
 		},
 		{
@@ -346,6 +403,9 @@
 			"pos": [
 				-57.32368,
 				-36.5191
+			],
+			"services": [
+				"combustible"
 			]
 		},
 		{
@@ -359,6 +419,9 @@
 			"pos": [
 				-57.11841,
 				-36.98967
+			],
+			"services": [
+				"taller"
 			]
 		},
 		{
@@ -410,6 +473,9 @@
 			"pos": [
 				-56.85417,
 				-37.10958
+			],
+			"services": [
+				"taller"
 			]
 		}
 	],

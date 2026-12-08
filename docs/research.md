@@ -82,8 +82,9 @@ Martínez.**
 ## Ruta 11
 
 Autopista Buenos Aires - La Plata hasta La Plata y RP 11 por la costa del Río
-de la Plata hasta General Conesa. Desde Conesa sigue igual que la Ruta 2.
-**418 km desde Martínez**: 27 km más que la Ruta 2.
+de la Plata hasta General Conesa, con la entrada obligatoria a Pipinas. Desde
+Conesa sigue igual que la Ruta 2. **436 km desde Martínez**: 45 km más que la
+Ruta 2. OSRM estima 5 h 53 min de manejo contra 5 h 03 min de la Ruta 2.
 
 | km | Lugar | Ruta (km oficial) |
 |---:|---|---|
@@ -96,44 +97,73 @@ de la Plata hasta General Conesa. Desde Conesa sigue igual que la Ruta 2.
 | 92 | Lomas de Copello | RP 11 |
 | 108 | El Pino | RP 11 |
 | 129 | Magdalena | RP 11 (km 61) |
-| 170 | Punta del Indio | RP 11 (km 100) |
-| 211 | Cruce a Pipinas (RP 36; el pueblo queda a 9 km) | RP 11 (km 142) |
-| 233 | Boca del Salado (puente sobre el Salado) | RP 11 |
-| 260 | Cerro de la Gloria | RP 11 (km 191) |
-| 297 | Esquina de Crotto: entra la RP 63 desde Dolores | RP 11 (km 225) |
-| 311 | **Peaje La Huella** | RP 11 (km 240) |
-| 316 | Villa Roch | RP 11 (km 245) |
-| 324 | General Conesa: sale la RP 56 | RP 11 (km 250) |
-| 387 | General Madariaga | RP 56 (km 61) |
-| 390 | Empalme con la RP 74 | RP 74 (km 24,7) |
-| 414 | Estación Divisadero de Pinamar | RP 74 (km 1,4) |
-| 415,5 | Rotonda de Pinamar | RP 74 (km 0) |
-| 418 | Pinamar centro | |
+| 135 | **Empieza el ripio** | RP 11 |
+| 170 | Punta del Indio (5 km de asfalto) | RP 11 (km 100) |
+| 213 | Cruce a Pipinas: **termina el ripio** | RP 11 / RP 36 (km 142) |
+| 222 | **Pipinas**: parada obligatoria | RP 36 |
+| 231 | De vuelta en el cruce | RP 11 / RP 36 |
+| 251,5 | Boca del Salado (puente sobre el Salado) | RP 11 |
+| 278 | Cerro de la Gloria | RP 11 (km 191) |
+| 315 | Esquina de Crotto: entra la RP 63 desde Dolores | RP 11 (km 225) |
+| 329,5 | **Peaje La Huella** | RP 11 (km 240) |
+| 334 | Villa Roch | RP 11 (km 245) |
+| 342 | General Conesa: sale la RP 56 | RP 11 (km 250) |
+| 405 | General Madariaga | RP 56 (km 61) |
+| 408 | Empalme con la RP 74 | RP 74 (km 24,7) |
+| 432,5 | Estación Divisadero de Pinamar | RP 74 (km 1,4) |
+| 434 | Rotonda de Pinamar | RP 74 (km 0) |
+| 436,5 | Pinamar centro | |
 
 - Peajes: Hudson y La Huella. No hay peaje entre La Plata y Conesa.
 - El recorrido entra a Magdalena (km 129), que queda a un costado de la RP 11.
-- **Estado del camino:** hubo un tramo de ripio entre Punta del Indio y el
-  acceso a Verónica, con obras de pavimentación en curso según notas de 2026.
-  Otra opción, muy usada, es ir por la RP 36 desde la Autovía 2 (El Pato) hasta
-  Pipinas y tomar ahí la RP 11. Hay que confirmar el estado antes de fijar el
-  recorrido del juego.
+- **Ripio:** según OpenStreetMap (etiqueta `surface`), la RP 11 es de ripio
+  desde la salida de Magdalena (km 135) hasta el cruce con la RP 36 (km 213),
+  salvo unos 5 km de asfalto en Punta del Indio: 73 km de ripio en total. Hay
+  obras anunciadas para pavimentar el tramo de Punta del Indio a Verónica
+  ([ANDigital](https://andigital.com.ar/nota/118005/avanza-la-pavimentacion-de-la-ruta-11-entre-punta-indio-y-el-acceso-a-veronica/)).
+  **En el juego el ripio no cambia nunca**: hay un cartel de "pronto se
+  pavimenta" que no se cumple. Está en `segments` de `ruta11.json`.
+- Por el ripio, mucha gente va por la RP 36 desde la Autovía 2 (El Pato) hasta
+  Pipinas. El juego usa el camino por la costa.
 - Alternativa por la costa: desde Conesa, la RP 11 (Interbalnearia) sigue por
   General Lavalle, San Clemente, Mar de Ajó y Pinar del Sol hasta Pinamar
   (RP 11 km 393). Son unos 143 km contra 87 por Madariaga, y no se usa en el
   juego.
 
-## Parada gastronómica de la Ruta 11 (propuesta)
+## Parrillas y talleres
 
-Atalaya es la parada obligatoria de la Ruta 2 (km 143 de 391, a un tercio del
-viaje). La Ruta 11 no tiene un parador con esa fama: ninguna fuente nombra uno.
-Candidatas, en `ruta11.json` como `mandatory_stop_candidates`:
+**Parrillas al costado del camino** (refugios en el juego, campo `services` y
+paradas `grill` en los JSON). Según OSM, a menos de 300 m de la ruta:
 
-| Opción | km | A favor | En contra |
-|---|---:|---|---|
-| **Pipinas** (recomendada) | 211 + 9 | Historia propia: el pueblo de la cementera Corcemar, cerrada en 2001, que revivió con la cooperativa Pipinas Viva (hotel y restaurante con productos de la zona) y con su pastelería. Cae a mitad de viaje | Hay que desviarse 9 km por la RP 36 (o llegar por la RP 36 si se elige esa variante) |
-| Magdalena | 129 | Sobre el recorrido; panaderías y pastelerías del pueblo | Muy cerca del arranque; sin un lugar emblemático |
-| Punta del Indio | 170 | Río, Parque Costero del Sur (reserva de biosfera) | Más paseo que parada de ruta |
-| General Conesa | 324 | Estaciones de servicio | La Ruta 2 también pasa: no diferencia |
+- Ruta 2: Pulpería Adela (km 165), Parrilla El Rutero en Sevigné (km 226) y
+  La Alameda y Parrilla Carlitos llegando a Dolores (km 236 a 237).
+- Ruta 11: casi no hay. Un restaurante con parrilla en Punta del Indio
+  (La Valuchi, km 168) y la parrilla de carne de pastizal que anunció la
+  cooperativa de Pipinas ([Bichos de Campo](https://bichosdecampo.com/estrategias-para-diferenciar-el-origen-del-ganado-bovino-en-la-localidad-de-pipinas-se-habilitara-una-parrilla-que-servira-exclusivamente-carne-de-pastizal/)).
+
+En el juego van con nombre genérico, no el del comercio.
+
+**Ciudades con taller mecánico** (`services: ["taller"]`). OSM registra muy
+pocos talleres fuera de La Plata (69 en La Plata, 8 en Gutiérrez, 1 o 2 en
+Dolores, Lezama, Castelli, Magdalena, Pipinas y Madariaga), así que la lista
+sale del tamaño de cada ciudad y no del conteo: La Plata, Gutiérrez,
+Chascomús, Lezama, Castelli, Dolores, Magdalena, Pipinas, General Madariaga y
+Pinamar. Dolores es la ciudad grande a mitad de la Ruta 2: tiene además
+gomería. En la Ruta 11, entre Magdalena y Conesa, el único taller es el de
+Pipinas, justo en el tramo de ripio.
+
+## Parada gastronómica de la Ruta 11: Pipinas
+
+Atalaya es la parada obligatoria de la Ruta 2 (km 143 de 391). La Ruta 11 no
+tiene un parador con esa fama: ninguna fuente nombra uno. Elegida: **Pipinas**
+(km 222 de 436), el pueblo de la cementera Corcemar, cerrada en 2001, que
+revivió con la cooperativa Pipinas Viva (hotel y restaurante con productos de
+la zona) y con su pastelería. Queda 9 km adentro del cruce con la RP 36: hay
+que entrar y volver, como un desvío de 18 km.
+
+Se descartaron Magdalena (km 129, muy cerca del arranque y sin un lugar
+emblemático), Punta del Indio (km 170, más paseo que parada de ruta) y General
+Conesa (también la pasa la Ruta 2).
 
 Lugares en OSM cerca del cruce de Pipinas: pastelería Casa Mahonna y el
 restaurante Lo de Pedro (sin verificar en otras fuentes). En el juego conviene

@@ -21,8 +21,11 @@ nombres y textos propios.
 - **Rutas:**
   - **Ruta 2:** más corta, con obstáculos más fuertes. Atalaya (Chascomús) es
     un refugio y parada obligatoria.
-  - **Ruta 11:** más larga, con más boosts. Tiene su propia parada
-    gastronómica obligatoria (a definir).
+  - **Ruta 11:** más larga, con más boosts. Su parada gastronómica
+    obligatoria es Pipinas (la pastelería del pueblo), 9 km adentro desde el
+    cruce con la RP 36. Tiene un tramo de ripio cerca de Punta del Indio que
+    "pronto se va a pavimentar": el cartel de la obra aparece en el tablero,
+    pero el ripio nunca cambia.
   - **Tren Constitución - Pinamar:** aparece en la elección, grisado, con un
     sello de cancelado y sus fechas. No se puede elegir. Su vía se ve en el mapa
     como una línea fantasma.
@@ -45,8 +48,10 @@ nombres y textos propios.
 | Suerte | Avanza, gana un número del candado o una carta |
 | Desgracia | Retrocede, pierde turnos o queda varado |
 | Trivia | El siguiente jugador le lee una pregunta. Si acierta, vuelve a tirar; si falla, pierde el turno y el perseguidor se acerca |
-| Refugio | Estaciones de servicio y paradas. Ahí el perseguidor no lo alcanza |
-| Parada obligatoria | Hay que detenerse aunque sobren pasos (Atalaya en la Ruta 2) |
+| Refugio | Estaciones de servicio, paradores y parrillas al costado del camino. Ahí el perseguidor no lo alcanza |
+| Parada obligatoria | Hay que detenerse aunque sobren pasos (Atalaya en la Ruta 2, Pipinas en la Ruta 11) |
+| Ripio | Tramo sin asfalto (Ruta 11, Punta del Indio): se avanza más lento y es más fácil pinchar |
+| Ciudad con taller | Ciudades grandes del camino (Dolores, Chascomús, La Plata, Madariaga). Cerca de un taller es más fácil salir de la banquina |
 | Evento | Situaciones de viaje: lluvia por varios turnos, parada para hacer pis, control policial |
 
 ## Cartas

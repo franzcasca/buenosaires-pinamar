@@ -3,7 +3,22 @@
 	"name": "Ruta 11",
 	"direction": "ida",
 	"summary": "Autopista Buenos Aires - La Plata hasta La Plata y RP 11 por la costa del Río de la Plata (Magdalena, Punta del Indio, cruce a Pipinas) hasta General Conesa. Desde Conesa, RP 56 y RP 74 como la Ruta 2.",
-	"total_km": 418.2,
+	"total_km": 436.6,
+	"drive_hours": 5.89,
+	"segments": [
+		{
+			"from_km": 135.2,
+			"to_km": 172.3,
+			"surface": "ripio",
+			"note": "RP 11 de Magdalena a Punta del Indio. Cartel de obra: pronto se pavimenta (nunca pasa)."
+		},
+		{
+			"from_km": 177.3,
+			"to_km": 213.1,
+			"surface": "ripio",
+			"note": "RP 11 de Punta del Indio al cruce de la RP 36. Mismo cartel."
+		}
+	],
 	"km_note": "Km medidos sobre el recorrido desde Martínez (OSM + OSRM). Entre paréntesis en 'road', el km de la ruta según Wikipedia. La vuelta usa el mismo recorrido al revés.",
 	"regions": [
 		{
@@ -185,6 +200,9 @@
 			"pos": [
 				-57.9538,
 				-34.92052
+			],
+			"services": [
+				"taller"
 			]
 		},
 		{
@@ -230,9 +248,13 @@
 			"kind": "town",
 			"road": "RP 11 (km 61)",
 			"region": 3,
+			"note": "Después de Magdalena empieza el ripio.",
 			"pos": [
 				-57.5182,
 				-35.08014
+			],
+			"services": [
+				"taller"
 			]
 		},
 		{
@@ -242,128 +264,166 @@
 			"kind": "town",
 			"road": "RP 11 (km 100)",
 			"region": 3,
-			"note": "Parque Costero del Sur. El tramo hacia Verónica tuvo ripio; estado a verificar.",
+			"note": "Parque Costero del Sur. Único asfalto en medio del ripio.",
 			"pos": [
 				-57.23061,
 				-35.27411
+			],
+			"services": [
+				"parrilla"
 			]
 		},
 		{
 			"id": "cruce_pipinas",
-			"km": 210.7,
+			"km": 213.2,
 			"name": "Cruce a Pipinas (RP 36)",
 			"kind": "junction",
 			"road": "RP 11 / RP 36 (km 142)",
 			"region": 3,
-			"note": "Pipinas queda a 9 km por la RP 36.",
+			"note": "Pipinas queda a 9 km por la RP 36: se entra y se vuelve.",
 			"pos": [
-				-57.251,
-				-35.57473
+				-57.26699,
+				-35.59225
+			]
+		},
+		{
+			"id": "pipinas",
+			"km": 222.3,
+			"name": "Pipinas",
+			"kind": "mandatory_stop",
+			"road": "RP 36",
+			"region": 3,
+			"note": "Parada gastronómica obligatoria de la Ruta 11: la pastelería del pueblo. Ida y vuelta de 9 km desde el cruce.",
+			"pos": [
+				-57.32825,
+				-35.5295
+			],
+			"services": [
+				"taller",
+				"parrilla"
+			]
+		},
+		{
+			"id": "cruce_pipinas_vuelta",
+			"km": 231.4,
+			"name": "Cruce a Pipinas (vuelta a la RP 11)",
+			"kind": "junction",
+			"road": "RP 11 / RP 36 (km 142)",
+			"region": 3,
+			"pos": [
+				-57.26771,
+				-35.59165
 			]
 		},
 		{
 			"id": "boca_del_salado",
-			"km": 233.3,
+			"km": 251.5,
 			"name": "Boca del Salado",
 			"kind": "landmark",
 			"road": "RP 11",
 			"region": 3,
 			"note": "Puente sobre el río Salado.",
 			"pos": [
-				-57.38075,
-				-35.74666
+				-57.38029,
+				-35.74533
 			]
 		},
 		{
 			"id": "cerro_de_la_gloria",
-			"km": 259.9,
+			"km": 278.1,
 			"name": "Cerro de la Gloria",
 			"kind": "town",
 			"road": "RP 11 (km 191)",
 			"region": 3,
 			"pos": [
-				-57.45018,
-				-35.97479
+				-57.45108,
+				-35.97475
 			]
 		},
 		{
 			"id": "esquina_de_crotto",
-			"km": 296.9,
+			"km": 315.1,
 			"name": "Esquina de Crotto",
 			"kind": "junction",
 			"road": "RP 11 / RP 63 (km 225)",
 			"region": 3,
 			"note": "Acá entra la Ruta 2 por la RP 63.",
 			"pos": [
-				-57.38207,
-				-36.30086
+				-57.38265,
+				-36.29967
 			]
 		},
 		{
 			"id": "peaje_la_huella",
-			"km": 311.4,
+			"km": 329.6,
 			"name": "Peaje La Huella",
 			"kind": "toll",
 			"road": "RP 11 (km 240)",
 			"region": 3,
 			"pos": [
-				-57.35096,
-				-36.43002
+				-57.35112,
+				-36.42812
 			]
 		},
 		{
 			"id": "villa_roch",
-			"km": 316.2,
+			"km": 334.4,
 			"name": "Villa Roch",
 			"kind": "town",
 			"road": "RP 11",
 			"region": 3,
 			"pos": [
-				-57.33834,
-				-36.46875
+				-57.3388,
+				-36.46668
 			]
 		},
 		{
 			"id": "general_conesa",
-			"km": 323.8,
+			"km": 342.0,
 			"name": "General Conesa",
 			"kind": "town",
 			"road": "RP 11",
 			"region": 3,
 			"note": "Fin de la región de la ruta: las dos rutas se juntan acá. Sale la RP 56.",
 			"pos": [
-				-57.32375,
-				-36.51904
+				-57.32418,
+				-36.51835
+			],
+			"services": [
+				"combustible"
 			]
 		},
 		{
 			"id": "general_madariaga",
-			"km": 386.8,
+			"km": 405.0,
 			"name": "General Madariaga",
 			"kind": "town",
 			"road": "RP 56",
 			"region": 4,
 			"note": "La RP 56 entra a Madariaga y empalma con la RP 74 (km 24,7 de la RP 74).",
 			"pos": [
-				-57.11699,
-				-36.99193
+				-57.11765,
+				-36.9909
+			],
+			"services": [
+				"taller"
 			]
 		},
 		{
 			"id": "ruta_74",
-			"km": 389.9,
+			"km": 408.1,
 			"name": "Empalme RP 56 / RP 74",
 			"kind": "junction",
 			"road": "RP 74",
 			"region": 4,
 			"pos": [
-				-57.1191,
-				-37.01757
+				-57.12049,
+				-37.01705
 			]
 		},
 		{
 			"id": "divisadero",
-			"km": 414.1,
+			"km": 432.5,
 			"name": "Estación Divisadero de Pinamar",
 			"kind": "landmark",
 			"road": "RP 74",
@@ -376,7 +436,7 @@
 		},
 		{
 			"id": "rotonda_pinamar",
-			"km": 415.5,
+			"km": 433.9,
 			"name": "Rotonda de Pinamar",
 			"kind": "landmark",
 			"road": "RP 11 / RP 74 / Av. Bunge",
@@ -389,7 +449,7 @@
 		},
 		{
 			"id": "pinamar_centro",
-			"km": 418.2,
+			"km": 436.6,
 			"name": "Pinamar (centro, Av. Bunge y Libertador)",
 			"kind": "destination",
 			"road": "Av. Arq. Jorge Bunge",
@@ -398,53 +458,10 @@
 			"pos": [
 				-56.85417,
 				-37.10958
+			],
+			"services": [
+				"taller"
 			]
-		}
-	],
-	"mandatory_stop_candidates": [
-		{
-			"id": "pipinas",
-			"name": "Pipinas",
-			"km": 210.7,
-			"detour_km": 9.1,
-			"pos": [
-				-57.3285,
-				-35.53012
-			],
-			"note": "Recomendada. Pueblo de la vieja cementera que revivió con turismo cooperativo (hotel y restaurante Pipinas Viva) y pastelería. Queda a 9 km del cruce por la RP 36."
-		},
-		{
-			"id": "magdalena",
-			"name": "Magdalena",
-			"km": 129.0,
-			"detour_km": 0,
-			"pos": [
-				-57.51775,
-				-35.08064
-			],
-			"note": "Panaderías y pastelerías del pueblo, sobre el recorrido."
-		},
-		{
-			"id": "punta_del_indio",
-			"name": "Punta del Indio",
-			"km": 170.2,
-			"detour_km": 0,
-			"pos": [
-				-57.23102,
-				-35.27512
-			],
-			"note": "Restaurantes frente al río y el Parque Costero del Sur."
-		},
-		{
-			"id": "general_conesa",
-			"name": "General Conesa",
-			"km": 323.8,
-			"detour_km": 0,
-			"pos": [
-				-57.32369,
-				-36.51897
-			],
-			"note": "Estaciones de servicio. No sirve como diferencia: la Ruta 2 también pasa."
 		}
 	],
 	"geometry": {
@@ -1178,6 +1195,58 @@
 			[
 				-57.26529,
 				-35.59125
+			],
+			[
+				-57.278,
+				-35.57904
+			],
+			[
+				-57.29238,
+				-35.56561
+			],
+			[
+				-57.30195,
+				-35.56082
+			],
+			[
+				-57.31156,
+				-35.54747
+			],
+			[
+				-57.31759,
+				-35.53886
+			],
+			[
+				-57.32467,
+				-35.53151
+			],
+			[
+				-57.32305,
+				-35.53075
+			],
+			[
+				-57.31759,
+				-35.53886
+			],
+			[
+				-57.31159,
+				-35.54742
+			],
+			[
+				-57.30293,
+				-35.55979
+			],
+			[
+				-57.29368,
+				-35.56466
+			],
+			[
+				-57.28124,
+				-35.57554
+			],
+			[
+				-57.26884,
+				-35.59027
 			],
 			[
 				-57.27318,

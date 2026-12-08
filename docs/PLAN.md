@@ -40,7 +40,8 @@ Resultado: `docs/research.md` completo y `content/routes/*.json` con los datos.
 - [ ] Mano de cartas (máximo 3): remedios, escapes y cartas contra otros jugadores
 - [ ] Números del candado (5) para poder ganar al llegar
 - [ ] Clima con efecto de varios turnos (lluvia)
-- [ ] Atalaya, refugio obligatorio de la Ruta 2; parada equivalente en la Ruta 11
+- [ ] Atalaya, refugio obligatorio de la Ruta 2; Pipinas, parada obligatoria de la Ruta 11
+- [ ] Ripio de la Ruta 11 (con su cartel eterno), parrillas como refugio y ciudades con taller
 - [ ] Contenido genérico en `content/` y su carga, con tests
 
 ## Fase 4. Equilibrio
