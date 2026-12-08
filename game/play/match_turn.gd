@@ -65,6 +65,13 @@ var toll_fail: String
 var toll_card: HandCard
 ## Whether this turn reached the house and won
 var won: bool
+## Route picked at the fork, when this is that choice and not a roll; or
+## empty
+var route_picked := ""
+## Round it happened in (Match.rounds)
+var at_round := 0
+## Tile the car was on before the turn
+var from_tile := 0
 
 
 ## Whether the car started at a toll and could not pay it

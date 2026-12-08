@@ -332,3 +332,47 @@ func test_counts_rounds_and_changes_of_the_first() -> void:
 		race.move_current(0)
 		assert_int(race.rounds).is_equal(round_index + 2)
 		assert_int(race.lead_changes).is_equal(changes[round_index])
+
+
+func test_the_history_keeps_every_turn_in_order() -> void:
+	var race := _race(["ruta2", "ruta11"])
+	race.move_current(3)
+	race.move_current(2)
+	race.move_current(1)
+	assert_int(race.history.size()).is_equal(3)
+	assert_array(race.history.map(func(turn: MatchTurn) -> int: return turn.player)).is_equal([0, 1, 0])
+	assert_array(race.history.map(func(turn: MatchTurn) -> int: return turn.at_round)).is_equal([1, 1, 2])
+	assert_int(race.history[2].from_tile).is_equal(3)
+	assert_array(race.history[2].path).is_equal([4])
+
+
+func test_the_history_keeps_the_route_picked_and_a_toll_not_paid() -> void:
+	var race := _open_race(2)
+	var fork := race.players[0].board.fork_tile().index
+	race.players[0].tile = fork - 1
+	race.move_current(5)
+	race.choose_route("ruta11")
+	assert_str(race.history[-1].route_picked).is_equal("ruta11")
+	assert_int(race.history[-1].from_tile).is_equal(fork)
+	# A toll roll is a turn, paid or not
+	var toll := race.players[1].board.tiles.filter(func(tile: BoardTile) -> bool: return tile.type == BoardTile.TOLL)[0] as BoardTile
+	race.players[1].tile = toll.index
+	var turn := race.take_turn()
+	assert_int(turn.toll_pay).is_greater(0)
+	assert_object(race.history[-1]).is_same(turn)
+	assert_int(turn.player).is_equal(1)
+	assert_int(turn.from_tile).is_equal(toll.index)
+
+
+func test_a_played_card_is_in_the_history() -> void:
+	var race := _race(["ruta2", "ruta11"])
+	var shortcut := HandCard.new()
+	shortcut.name = "Atajo"
+	shortcut.effect = HandCard.MOVE
+	shortcut.target = HandCard.SELF
+	shortcut.value = 3
+	race.players[0].hand.append(shortcut)
+	race.play_card(shortcut)
+	assert_int(race.history.size()).is_equal(1)
+	assert_object(race.history[0].played).is_same(shortcut)
+	assert_int(race.history[0].by).is_equal(0)

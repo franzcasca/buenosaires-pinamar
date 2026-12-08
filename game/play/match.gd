@@ -60,6 +60,9 @@ var relief_turns := 8
 var played := false
 ## Rounds started so far (the first is 1): at the end, how many it lasted
 var rounds := 1
+## Every turn played, in order: rolls, hand cards and routes picked at the
+## fork, for the travel diary
+var history: Array[MatchTurn] = []
 ## Times the first car changed, counted at the end of each round
 var lead_changes := 0
 
@@ -139,9 +142,21 @@ func choose_route(route_id: String) -> bool:
 	if fork == null or fork.index != player.tile:
 		push_error("Route '%s' has no fork at tile %d" % [route_id, player.tile])
 		return false
+	var picked := _new_turn(current)
+	picked.route_picked = route_id
 	player.take_route(board)
 	_pass_turn()
 	return true
+
+
+## A turn of player who, from where their car is now, kept in history
+func _new_turn(who: int) -> MatchTurn:
+	var turn := MatchTurn.new()
+	turn.player = who
+	turn.at_round = rounds
+	turn.from_tile = players[who].tile
+	history.append(turn)
+	return turn
 
 
 ## Part of the trip each player has left, in turn order, counted in tiles of
@@ -265,8 +280,7 @@ func take_turn(money: HandCard = null) -> MatchTurn:
 		else:
 			paid_with = catch_up.roll(rng, tilt)
 		if money == null and paid_with < pay:
-			var stuck := MatchTurn.new()
-			stuck.player = current
+			var stuck := _new_turn(current)
 			stuck.toll_pay = pay
 			stuck.toll_roll = paid_with
 			if cards != null:
@@ -382,8 +396,7 @@ func play_card(card: HandCard, target: int = -1) -> MatchTurn:
 	var who := current if card.target == HandCard.SELF or card == current_player().urge else target
 	current_player().hand.erase(card)
 	played = true
-	var turn := MatchTurn.new()
-	turn.player = who
+	var turn := _new_turn(who)
 	turn.by = current
 	turn.played = card
 	if card == current_player().urge:
@@ -423,11 +436,12 @@ func play_card(card: HandCard, target: int = -1) -> MatchTurn:
 ## the turn passes, unless the car stops at the fork without a route or the
 ## card rolls again.
 func move_current(steps: int) -> MatchTurn:
-	var turn := MatchTurn.new()
-	turn.player = current
-	turn.roll = steps
 	if is_over():
-		return turn
+		var none := MatchTurn.new()
+		none.player = current
+		return none
+	var turn := _new_turn(current)
+	turn.roll = steps
 	var player := current_player()
 	_walk(steps, turn.path, turn)
 	if not turn.at_fork and not player.arrived():
