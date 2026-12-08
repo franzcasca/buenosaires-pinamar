@@ -381,3 +381,80 @@ func test_no_roll_while_a_card_is_open() -> void:
 	game.roll()
 	assert_object(game._turn).is_null()
 	assert_int(race.players[0].tile).is_equal(0)
+
+
+func test_a_card_against_another_picks_who_by_face() -> void:
+	var race := _hand_race(3)
+	var flat := _deal(race, 0, "flat")
+	var game := _game(race)
+	game.open_hand(flat)
+	var targets := game.get_node("%Targets") as Control
+	assert_bool(targets.visible).is_true()
+	assert_int(targets.get_child_count()).is_equal(2)
+	assert_bool((game.get_node("%HandPlay") as Button).visible).is_false()
+	assert_str((game.get_node("%HandNote") as Label).text).is_equal("¿A quién?")
+	assert_bool(game.play_hand(2)).is_true()
+	game.finish_move()
+	assert_str((game.get_node("%Said") as Label).text).is_equal("P0 jugó Pinchadura. P2 pierde el próximo turno.")
+	assert_str((game.get_node("%TurnLabel") as Label).text).is_equal("Le toca a P0")
+	assert_int(race.players[2].lost_turns).is_equal(1)
+
+
+func test_who_cant_be_sent_to_a_stop_is_grey() -> void:
+	var race := _hand_race(2)
+	var pee := _deal(race, 0, "pee")
+	var game := _game(race)
+	game.open_hand(pee)
+	var option := (game.get_node("%Targets") as Control).get_child(0)
+	assert_bool((option.get_child(1) as Button).disabled).is_true()
+	assert_str((game.get_node("%HandNote") as Label).text).starts_with("No hay a quién.")
+
+
+func test_a_fourth_card_asks_which_to_drop() -> void:
+	var race := _hand_race(2)
+	race.cards.decks[CardRules.LUCK] = [TileCard.from_entry({"text": "Plata", "effect": "card", "card": "money"})]
+	for i in 3:
+		_deal(race, 0, "shortcut")
+	var luck := race.players[0].board.tiles_of_type(BoardTile.LUCK)[0].index
+	race.players[0].tile = luck - 1
+	var game := _game(race)
+	game.show_turn(race.move_current(1))
+	game.finish_move()
+	game.close_card()
+	var panel := game.get_node("%HandPanel") as Control
+	assert_bool(panel.visible).is_true()
+	assert_str((game.get_node("%HandName") as Label).text).is_equal("¿Qué carta deja P0?")
+	var buttons := (game.get_node("%Targets") as Control).get_child(0)
+	assert_int(buttons.get_child_count()).is_equal(4)
+	(buttons.get_child(3) as Button).pressed.emit()
+	assert_bool(panel.visible).is_false()
+	assert_int(race.players[0].hand.size()).is_equal(Player.HAND_SIZE)
+	assert_str((game.get_node("%TurnLabel") as Label).text).is_equal("Le toca a P1")
+
+
+func test_money_pays_the_toll_from_the_turn_panel() -> void:
+	var race := _hand_race(2)
+	race.players[0].tile = race.players[0].board.tiles_of_type(BoardTile.TOLL)[0].index
+	_deal(race, 0, "money", "Plata de Tomi")
+	var game := _game(race)
+	var pay := game.get_node("%PayButton") as Button
+	assert_bool(pay.visible).is_true()
+	assert_str(pay.text).is_equal("Pagar con la plata de Tomi")
+	game.pay_with_money()
+	game.finish_move()
+	assert_str((game.get_node("%Said") as Label).text).starts_with("P0 pagó el peaje con la plata de Tomi y sacó")
+	assert_array(race.players[0].hand).is_empty()
+	assert_bool(pay.visible).is_false()
+
+
+func test_a_toll_not_paid_says_why_on_the_sign() -> void:
+	var race := _hand_race(2)
+	var toll := race.players[0].board.tiles_of_type(BoardTile.TOLL)[0]
+	race.players[0].tile = toll.index
+	toll.pay = 7
+	var game := _game(race)
+	game.roll()
+	game.finish_move()
+	var said := (game.get_node("%Said") as Label).text
+	var why := said.get_slice("o más. ", 1).trim_suffix(" Sigue ahí.")
+	assert_array(race.cards.toll_fails).contains([why])

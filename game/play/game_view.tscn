@@ -213,6 +213,14 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 34
 text = "Tirar el dado"
 
+[node name="PayButton" type="Button" parent="Ui/Root/TurnPanel/Column"]
+unique_name_in_owner = true
+visible = false
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+theme_override_font_sizes/font_size = 28
+text = "Pagar con la plata"
+
 [node name="ForkPanel" type="PanelContainer" parent="Ui/Root"]
 unique_name_in_owner = true
 layout_mode = 1

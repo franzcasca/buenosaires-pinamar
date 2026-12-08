@@ -30,6 +30,8 @@ const CAR_SPREAD := 30.0
 const PANEL_HEIGHT := 440.0
 ## Height of a small card of the hand in the turn panel
 const HAND_CARD_HEIGHT := 84.0
+## Side of a face to pick who a card goes against
+const TARGET_FACE_SIZE := 88.0
 ## Screen pixels the fork panel takes at the bottom
 const FORK_PANEL_HEIGHT := 580.0
 ## Side of the winner's face; smaller for a tie
@@ -86,6 +88,7 @@ func _ready() -> void:
 	(%HandPanel as Control).visible = false
 	(%HandBack as Button).pressed.connect(close_hand)
 	(%HandPlay as Button).pressed.connect(func() -> void: play_hand())
+	(%PayButton as Button).pressed.connect(pay_with_money)
 	(%ForkPanel as Control).visible = false
 	_show_train()
 	_place_tokens()
@@ -143,8 +146,21 @@ func open_hand(card: HandCard) -> void:
 	(%HandNote as Label).text = note
 	(%HandNote as Label).visible = not note.is_empty()
 	(%HandPlay as Button).visible = card.target == HandCard.SELF and race.can_play(card)
+	(%HandBack as Button).visible = true
+	_clear(%Targets)
+	(%Targets as Control).visible = card.target == HandCard.OTHER and note.is_empty()
+	if (%Targets as Control).visible:
+		var can := race.targets(card)
+		for i in race.players.size():
+			if i != race.current and not i in race.winners:
+				%Targets.add_child(_target_option(i, i in can))
+		(%HandNote as Label).text = "¿A quién?" if not can.is_empty() else "No hay a quién."
+		if card.effect == HandCard.TO_STOP and can.size() < race.players.size() - 1 - race.winners.size():
+			(%HandNote as Label).text += " En gris, los que tienen un peaje o la bifurcación antes de la próxima parada."
+		(%HandNote as Label).visible = true
 	(%HandPanel as Control).visible = true
 	(%RollButton as Button).disabled = true
+	(%PayButton as Button).disabled = true
 
 
 ## Closes the card shown big without playing it
@@ -152,6 +168,90 @@ func close_hand() -> void:
 	_hand_card = null
 	(%HandPanel as Control).visible = false
 	(%RollButton as Button).disabled = race.is_over()
+	(%PayButton as Button).disabled = race.is_over()
+
+
+## A player to play a card on: their face and a button with their name,
+## grey when the card can't go to them
+func _target_option(index: int, can: bool) -> Control:
+	var player := race.players[index]
+	var column := VBoxContainer.new()
+	column.alignment = BoxContainer.ALIGNMENT_CENTER
+	var face := FaceIcon.new()
+	face.custom_minimum_size = Vector2(TARGET_FACE_SIZE, TARGET_FACE_SIZE)
+	face.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	face.color = player.color
+	face.photo = Faces.texture(player.face)
+	face.letter = player.name.left(1).to_upper()
+	if not can:
+		face.modulate = Color(1, 1, 1, 0.35)
+	column.add_child(face)
+	var button := Button.new()
+	button.text = player.name
+	button.disabled = not can
+	button.custom_minimum_size = Vector2(TARGET_FACE_SIZE + 20, 56)
+	button.set_meta("player", index)
+	button.pressed.connect(func() -> void: play_hand(index))
+	column.add_child(button)
+	return column
+
+
+## Removes every child of a node
+static func _clear(node: Node) -> void:
+	for child: Node in node.get_children():
+		node.remove_child(child)
+		child.queue_free()
+
+
+## Whether someone has a card too many and has to drop one; if so asks
+## them which, and calls then once nobody has to
+func _ask_drop(then: Callable) -> void:
+	var who := -1
+	for i in race.players.size():
+		if race.must_drop(i):
+			who = i
+			break
+	if who < 0:
+		then.call()
+		return
+	var player := race.players[who]
+	(%SkipArea as Control).visible = false
+	(%HandName as Label).text = "¿Qué carta deja %s?" % player.name
+	(%HandText as Label).text = "Se guardan hasta %d: una se va." % Player.HAND_SIZE
+	(%HandNote as Label).visible = false
+	(%HandPlay as Button).visible = false
+	(%HandBack as Button).visible = false
+	_clear(%Targets)
+	(%Targets as Control).visible = true
+	var column := VBoxContainer.new()
+	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for card in player.hand:
+		var button := Button.new()
+		button.text = card.name
+		button.custom_minimum_size.y = 64
+		button.pressed.connect(func() -> void: drop(who, card, then))
+		column.add_child(button)
+	%Targets.add_child(column)
+	(%HandPanel as Control).visible = true
+
+
+## Drops a card of a player's hand and goes on (then) once nobody has one
+## too many
+func drop(who: int, card: HandCard, then: Callable) -> void:
+	if not race.drop_card(who, card):
+		return
+	(%HandPanel as Control).visible = false
+	_ask_drop(then)
+
+
+## Pays the toll the current car is at with a money card of the hand, then
+## rolls to move on
+func pay_with_money() -> void:
+	var money := race.toll_money()
+	if money == null or race.is_over() or _turn != null or _hand_card != null:
+		return
+	show_turn(race.take_turn(money))
 
 
 ## Plays the hand card shown big, on player target for one against another
@@ -190,8 +290,6 @@ func hand_note(card: HandCard) -> String:
 		return "Primero hay que elegir por dónde seguir."
 	if card.target == HandCard.SELF and not race.can_play(card):
 		return "En el peaje no: primero hay que pagar."
-	if card.target == HandCard.OTHER:
-		return "Contra otro auto: elegir a quién viene en el próximo paso."
 	return ""
 
 
@@ -230,6 +328,7 @@ func _set_hand_disabled(disabled: bool) -> void:
 func show_turn(turn: MatchTurn) -> void:
 	_turn = turn
 	(%RollButton as Button).disabled = true
+	(%PayButton as Button).disabled = true
 	_set_hand_disabled(true)
 	(%SkipArea as Control).visible = true
 	(%DiePanel as Control).visible = true
@@ -239,7 +338,10 @@ func show_turn(turn: MatchTurn) -> void:
 	%Tokens.move_child(token, -1)
 	camera().follow(token)
 	_roll_tween = create_tween()
-	if turn.toll_pay > 0:
+	if turn.toll_card != null:
+		note.text = "Paga con la %s%s" % [turn.toll_card.name.left(1).to_lower(), turn.toll_card.name.substr(1)]
+		_roll_tween.tween_interval(SHOW_ROLL_TIME * 2)
+	elif turn.toll_pay > 0:
 		note.text = "Peaje: %d o más" % turn.toll_pay
 		_spin_die(turn.toll_roll)
 		if turn.stuck_at_toll():
@@ -266,7 +368,7 @@ func _spin_die(face: int) -> void:
 ## Ends the move shown at once: the car jumps to where it stops (or, when
 ## it drew a card, to where it drew it, and the card shows)
 func finish_move() -> void:
-	if _turn == null or (%CardPanel as Control).visible:
+	if _turn == null or (%CardPanel as Control).visible or (%HandPanel as Control).visible:
 		return
 	if _roll_tween != null:
 		_roll_tween.kill()
@@ -288,7 +390,7 @@ func close_card() -> void:
 	(%SkipArea as Control).visible = true
 	_hops = _turn.card_path.duplicate()
 	if _hops.is_empty():
-		_end_move()
+		_hops_done()
 
 
 ## After the car hops its path: the card it drew, if any and not shown yet,
@@ -296,8 +398,10 @@ func close_card() -> void:
 func _hops_done() -> void:
 	if _turn.card != null and not _card_seen:
 		_show_card(_turn)
-	else:
+	elif race.is_over():
 		_end_move()
+	else:
+		_ask_drop(_end_move)
 
 
 ## The card the car drew, over the map, until "Seguir"
@@ -344,7 +448,7 @@ static func card_effect_text(turn: MatchTurn) -> String:
 			if turn.gained == null:
 				return ""
 			if turn.hand_full:
-				return "Gana %s, pero ya tiene %d cartas." % [turn.gained.name, Player.HAND_SIZE]
+				return "Gana la carta %s: tiene una de más y deja una." % turn.gained.name
 			return "Gana la carta %s." % turn.gained.name
 	return ""
 
@@ -414,11 +518,14 @@ func _end_move() -> void:
 		return
 	var tile := player.board.tiles[player.tile]
 	if turn.stuck_at_toll():
-		_show_sign("%s sacó %d en el %s: necesita %d o más. Sigue ahí." % [player.name, turn.toll_roll, tile.name, turn.toll_pay])
+		var why := (" " + turn.toll_fail) if not turn.toll_fail.is_empty() else ""
+		_show_sign("%s sacó %d en el %s: necesita %d o más.%s Sigue ahí." % [player.name, turn.toll_roll, tile.name, turn.toll_pay, why])
 		return
 	var said := "%s sacó %d" % [player.name, turn.roll]
 	if turn.toll_pay > 0:
 		said = "%s pagó el peaje con un %d y sacó %d" % [player.name, turn.toll_roll, turn.roll]
+	if turn.toll_card != null:
+		said = "%s pagó el peaje con la %s%s y sacó %d" % [player.name, turn.toll_card.name.left(1).to_lower(), turn.toll_card.name.substr(1), turn.roll]
 	if turn.change != 0:
 		var why := "el tránsito"
 		if turn.gravel != 0:
@@ -479,6 +586,9 @@ func play_effect_text(turn: MatchTurn) -> String:
 ## with_skipped, who lost the turns that just went by
 func _show_sign(said: String, with_skipped: bool = true) -> void:
 	var player := race.current_player()
+	if race.awaiting_route():
+		_show_fork(said)
+		return
 	var skipped: Array[int] = []
 	if with_skipped:
 		skipped = race.skipped
@@ -494,6 +604,11 @@ func _show_sign(said: String, with_skipped: bool = true) -> void:
 		var tile := player.board.tiles[player.tile]
 		toll.text = "En el %s: necesita %d o más para pasar" % [tile.name, tile.pay]
 	(%RollButton as Button).text = "Tirar para pagar" if toll.visible else "Tirar el dado"
+	var money := race.toll_money()
+	(%PayButton as Button).visible = money != null
+	(%PayButton as Button).disabled = false
+	if money != null:
+		(%PayButton as Button).text = pay_text(money)
 	_show_companions(player)
 	_show_hand(player)
 	var face := %TurnFace as FaceIcon
