@@ -21,6 +21,8 @@ var gravel: Array[Vector2] = []
 var points: PackedVector2Array = PackedVector2Array()
 ## OpenStreetMap credit, shown on the map
 var attribution: String
+## Region number to its name, like 5: "Pinamar"
+var region_names: Dictionary[int, String] = {}
 
 ## Km of each point in points, scaled so the last one is total_km
 var _point_km: PackedFloat64Array = PackedFloat64Array()
@@ -57,6 +59,9 @@ static func from_dict(data: Dictionary) -> RoutePath:
 		if stop_data is Dictionary:
 			route.stops.append(RouteStop.from_dict(stop_data as Dictionary))
 	route.stops.sort_custom(func(a: RouteStop, b: RouteStop) -> bool: return a.km < b.km)
+	for region: Variant in data.get("regions", []):
+		if region is Dictionary:
+			route.region_names[int((region as Dictionary).get("id", 0))] = str((region as Dictionary).get("name", ""))
 	for segment: Variant in data.get("segments", []):
 		if segment is Dictionary and str((segment as Dictionary).get("surface", "")) == "ripio":
 			var seg := segment as Dictionary

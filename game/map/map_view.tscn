@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://game/map/map_view.gd" id="1_view"]
 [ext_resource type="Resource" path="res://game/map/map_style.tres" id="2_style"]
 [ext_resource type="Script" path="res://game/map/map_tiles.gd" id="3_tiles"]
+[ext_resource type="Script" path="res://game/map/map_names.gd" id="4_names"]
 
 [node name="MapView" type="Node2D"]
 script = ExtResource("1_view")
@@ -30,7 +31,14 @@ script = ExtResource("3_tiles")
 [node name="Camera" type="Camera2D" parent="."]
 unique_name_in_owner = true
 
+[node name="NameLayer" type="CanvasLayer" parent="."]
+
+[node name="Names" type="Node2D" parent="NameLayer"]
+unique_name_in_owner = true
+script = ExtResource("4_names")
+
 [node name="Ui" type="CanvasLayer" parent="."]
+layer = 2
 
 [node name="Back" type="Button" parent="Ui"]
 unique_name_in_owner = true

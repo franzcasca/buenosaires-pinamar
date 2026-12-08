@@ -48,6 +48,16 @@ extends Resource
 @export var label_size := 22
 ## Text size of towns without a tile
 @export var minor_label_size := 18
+## Text size of the route names
+@export var route_label_size := 28
+## Width of the outline behind the text
+@export var label_outline_size := 8
+## Gap between a tile and its name
+@export var label_gap := 6.0
+## From this zoom on, every tile with a name shows it
+@export var mid_zoom := 0.8
+## From this zoom on, towns without a tile show their name too
+@export var near_zoom := 2.5
 
 
 ## Line color of a route, like "ruta2"

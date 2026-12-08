@@ -17,6 +17,7 @@ var layout: MapLayout
 
 var _lines: Array[Line2D] = []
 var _zoom_drawn := 0.0
+var _position_drawn := Vector2.INF
 
 
 func _ready() -> void:
@@ -50,17 +51,26 @@ func _ready() -> void:
 	var tiles := %Tiles as MapTiles
 	tiles.layout = layout
 	tiles.style = style
+	(%Names as MapNames).setup(layout, style)
 	fit_all()
 
 
 func _process(_delta: float) -> void:
-	var zoom := (%Camera as Camera2D).zoom.x
+	if layout == null:
+		return
+	var camera := %Camera as Camera2D
+	var names := %Names as MapNames
+	if not camera.position.is_equal_approx(_position_drawn):
+		_position_drawn = camera.position
+		names.queue_redraw()
+	var zoom := camera.zoom.x
 	if is_equal_approx(zoom, _zoom_drawn):
 		return
 	_zoom_drawn = zoom
 	for line in _lines:
 		line.width = style.line_width / zoom
 	(%Tiles as MapTiles).set_zoom(zoom)
+	names.show_at(zoom)
 
 
 ## Part of a screen of this size left for the map by FIT_INSETS
