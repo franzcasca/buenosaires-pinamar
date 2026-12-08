@@ -182,6 +182,9 @@ acompañantes. Lo que hace: nada, avanzar o volver (nunca detrás de un peaje o
 la bifurcación), perder un turno, tirar de nuevo o ganar una carta. Al que
 salió con tránsito atascado, cerca de Buenos Aires, la desgracia le puede
 traer "Tránsito atascado: pierde un turno". Todo en `content/tarjetas.csv`.
+En las paradas de nafta, a veces (30 %, `extra_decks` en `reglas.json`)
+sale además una tarjeta de baño, que no mueve el auto: con las dos puede
+perder dos turnos, uno por la nafta y otro por el baño.
 Suerte y desgracia se reparten sobre el relleno, con cantidades por tramo en
 `tablero.json`.
 

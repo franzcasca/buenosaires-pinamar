@@ -46,6 +46,11 @@ var gained: HandCard
 ## Whether the card given went over Player.HAND_SIZE: the player whose car
 ## it is drops one (Match.drop_card)
 var hand_full: bool
+## Second card drawn at the same stop (the bathroom at a gas station), or
+## null; it never moves the car, and its card fields say what it did
+var extra: MatchTurn
+## Deck a second card came from, like "baño", for its title
+var deck: String
 ## Why the toll could not be paid, when stuck_at_toll()
 var toll_fail: String
 ## Hand card that paid the toll without rolling, used up; or null

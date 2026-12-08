@@ -55,6 +55,8 @@ var _hops: Array[int] = []
 var _roll_tween: Tween
 ## Whether the card of the turn being shown was already shown
 var _card_seen := false
+## Whether the second card of the turn (the bathroom) was already shown
+var _extra_seen := false
 var _starts: Array[StartPlace] = []
 ## The hand card shown big, or null
 var _hand_card: HandCard
@@ -264,6 +266,7 @@ func play_hand(target: int = -1) -> bool:
 		return false
 	close_hand()
 	_card_seen = false
+	_extra_seen = false
 	_turn = played
 	(%RollButton as Button).disabled = true
 	_set_hand_disabled(true)
@@ -382,9 +385,14 @@ func finish_move() -> void:
 	_hops_done()
 
 
-## Closes the card and moves the car as it says
+## Closes the card and moves the car as it says; a second card drawn at the
+## same stop (the bathroom) shows first
 func close_card() -> void:
 	if _turn == null or not (%CardPanel as Control).visible:
+		return
+	if _turn.extra != null and not _extra_seen:
+		_extra_seen = true
+		_show_card(_turn, _turn.extra)
 		return
 	(%CardPanel as Control).visible = false
 	(%SkipArea as Control).visible = true
@@ -404,17 +412,18 @@ func _hops_done() -> void:
 		_ask_drop(_end_move)
 
 
-## The card the car drew, over the map, until "Seguir"
-func _show_card(turn: MatchTurn) -> void:
+## The card the car drew, over the map, until "Seguir"; drawn is the second
+## card of the same stop when it is not the turn itself
+func _show_card(turn: MatchTurn, drawn: MatchTurn = turn) -> void:
 	_card_seen = true
 	(%SkipArea as Control).visible = false
 	var player := race.players[turn.player]
 	var tile := player.board.tiles[turn.path[turn.path.size() - 1]]
 	var title := %CardTitle as Label
-	title.text = card_title(tile)
+	title.text = card_title(tile) if drawn == turn else drawn.deck.left(1).to_upper() + drawn.deck.substr(1)
 	title.add_theme_color_override("font_color", map.style.tile_color(tile.type).darkened(0.25))
-	(%CardText as Label).text = turn.card_text
-	var effect := card_effect_text(turn)
+	(%CardText as Label).text = drawn.card_text
+	var effect := card_effect_text(drawn)
 	(%CardEffect as Label).text = effect
 	(%CardEffect as Label).visible = not effect.is_empty()
 	(%CardPanel as Control).visible = true
@@ -503,6 +512,7 @@ func _end_move() -> void:
 	var turn := _turn
 	_turn = null
 	_card_seen = false
+	_extra_seen = false
 	(%SkipArea as Control).visible = false
 	(%DiePanel as Control).visible = false
 	camera().stop_following()
@@ -544,6 +554,12 @@ func _end_move() -> void:
 	var effect := card_effect_text(turn)
 	if not effect.is_empty():
 		said += " " + effect
+	if turn.extra != null:
+		var extra := card_effect_text(turn.extra)
+		if turn.lost_turn and turn.extra.lost_turn:
+			said = said.trim_suffix(effect) + "Pierde los próximos 2 turnos."
+		elif not extra.is_empty() and extra != effect:
+			said += " En el baño: " + extra.left(1).to_lower() + extra.substr(1)
 	if turn.at_fork:
 		_show_fork(said)
 	else:

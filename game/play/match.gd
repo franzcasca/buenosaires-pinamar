@@ -39,6 +39,11 @@ var skipped: Array[int] = []
 var rng := RandomNumberGenerator.new()
 ## What a gravel tile adds to the die of a car on it
 var gravel_change := -1
+## Stop decks that may draw a second card too, to the deck of that card
+## (like "nafta" to "baño")
+var extra_decks: Dictionary[String, String] = {}
+## Chance of that second card, by stop deck
+var extra_chances: Dictionary[String, float] = {}
 ## Whether the current player already played a hand card this turn
 var played := false
 
@@ -53,6 +58,7 @@ static func create(p_players: Array[Player], p_catch_up: CatchUp = null, p_depar
 	var race := Match.new()
 	race.players = p_players
 	race.gravel_change = load_gravel_change()
+	race.load_extra_decks()
 	race.catch_up = p_catch_up if p_catch_up != null else CatchUp.load_rules()
 	race.departures = p_departures if p_departures != null else DepartureRules.load_rules()
 	race.cards = p_cards if p_cards != null else CardRules.load_rules()
@@ -152,10 +158,32 @@ func die_change() -> int:
 
 ## What gravel adds to a die, from content/reglas.json ("tiles", "gravel_change")
 static func load_gravel_change(path: String = CatchUp.RULES_PATH) -> int:
+	return int(_tile_rules(path).get("gravel_change", -1))
+
+
+## Reads the stops that may draw a second card from content/reglas.json
+## ("tiles", "extra_decks": stop deck to {"deck", "chance"})
+func load_extra_decks(path: String = CatchUp.RULES_PATH) -> void:
+	extra_decks.clear()
+	extra_chances.clear()
+	var extras: Variant = _tile_rules(path).get("extra_decks")
+	if not extras is Dictionary:
+		return
+	for deck: Variant in extras:
+		var entry: Variant = (extras as Dictionary)[deck]
+		if not entry is Dictionary or str((entry as Dictionary).get("deck", "")).is_empty():
+			push_warning("Extra deck '%s' skipped: needs a 'deck'" % deck)
+			continue
+		extra_decks[str(deck)] = str((entry as Dictionary)["deck"])
+		extra_chances[str(deck)] = clampf(float((entry as Dictionary).get("chance", 0.0)), 0.0, 1.0)
+
+
+## The "tiles" part of content/reglas.json, empty when it is missing
+static func _tile_rules(path: String) -> Dictionary:
 	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
 	if data is Dictionary and (data as Dictionary).get("tiles") is Dictionary:
-		return int(((data as Dictionary)["tiles"] as Dictionary).get("gravel_change", -1))
-	return -1
+		return (data as Dictionary)["tiles"]
+	return {}
 
 
 ## Rolls for the current player and moves them, with the change of their
@@ -377,7 +405,9 @@ func _walk_back(steps: int, path: Array[int], who: int = current) -> void:
 
 
 ## Draws the card of the tile the car of player who stopped on, if it has
-## one, and does what it says; cards with an effect in skip are left out
+## one, and does what it says; cards with an effect in skip are left out. A
+## stop with an extra deck (the bathroom at a gas station) may draw a second
+## card, which never moves the car.
 func _land(turn: MatchTurn, who: int = current, skip: Array[String] = []) -> void:
 	var player := players[who]
 	var tile := player.board.tiles[player.tile]
@@ -388,31 +418,50 @@ func _land(turn: MatchTurn, who: int = current, skip: Array[String] = []) -> voi
 	if deck == CardRules.MISFORTUNE and player.traffic() == DepartureRules.JAMMED \
 			and departures.die_change(DepartureRules.JAMMED, player.board.route.id, tile.region) != 0:
 		decks.append(CardRules.JAMMED)
+	_draw(turn, who, decks, skip)
+	var extra: String = extra_decks.get(deck, "")
+	if extra.is_empty() or rng.randf() >= extra_chances.get(deck, 0.0):
+		return
+	var second := MatchTurn.new()
+	second.player = who
+	second.deck = extra
+	var no_move := skip.duplicate()
+	no_move.append(TileCard.MOVE)
+	var extra_decks_drawn: Array[String] = [extra]
+	if _draw(second, who, extra_decks_drawn, no_move):
+		turn.extra = second
+		turn.roll_again = turn.roll_again or second.roll_again
+
+
+## Draws a card from these decks for the car of player who and does what it
+## says, keeping it in into; false when there was no card to draw
+func _draw(into: MatchTurn, who: int, decks: Array[String], skip: Array[String]) -> bool:
+	var player := players[who]
 	var tilt := catch_up.tilt(who, trip_left())
 	var card := cards.draw(decks, rng, catch_up, tilt, skip)
 	if card == null:
-		return
-	turn.card = card
-	turn.card_text = CardRules.say(card.text, player, rng)
+		return false
+	into.card = card
+	into.card_text = CardRules.say(card.text, player, rng)
 	match card.effect:
 		TileCard.MOVE:
 			if card.value > 0:
-				_walk(card.value, turn.card_path, turn, who)
+				_walk(card.value, into.card_path, into, who)
 			else:
-				_walk_back(-card.value, turn.card_path, who)
+				_walk_back(-card.value, into.card_path, who)
 		TileCard.LOSE_TURN:
-			turn.guarded = player.take_guard(card.cause)
-			if turn.guarded == null:
+			into.guarded = player.take_guard(card.cause)
+			if into.guarded == null:
 				player.lost_turns += 1
-				turn.lost_turn = true
+				into.lost_turn = true
 		TileCard.ROLL_AGAIN:
-			turn.roll_again = true
+			into.roll_again = true
 		TileCard.CARD:
 			var gained := cards.deal(rng, catch_up, tilt, card.card)
 			if gained != null:
-				turn.gained = gained.dealt(CardRules.say(gained.name, player, rng))
-				turn.hand_full = not player.take_card(turn.gained)
-
+				into.gained = gained.dealt(CardRules.say(gained.name, player, rng))
+				into.hand_full = not player.take_card(into.gained)
+	return true
 
 
 ## Gives the turn to the next player who is still on the road; one who lost

@@ -124,3 +124,48 @@ func test_the_jam_card_only_for_who_left_in_a_jam_near_town() -> void:
 	race.current = 0
 	race.players[0].tile = race.players[0].board.tiles_of_type(BoardTile.MISFORTUNE)[-1].index - 1
 	assert_object(race.move_current(1).card).is_null()
+
+
+func test_a_gas_station_may_draw_the_bathroom_too() -> void:
+	var race := _race(2, {"text": "Cola", "kind": "bad", "effect": "lose_turn", "cause": "espera"}, ["nafta", "baño"])
+	race.extra_decks = {"nafta": "baño"}
+	race.extra_chances = {"nafta": 1.0}
+	var gas := _first_gas(race)
+	race.players[0].tile = gas - 1
+	var turn := race.move_current(1)
+	assert_object(turn.extra).is_not_null()
+	assert_str(turn.extra.deck).is_equal("baño")
+	assert_bool(turn.lost_turn).is_true()
+	assert_bool(turn.extra.lost_turn).is_true()
+	assert_int(race.players[0].lost_turns).is_equal(2)
+	# Without the chance there is no second card
+	race.extra_chances = {"nafta": 0.0}
+	race.current = 0
+	race.players[0].tile = gas - 1
+	assert_object(race.move_current(1).extra).is_null()
+
+
+func test_the_second_card_never_moves_the_car() -> void:
+	var race := _race(1, {"text": "Atajo", "kind": "good", "effect": "move", "value": 2}, ["nafta", "baño"])
+	race.extra_decks = {"nafta": "baño"}
+	race.extra_chances = {"nafta": 1.0}
+	var gas := _first_gas(race)
+	race.players[0].tile = gas - 1
+	var turn := race.move_current(1)
+	assert_object(turn.card).is_not_null()
+	assert_object(turn.extra).is_null()
+
+
+func test_the_rules_say_gas_stations_may_draw_the_bathroom() -> void:
+	var race := _race(1, {"text": "Nada"})
+	assert_str(race.extra_decks.get("nafta", "")).is_equal("baño")
+	assert_float(race.extra_chances["nafta"]).is_between(0.01, 1.0)
+
+
+## The first gas station past the fork
+func _first_gas(race: Match) -> int:
+	var fork := race.players[0].board.fork_tile().index
+	for tile in race.players[0].board.tiles:
+		if tile.index > fork + 1 and tile.wheel == "nafta":
+			return tile.index
+	return -1
