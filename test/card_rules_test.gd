@@ -253,8 +253,8 @@ func test_every_text_of_the_content_reads_whole_for_anyone() -> void:
 			var said := CardRules.say(text, player, _rng(1))
 			assert_bool(said.contains("{") or said.contains("}") or said.contains("|")).override_failure_message(said).is_false()
 	# The one that showed it when playing
-	var bath: Array[String] = texts.filter(func(text: String) -> bool: return text.contains("se lava la cara"))
-	assert_str(CardRules.say(bath[0], player, _rng(1))).is_equal("Ana se lava la cara y vuelve como nueva. Nada más.")
+	var bath: Array[String] = texts.filter(func(text: String) -> bool: return text.contains("como {nuevo|nueva}"))
+	assert_str(CardRules.say(bath[0], player, _rng(1))).is_equal("Vuelve despierta como nueva. Tirá de nuevo.")
 
 
 func test_a_dealt_card_keeps_its_name() -> void:

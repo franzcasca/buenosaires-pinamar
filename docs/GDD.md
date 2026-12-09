@@ -235,7 +235,8 @@ medialunas salieron calentitas: tirá de nuevo", "Cola para el baño: pierde un
 turno", "Sacaron la foto y nada más". El texto puede nombrar a uno de los
 acompañantes. Lo que hace: nada, avanzar o volver (nunca detrás de un peaje o
 la bifurcación; un número fijo o uno al azar de un rango, "avanzan de 1 a
-3"), perder un turno, tirar de nuevo, ganar una carta o darle
+3"), perder un turno (por quedarse sin nafta, ninguna carta lo salva),
+tirar de nuevo, ganar una carta o darle
 ganas de hacer pis a alguien del auto (ver "Ganas de hacer pis"). Al que
 salió con tráfico atascado, cerca de Buenos Aires, la desgracia le puede
 traer "Tráfico atascado: pierde un turno". Todo en `content/tarjetas.csv`.

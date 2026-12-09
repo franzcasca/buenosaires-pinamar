@@ -1,4 +1,4 @@
-lista,texto,tipo,efecto,valor,causa,carta,peso,consigna
+lista,texto,tipo,efecto,valor,causa,carta,peso,consigna,una_vez
 suerte,Sale bien. Avanzan 2.,buena,avanzar,2,,,,{acompañante} conoce un atajo por adentro del pueblo.
 suerte,"Ruta libre, ni un camión a la vista. Tirá de nuevo.",buena,tirar_de_nuevo,,,,
 suerte,{acompañante} encontró plata en la guantera.,buena,carta,,,plata,
@@ -82,7 +82,7 @@ suerte,{acompañante} encuentra un billete en el bolsillo del pantalón de veran
 suerte,En un puesto de la ruta les regalan un frasco de miel y una carta.,buena,carta,,,,
 suerte,{acompañante} trajo el gato y la llave cruz. Por las dudas.,buena,carta,,,auxilio,
 suerte,Les sobró agua caliente de la última parada: termo lleno.,buena,carta,,,termo,
-suerte,{acompañante} cuenta las vacas del campo de al lado. Van 47. Nada más.,neutra,nada,,,,
+suerte,Les pone nombre a dos o tres y siguen. Nada más.,neutra,nada,,,,,{acompañante} se pone a contar las vacas del campo de al lado.
 suerte,Un nene en el auto de al lado los saluda. Saludan. Nada más.,neutra,nada,,,,
 suerte,Los tenía en la cabeza. Vuelven 1.,mala,volver,1,,,,{acompañante} pide volver a buscar los anteojos de sol.
 desgracia,Se prende una luz del tablero que nadie conoce y paran a leer el manual. Pierde un turno.,mala,perder_turno,,espera,,,Ruido raro en el motor.
@@ -107,7 +107,7 @@ baño,"Baño nuevo, con música y todo. Tirá de nuevo.",buena,tirar_de_nuevo,,,
 baño,{acompañante} encuentra unas monedas al lado del lavatorio.,buena,carta,,,plata,
 baño,Entran y salen todos en un minuto. Nada más.,neutra,nada,,,,
 baño,El secamanos tira aire frío. Se secan en el pantalón. Nada más.,neutra,nada,,,,
-baño,{acompañante} se lava la cara y vuelve como {nuevo|nueva}. Nada más.,neutra,nada,,,,
+baño,Se seca con la remera y vuelve al auto. Nada más.,neutra,nada,,,,,{acompañante} se lava la cara para despabilarse.
 baño,Tiene un llavero de un kilo y nadie sabe dónde está. Pierde un turno.,mala,perder_turno,,espera,,,Hay que pedir la llave del baño.
 baño,Bajó un micro entero justo antes que ustedes. Pierde un turno.,mala,perder_turno,,espera,,
 nafta,El playero la infla en un minuto. Avanzan 1.,buena,avanzar,1,,,,Una goma está baja.
@@ -162,3 +162,23 @@ fantasma,"La radio agarra una sola emisora: alguien lee números, despacio, en v
 fantasma,"Por el espejo, una luz los sigue de lejos. Cuando se dan vuelta, no hay nada.",neutra,nada,,,,
 fantasma,Pasan un cartel con el nombre de un pueblo que no está en ningún mapa. Después nadie se acuerda cómo se llamaba.,neutra,nada,,,,
 fantasma,"Sacan una foto de la niebla. Sale borrosa, corrida, y en el medio hay algo que nadie vio.",neutra,nada,,,,
+desgracia,Aparece una estación a la vuelta de la curva. Avanzan 1.,buena,avanzar,1,,,,Se prende la luz de la reserva.
+desgracia,Llegan a la próxima estación con el último chorrito. Nada.,neutra,nada,,,,,Se prende la luz de la reserva.
+desgracia,Van a 80 para ahorrar y los pasan hasta los camiones. Vuelven 1.,mala,volver,1,,,,Se prende la luz de la reserva.
+desgracia,Se quedan sin nafta y {acompañante} va a dedo a buscar un bidón. Pierde un turno.,mala,perder_turno,,nafta,,0.5,Se prende la luz de la reserva.
+nafta,Llenan el tanque hasta el tope: no hay que parar más. Tirá de nuevo.,buena,tirar_de_nuevo,,,,
+nafta,{acompañante} discute con el playero si conviene la premium. Cargan común. Nada más.,neutra,nada,,,,
+desgracia,"Les piden la VTV: está al día, pero el papel está abajo de todos los bolsos. Pierde un turno.",mala,perder_turno,,espera,,,Control policial.
+desgracia,Les avisan que ya levantaron el choque de adelante: se largó el tráfico.,buena,tráfico,-1,,,,Control policial.
+suerte,Van 47 y... ¿esa ya estaba? Hay que empezar de nuevo. Pierde un turno.,mala,perder_turno,,espera,,,{acompañante} se pone a contar las vacas del campo de al lado.
+baño,Vuelve {despierto|despierta} como {nuevo|nueva}. Tirá de nuevo.,buena,tirar_de_nuevo,,,,,{acompañante} se lava la cara para despabilarse.
+baño,No alcanza: hay que dormir una siesta en el estacionamiento. Pierde un turno.,mala,perder_turno,,espera,,,{acompañante} se lava la cara para despabilarse.
+suerte,Los pasa un auto con una heladera atada en el techo. Nada más.,neutra,nada,,,,
+suerte,"En la banquina, un señor vende sandías y también un sillón. Nada más.",neutra,nada,,,,
+desgracia,"Un caballo suelto camina por la banquina, para el mismo lado, como si fuera a Pinamar. Nada.",neutra,nada,,,,
+suerte,Un micro escolar los saluda con todas las manos y les cede el paso. Avanzan 1.,buena,avanzar,1,,,
+desgracia,Un camión lleva media casa prefabricada y ocupa los dos carriles. Vuelven 1.,mala,volver,1,,,
+suerte,En el medio del campo suena un teléfono público. Nadie baja a atender. Nada más.,neutra,nada,,,,,,si
+suerte,"Un señor de traje camina por la banquina, lejos de todo. Cuando lo pasan, los saluda por el nombre. Nada más.",neutra,nada,,,,,,si
+desgracia,Pasan tres veces por el mismo cartel de bienvenida. El GPS dice que van bien. Vuelven 1.,mala,volver,1,,,,,si
+desgracia,"Todos los relojes del auto marcan una hora distinta, el del celular también. Nada.",neutra,nada,,,,,,si
