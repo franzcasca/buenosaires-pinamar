@@ -100,7 +100,7 @@ conversación.
   cantidad, botón solo si se pueden usar; fuegos artificiales al ganador
 - [x] "Tránsito" pasa a "tráfico" en todos los textos; más demoras al
   salir (día y hora)
-- [ ] Tráfico dinámico por jugador: se vuelve a sortear en algunos
+- [x] Tráfico dinámico por jugador: se vuelve a sortear en algunos
   casilleros importantes, no en todos, y lo mueven las tarjetas (tramo
   despejado, ruta vacía con +1)
 - [ ] Apuesta al salir: qué auto llega primero (la del GPS, con reloj y

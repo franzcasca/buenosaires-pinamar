@@ -904,9 +904,6 @@ func _after_move(turn: MatchTurn) -> void:
 		said += " y está en %s." % tile.name
 	else:
 		said += "."
-	var news := TravelDiary.traffic_news(race, turn)
-	if not news.is_empty():
-		said += " " + news
 	var effect := card_effect_text(turn)
 	if not effect.is_empty():
 		said += " " + effect
@@ -918,6 +915,9 @@ func _after_move(turn: MatchTurn) -> void:
 			said = said.trim_suffix(effect) + "Pierde los próximos 2 turnos."
 		elif not extra.is_empty() and extra != effect:
 			said += " En el baño: " + extra.left(1).to_lower() + extra.substr(1)
+	var news := TravelDiary.traffic_news(race, turn)
+	if not news.is_empty():
+		said += " " + news
 	if turn.at_fork:
 		_show_fork(said)
 	else:

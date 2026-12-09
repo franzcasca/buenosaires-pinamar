@@ -179,3 +179,31 @@ func _first_gas(race: Match) -> int:
 		if tile.index > fork + 1 and tile.wheel == "nafta":
 			return tile.index
 	return -1
+
+
+func test_a_traffic_card_moves_the_level_and_the_sign_says_so() -> void:
+	var race := _race(1, {"text": "Tramo despejado", "kind": "good", "effect": "traffic", "value": -1})
+	var departure := Departure.new()
+	departure.level = DepartureRules.HEAVY
+	race.players[0].departure = departure
+	_before(race, BoardTile.LUCK)
+	var turn := race.move_current(1)
+	assert_str(race.players[0].traffic()).is_equal(DepartureRules.NORMAL)
+	assert_str(TravelDiary.traffic_news(race, turn)).is_equal("El tráfico se largó: ahora normal.")
+	# It never goes past light
+	race.players[0].level = DepartureRules.LIGHT
+	race.current = 0
+	_before(race, BoardTile.LUCK)
+	race.move_current(1)
+	assert_str(race.players[0].traffic()).is_equal(DepartureRules.LIGHT)
+
+
+func test_a_traffic_card_needs_a_value() -> void:
+	var problem: Array[String] = []
+	var row := {"lista": "suerte", "texto": "Despejado", "tipo": "buena", "efecto": "Tráfico", "valor": ""}
+	assert_object(TileCard.from_row(row, problem)).is_null()
+	assert_str(problem[0]).contains("value")
+	row["valor"] = "-1"
+	var card := TileCard.from_row(row)
+	assert_str(card.effect).is_equal(TileCard.TRAFFIC)
+	assert_int(card.value).is_equal(-1)

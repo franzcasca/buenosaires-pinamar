@@ -182,7 +182,9 @@ más liviano 30 %, igual 50 %, un nivel más cargado 20 % (`resort` en
 `content/salidas.json`). No depende de la hora ni de la remontada. El
 cartel después de moverse dice cómo quedó ("El tráfico se largó: ahora
 liviano", "Se cargó el tráfico: ahora cargado", "El tráfico sigue
-normal") y el diario de viaje cuenta dónde cambió.
+normal") y el diario de viaje cuenta dónde cambió. También lo mueven
+algunas tarjetas (efecto `tráfico`): "Tramo despejado" lo baja un nivel,
+"Ruta vacía" lo deja liviano y un camión volcado lo sube uno.
 
 La Ruta 11 baja un nivel el
 tráfico en la región de la ruta (se atasca menos). Desde General Madariaga

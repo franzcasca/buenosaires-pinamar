@@ -111,10 +111,11 @@ static func traffic_news(race: Match, turn: MatchTurn) -> String:
 	return "El tráfico sigue %s." % now
 
 
-## The last tile of a turn that rolled the traffic again, on its path or
-## the path of its card
+## Where the traffic of a turn changed: the last stop that rolled it again,
+## on its path or the path of its card; or where the car stopped, for a
+## card that moved it
 static func traffic_tile(turn: MatchTurn, board: Board) -> int:
-	var found := turn.from_tile
+	var found := turn.path[-1] if not turn.path.is_empty() else turn.from_tile
 	for tile in turn.path + turn.card_path:
 		if tile < board.size() and board.tiles[tile].resort:
 			found = tile

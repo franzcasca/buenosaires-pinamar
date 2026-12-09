@@ -81,6 +81,9 @@ Columnas: `lista`, `texto`, `tipo`, `efecto`, `valor`, `causa`, `carta`,
   - `carta`: gana una carta; `carta` dice cuál (el `id` de `cartas.csv`),
     o vacío para una al azar
   - `ganas`: a `{acompañante}` le dan ganas de hacer pis
+  - `tráfico`, con `valor`: cuántos niveles cambia el tráfico del que la
+    saca; negativo lo larga (−1 de cargado a normal, −3 siempre deja
+    liviano), positivo lo carga
 - Las de `baño` nunca mueven el auto: si dicen avanzar o volver, no salen.
 
 ## Cartas de la mano: `cartas.csv`

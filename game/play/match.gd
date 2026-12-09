@@ -623,6 +623,12 @@ func _draw(into: MatchTurn, who: int, decks: Array[String], skip: Array[String])
 				into.hand_full = not player.take_card(into.gained)
 		TileCard.URGE:
 			into.urged = _give_urge(who, companion)
+		TileCard.TRAFFIC:
+			var before := player.traffic()
+			player.level = departures.shift(before, card.value)
+			if into.traffic_from.is_empty():
+				into.traffic_from = before
+			into.traffic_to = player.level
 	return true
 
 

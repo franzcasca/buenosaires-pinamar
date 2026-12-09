@@ -16,8 +16,11 @@ const CARD := "card"
 ## Someone in the car needs to pee (Player.urge); never drawn by a car that
 ## already has the urge
 const URGE := "urge"
+## Moves the traffic of the car value levels: negative is lighter, positive
+## heavier, kept between light and jammed
+const TRAFFIC := "traffic"
 ## What a tile card may do
-const EFFECTS: Array[String] = [NONE, MOVE, LOSE_TURN, ROLL_AGAIN, CARD, URGE]
+const EFFECTS: Array[String] = [NONE, MOVE, LOSE_TURN, ROLL_AGAIN, CARD, URGE, TRAFFIC]
 ## Good for whoever draws it: weighs more for the players behind
 const GOOD := "good"
 ## Neither good nor bad
@@ -33,6 +36,7 @@ const KIND_WORDS: Dictionary[String, String] = {"buena": GOOD, "neutra": NEUTRAL
 const EFFECT_WORDS: Dictionary[String, String] = {
 	"nada": NONE, "avanzar": MOVE, "volver": MOVE, "perder_turno": LOSE_TURN,
 	"tirar_de_nuevo": ROLL_AGAIN, "carta": CARD, "ganas": URGE,
+	"tráfico": TRAFFIC, "trafico": TRAFFIC,
 }
 
 ## Text shown; may say {jugador} or {acompañante}
@@ -44,7 +48,7 @@ var prompt: String
 var kind := NEUTRAL
 ## One of EFFECTS
 var effect := NONE
-## Tiles to move for MOVE
+## Tiles to move for MOVE; levels of traffic for TRAFFIC
 var value: int
 ## What the lost turn is, like "wait" or "flat", for the guard cards
 var cause: String
@@ -98,6 +102,9 @@ static func from_entry(entry: Variant, problem: Array[String] = []) -> TileCard:
 		return null
 	if not tile_card.effect in EFFECTS:
 		problem.append("unknown effect '%s'" % tile_card.effect)
+		return null
+	if tile_card.effect == TRAFFIC and tile_card.value == 0:
+		problem.append("'traffic' needs a 'value'")
 		return null
 	if tile_card.effect == MOVE and tile_card.value == 0:
 		problem.append("'move' needs a 'value'")

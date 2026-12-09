@@ -97,11 +97,12 @@ además una tarjeta que la da (`efecto` `carta`, `carta` = su id).
 
 **Efecto y valor, según el tono:**
 - Buena: `avanzar` 1 o 2 (3, solo si es muy buena), `tirar_de_nuevo`,
-  `carta` (con `carta` vacía, una al azar).
+  `carta` (con `carta` vacía, una al azar), `tráfico` −1 (se larga el
+  tráfico; −3 lo deja liviano).
 - Neutra: `nada`.
 - Mala: `volver` 1 o 2, `perder_turno` con `causa` `espera` (cola,
   trámite, alguien que tarda) o `pinchadura` (algo del auto), `ganas` (con
-  peso 0.2: pasa poco).
+  peso 0.2: pasa poco), `tráfico` 1 (se carga el tráfico).
 - Si la idea ya dice qué pasa ("+1 casillero", "pierden un turno"),
   respetalo.
 

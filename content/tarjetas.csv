@@ -148,7 +148,10 @@ pipinas,Deja la goma de adelante a la miseria. Pierde un turno.,mala,perder_turn
 desgracia,Diluvio: paran abajo de un puente hasta que amaine. Pierde un turno.,mala,perder_turno,,espera,,,Se viene una nube negra.
 desgracia,Les hacen seña de que sigan. Nada.,neutra,nada,,,,,Control policial.
 desgracia,Lo esquivan por un pelo. Nada.,neutra,nada,,,,,Un pozo enorme en el medio de la ruta.
+desgracia,"Un camión volcó más adelante y se cargó todo: más tráfico.",mala,tráfico,1,,,,
 suerte,Salen al mismo lugar que antes. Nada más.,neutra,nada,,,,,{acompañante} conoce un atajo por adentro del pueblo.
+suerte,"Tramo despejado: se largó el tráfico.",buena,tráfico,-1,,,,
+suerte,"Ruta vacía, como a las 5 de la mañana: tráfico liviano.",buena,tráfico,-3,,,0.5,
 baño,Está colgada al lado de la puerta. Nada más.,neutra,nada,,,,,Hay que pedir la llave del baño.
 nafta,Pasa a la primera. Nada más.,neutra,nada,,,,,Van a pagar con tarjeta.
 fantasma,La niebla es tan espesa que no se ven ni las manos sobre el volante.,neutra,nada,,,,
