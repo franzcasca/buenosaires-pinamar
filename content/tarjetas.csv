@@ -27,7 +27,7 @@ desgracia,Pasa de largo y no cae una gota. Nada.,neutra,nada,,,,,Se viene una nu
 desgracia,"Un auto se quedó en la banquina, pero ustedes pasan justo. Avanzan 1.",buena,avanzar,1,,,
 desgracia,{acompañante} se tomó medio termo de mate y ya pide parar.,mala,ganas,,,,0.2
 desgracia,{acompañante} se tomó una gaseosa grande en la última parada.,mala,ganas,,,,0.2
-atascado,Tránsito atascado: no se mueve nada. Pierde un turno.,mala,perder_turno,,espera,,0.7
+atascado,Tráfico atascado: no se mueve nada. Pierde un turno.,mala,perder_turno,,espera,,0.7
 atascado,Un choque en la otra mano y todos frenan a mirar. Pierde un turno.,mala,perder_turno,,espera,,0.7
 atascado,Una fila de autos hasta donde da la vista. Pierde un turno.,mala,perder_turno,,espera,,0.6
 baño,Baño limpio y sin cola. Tirá de nuevo.,buena,tirar_de_nuevo,,,,

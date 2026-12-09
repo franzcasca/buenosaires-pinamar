@@ -91,7 +91,7 @@ además una tarjeta que la da (`efecto` `carta`, `carta` = su id).
   `atalaya`, `pipinas`). Las de `baño` nunca avanzan ni vuelven.
 - En la ruta, en cualquier lado: `suerte` si casi todo sale bien,
   `desgracia` si casi todo sale mal.
-- Tránsito saliendo de Buenos Aires: `atascado`.
+- Tráfico saliendo de Buenos Aires: `atascado`.
 - Un lugar que no es parada del juego: `suerte` o `desgracia`, y en Notas
   que podría ser una parada inventada (`content/private/paradas/`).
 

@@ -711,11 +711,11 @@ func token_base(token: PlayerToken, at_tile: int) -> Vector2:
 
 
 ## The traffic of the player whose turn it is and what it does to the die
-## where their car is, like "Tránsito cargado: −1 al dado", and the gravel
-## under it, like "Tránsito normal. Ripio: −1 al dado"
+## where their car is, like "Tráfico cargado: −1 al dado", and the gravel
+## under it, like "Tráfico normal. Ripio: −1 al dado"
 func traffic_text() -> String:
 	var level := race.current_player().traffic()
-	var text := "Tránsito %s" % race.departures.level_name(level)
+	var text := "Tráfico %s" % race.departures.level_name(level)
 	var change := race.traffic_change()
 	if change != 0:
 		text = "%s: %s al dado" % [text, signed(change)]
@@ -820,13 +820,13 @@ func _after_move(turn: MatchTurn) -> void:
 	if turn.change != 0:
 		var why: Array[String] = []
 		if turn.traffic != 0:
-			why.append("el tránsito")
+			why.append("el tráfico")
 		if turn.gravel != 0:
 			why.append("el ripio")
 		if turn.urge != 0:
 			why.append("las ganas de hacer pis")
 		if why.is_empty():
-			why.append("el tránsito")
+			why.append("el tráfico")
 		said += ", %s por %s: avanza %d" % [signed(turn.change), and_list(why), turn.path.size()]
 	if tile.type == BoardTile.MANDATORY_STOP:
 		said += " y se frena en %s: parada obligatoria." % tile.name

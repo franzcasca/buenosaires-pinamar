@@ -1,4 +1,4 @@
-## The departure, between the setup and the map (GDD, "Salida y tránsito").
+## The departure, between the setup and the map (GDD, "Salida y tráfico").
 ## The phone goes round: each player picks in secret a day of the month and
 ## an hour. Then, with everyone looking, each one rolls the day and the hour,
 ## each with its card, and a last sign shows when everyone left and the
@@ -64,7 +64,7 @@ func pick(day: int, hour: int) -> void:
 	if _day_buttons.has(picked_day):
 		_day_buttons[picked_day].button_pressed = true
 	(%Hour as Label).text = "%d h" % picked_hour
-	(%Plan as Label).text = "Salen el %s a las %d h.\nTránsito: %s" % [
+	(%Plan as Label).text = "Salen el %s a las %d h.\nTráfico: %s" % [
 		rules().day_text(picked_day), picked_hour,
 		rules().level_name(rules().traffic(picked_day, picked_hour))]
 
@@ -139,7 +139,7 @@ func _show() -> void:
 			next_button.text = "Tirar la hora"
 		Stage.ROLLED:
 			var departure := p.departure
-			body.text += "\n\n%s\nSalen el %s.\nTránsito %s." % [_card_text(departure.hour_card),
+			body.text += "\n\n%s\nSalen el %s.\nTráfico %s." % [_card_text(departure.hour_card),
 				when_text(departure), rules().level_name(departure.level)]
 			next_button.text = "Siguiente" if player < race.players.size() - 1 else "Ver todos"
 		Stage.SUMMARY:
@@ -174,7 +174,7 @@ func _show_summary() -> void:
 		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.add_theme_color_override("font_color", Color(0.13, 0.22, 0.36))
-		text.text = "%s\n%s, tránsito %s" % [p.name, when_text(p.departure), rules().level_name(p.departure.level)]
+		text.text = "%s\n%s, tráfico %s" % [p.name, when_text(p.departure), rules().level_name(p.departure.level)]
 		row.add_child(text)
 		box.add_child(row)
 

@@ -135,16 +135,16 @@ no entra está en "Más adelante".
   error, se avisa y no se suma. En el tronco o el final aparecen en los dos
   caminos.
 
-## Salida y tránsito
+## Salida y tráfico
 
 Entre la pantalla de inicio y el mapa, el celular pasa de mano en mano y
 cada jugador planea en secreto su salida: un día de un diciembre genérico
 (empieza un lunes; feriado largo del 6 al 8, fiestas el 24, el 25 y el 31) y
-una hora. Mientras elige, ve qué tránsito encontraría. Después, con todos
+una hora. Mientras elige, ve qué tráfico encontraría. Después, con todos
 mirando, cada uno tira dos veces: primero el día real, después la hora real,
 cada una con su tarjeta ("Se quedaron dormidos", "Se olvidaron las llaves y
 tuvieron que volver", salidas anticipadas). Un cartel final muestra cuándo
-salió cada familia y con qué tránsito.
+salió cada familia y con qué tráfico.
 
 - **El día** se corre uno como mucho: el mismo día 70 %, uno después 20 %,
   uno antes 10 %.
@@ -153,20 +153,20 @@ salió cada familia y con qué tránsito.
 
 **El tiempo es la excusa temática; en la práctica todos juegan a la vez, por
 turnos, en el mismo tablero.** El día y la hora reales solo definen el
-**tránsito** de cada jugador, que le cambia el dado mientras está cerca de
+**tráfico** de cada jugador, que le cambia el dado mientras está cerca de
 Buenos Aires:
 
-| Tránsito | Cuándo | Efecto |
+| Tráfico | Cuándo | Efecto |
 |---|---|---|
-| Atascado | Feriado largo o fiestas, de 12 a 17 h | −1 al dado en Zona Norte, la autopista y la ruta; la carta "Tránsito atascado" (pierde un turno) entra en su mazo |
+| Atascado | Feriado largo o fiestas, de 12 a 17 h | −1 al dado en Zona Norte, la autopista y la ruta; la carta "Tráfico atascado" (pierde un turno) entra en su mazo |
 | Cargado | Viernes de 14 a 20 h, lunes de 6 a 10 h, feriado largo o fiestas a otra hora | −1 al dado en Zona Norte, la autopista y la ruta |
 | Liviano | De 0 a 6 h, en un día que no es feriado ni fiesta | +1 al dado en Zona Norte y la autopista |
 | Normal | El resto | Sin efecto |
 
 Si dos filas coinciden, gana la de más arriba. La Ruta 11 baja un nivel el
-tránsito en la región de la ruta (se atasca menos). Desde General Madariaga
-hasta la casa el tránsito ya no cuenta. El dado modificado nunca baja de 1, y
-el cartel del turno dice el tránsito de cada uno y cuánto le cambia el dado.
+tráfico en la región de la ruta (se atasca menos). Desde General Madariaga
+hasta la casa el tráfico ya no cuenta. El dado modificado nunca baja de 1, y
+el cartel del turno dice el tráfico de cada uno y cuánto le cambia el dado.
 Las tarjetas están en `content/salidas.csv`; el mes, la tabla y los
 efectos, en `content/salidas.json`.
 Los números son de arranque y se ajustan jugando.
@@ -191,7 +191,7 @@ Los números son de arranque y se ajustan jugando.
 | Parada obligatoria | Se detiene aunque le sobren pasos y saca su tarjeta (Atalaya, Pipinas) |
 | Bifurcación | Hudson: se detiene aunque le sobren pasos y elige ruta antes de pasar el turno; al turno siguiente sigue por la elegida |
 | Ripio | Ruta 11: −1 al dado del que tira parado en él (`reglas.json`), y el cartel del turno muestra un cartel de obra que promete pavimentar |
-| Peaje | Hudson, Samborombón y La Huella: se detiene aunque le sobren pasos. Al turno siguiente tira para pagar (con la remontada, sin tránsito): con el valor del peaje o más (`tablero.json`) vuelve a tirar y avanza; si no, se queda y pasa el turno |
+| Peaje | Hudson, Samborombón y La Huella: se detiene aunque le sobren pasos. Al turno siguiente tira para pagar (con la remontada, sin tráfico): con el valor del peaje o más (`tablero.json`) vuelve a tirar y avanza; si no, se queda y pasa el turno |
 
 **La tarjeta del casillero:** donde frena el auto (suerte, desgracia, parada
 o parada obligatoria; no en camino, ripio, peaje ni bifurcación) sale una
@@ -202,8 +202,8 @@ turno", "Sacaron la foto y nada más". El texto puede nombrar a uno de los
 acompañantes. Lo que hace: nada, avanzar o volver (nunca detrás de un peaje o
 la bifurcación), perder un turno, tirar de nuevo, ganar una carta o darle
 ganas de hacer pis a alguien del auto (ver "Ganas de hacer pis"). Al que
-salió con tránsito atascado, cerca de Buenos Aires, la desgracia le puede
-traer "Tránsito atascado: pierde un turno". Todo en `content/tarjetas.csv`.
+salió con tráfico atascado, cerca de Buenos Aires, la desgracia le puede
+traer "Tráfico atascado: pierde un turno". Todo en `content/tarjetas.csv`.
 **Suspenso:** una tarjeta puede tener consigna (columna `consigna`), una
 situación que puede salir bien, neutra o mal ("Se viene una nube negra.").
 Sale primero sola, con el botón "Cruzar los dedos y ver qué pasa", y al
@@ -230,7 +230,7 @@ La parada técnica. Pasa poco: hay viajes en los que ni aparece.
 - **La carta:** "Ganas de hacer pis de Tomi", con el nombre de un
   acompañante (o del jugador, si viaja solo). Se ve primera en la fila de la
   mano, de otro color. No cuenta entre las 3 y no se puede dejar.
-- **Resta al dado para avanzar** (no al del peaje), sumada al tránsito y al
+- **Resta al dado para avanzar** (no al del peaje), sumada al tráfico y al
   ripio: −1 en sus primeros 3 turnos, −2 en los 3 siguientes y −3 desde ahí.
   Cuentan también los turnos que pierde. El dado nunca baja de 1.
 - **Parada técnica:** se juega la carta en lugar de tirar ("Parada
@@ -278,7 +278,7 @@ Todas están en `content/cartas.csv`.
   casilleros que al dado, no saca tarjeta donde cae, y en un peaje no se
   puede jugar: primero hay que pagar).
 - **Contra otro** (se elige a quién por su cara; el que ya llegó no está):
-  "Pinchadura" y "Tránsito atascado" (pierde un turno), "Hay que parar a
+  "Pinchadura" y "Tráfico atascado" (pierde un turno), "Hay que parar a
   hacer pis" (a alguien de ese auto le dan ganas de hacer pis; el que ya las
   tiene, o pasó por el baño hace poco, sale en gris). El efecto de antes,
   mandar al otro a la parada más cercana, sigue en el juego como
@@ -308,7 +308,7 @@ cada uno se llena después con casos concretos, como datos.
 Las tarjetas de salida, las cartas, las tarjetas de los casilleros, los
 motivos del peaje, los carteles del ripio y las paradas inventadas son
 listas de texto en CSV de `content/`, que se editan a mano o desde una
-planilla. La estructura (tablero, reglas, el mes y el tránsito, los
+planilla. La estructura (tablero, reglas, el mes y el tráfico, los
 personajes) es JSON. El juego trae un contenido genérico, escrito desde la
 investigación del recorrido (las medialunas de Atalaya, la pastelería de
 Pipinas, los camiones jaula, el baño de la estación), para reemplazar
@@ -358,7 +358,7 @@ que llegaron, y en cada una lo que le pasó, renglón por renglón, con el km
 y el lugar:
 
 - La salida: de dónde, qué día y a qué hora, con quiénes, qué se torció
-  del plan y con qué tránsito.
+  del plan y con qué tráfico.
 - Los peajes (cada intento que no alcanzó, con su motivo, y con qué pasó),
   la ruta elegida en la bifurcación y las paradas obligatorias.
 - Cada tarjeta tal como se leyó, más lo que su texto no dice (la carta que

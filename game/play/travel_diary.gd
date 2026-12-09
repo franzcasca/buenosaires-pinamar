@@ -23,7 +23,7 @@ static func lines(race: Match, who: int, starts: Array[StartPlace] = []) -> Arra
 
 
 ## When, from where and with whom the car left, and how the plan went, like
-## "Salió de Martínez el sábado 6 a las 14 h con Ana y Beto. Tránsito
+## "Salió de Martínez el sábado 6 a las 14 h con Ana y Beto. Tráfico
 ## cargado."
 static func departure_text(race: Match, player: Player, starts: Array[StartPlace] = []) -> String:
 	var text := "Salió"
@@ -44,7 +44,7 @@ static func departure_text(race: Match, player: Player, starts: Array[StartPlace
 		for card in [departure.day_card, departure.hour_card]:
 			if card != null and card.shift != 0 and not card.text.is_empty():
 				text += " " + card.text
-	return "%s Tránsito %s." % [text, race.departures.level_name(departure.level)]
+	return "%s Tráfico %s." % [text, race.departures.level_name(departure.level)]
 
 
 ## The lines of one turn in the diary of player who, on the board their

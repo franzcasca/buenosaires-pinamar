@@ -16,7 +16,7 @@ código. El repo trae un contenido genérico; lo de la familia va en
 | Paradas inventadas | `content/paradas/*.csv` | CSV |
 | Personajes | `content/personajes.json` | JSON |
 | Caras | `content/private/caras/<id>.png` o `.jpg` | imagen |
-| El mes, el tránsito y sus efectos | `content/salidas.json` | JSON |
+| El mes, el tráfico y sus efectos | `content/salidas.json` | JSON |
 | Casilleros, peajes, relleno, suerte y desgracia por tramo | `content/boards/tablero.json` | JSON |
 | Remontada, ripio, baño en la nafta, ganas de hacer pis | `content/reglas.json` | JSON |
 
@@ -64,7 +64,7 @@ Columnas: `lista`, `texto`, `tipo`, `efecto`, `valor`, `causa`, `carta`,
 `peso`.
 
 - `lista`: de qué casillero sale. `suerte`, `desgracia`, `atascado` (se
-  suma a desgracia para el que salió con tránsito atascado, cerca de Buenos
+  suma a desgracia para el que salió con tráfico atascado, cerca de Buenos
   Aires), `baño` (sale a veces además de la de `nafta`), `nafta`, `foto`,
   `parrilla`, `atalaya`, `pipinas`. Por ahora no se pueden sumar listas
   nuevas: las paradas solo aceptan estas.

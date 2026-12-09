@@ -115,18 +115,18 @@ func test_traffic_shows_on_the_sign_and_after_the_roll() -> void:
 	jam.level = DepartureRules.JAMMED
 	race.players[0].departure = jam
 	var game := _game(race)
-	assert_str((game.get_node("%Traffic") as Label).text).is_equal("Tránsito atascado: −1 al dado")
+	assert_str((game.get_node("%Traffic") as Label).text).is_equal("Tráfico atascado: −1 al dado")
 	var turn := race.move_current(3)
 	turn.roll = 4
 	turn.change = -1
 	game.show_turn(turn)
 	game.finish_move()
-	assert_str((game.get_node("%Said") as Label).text).starts_with("P0 sacó 4, −1 por el tránsito: avanza 3")
-	assert_str((game.get_node("%Traffic") as Label).text).is_equal("Tránsito normal")
+	assert_str((game.get_node("%Said") as Label).text).starts_with("P0 sacó 4, −1 por el tráfico: avanza 3")
+	assert_str((game.get_node("%Traffic") as Label).text).is_equal("Tráfico normal")
 	# Past the road, the jam is over
 	race.current = 0
 	race.players[0].tile = race.players[0].board.find_tile("general_madariaga").index
-	assert_str(game.traffic_text()).is_equal("Tránsito atascado, ya sin efecto")
+	assert_str(game.traffic_text()).is_equal("Tráfico atascado, ya sin efecto")
 
 
 func test_gravel_shows_on_the_sign_and_after_the_roll() -> void:
@@ -135,7 +135,7 @@ func test_gravel_shows_on_the_sign_and_after_the_roll() -> void:
 	race.players[0].tile = gravel.index
 	race.cards.gravel_signs = ["Pronto se pavimenta."]
 	var game := _game(race)
-	assert_str(game.traffic_text()).is_equal("Tránsito normal. Ripio: −1 al dado")
+	assert_str(game.traffic_text()).is_equal("Tráfico normal. Ripio: −1 al dado")
 	var road_sign := game.get_node("%GravelSign") as Label
 	assert_bool(road_sign.visible).is_true()
 	assert_str(road_sign.text).is_equal("«Pronto se pavimenta.»")

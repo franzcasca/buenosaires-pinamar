@@ -53,7 +53,7 @@ func test_the_diary_starts_with_when_and_with_whom_they_left() -> void:
 	assert_str(first).contains("a las 14 h con Caro y Dani.")
 	assert_str(first).contains("Iba a salir el ")
 	assert_str(first).contains("Se rompió el lavarropas.")
-	assert_str(first).ends_with("Tránsito %s." % race.departures.level_name(DepartureRules.HEAVY))
+	assert_str(first).ends_with("Tráfico %s." % race.departures.level_name(DepartureRules.HEAVY))
 
 
 func test_alone_and_without_a_departure() -> void:

@@ -1,4 +1,4 @@
-## The departure and its traffic (GDD, "Salida y tránsito"): the generic
+## The departure and its traffic (GDD, "Salida y tráfico"): the generic
 ## month, the cards of the day and hour rolls, which traffic each day and hour
 ## finds and how it changes the die in each region. The cards come from
 ## content/salidas.csv (one in content/private replaces it), the rest from
