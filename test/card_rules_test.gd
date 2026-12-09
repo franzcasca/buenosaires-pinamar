@@ -163,6 +163,34 @@ func test_texts_name_the_player_and_a_companion() -> void:
 	assert_str(CardRules.say(text, player, _rng(1))).is_equal("Ana y Tomi: Tomi")
 
 
+func test_words_agree_with_the_companion() -> void:
+	var player := Player.new()
+	player.name = "Ana"
+	player.feminine = true
+	var text := "{acompañante} vuelve como {nuevo|nueva}."
+	# Alone, with the player
+	assert_str(CardRules.say(text, player, _rng(1))).is_equal("Ana vuelve como nueva.")
+	var tomi := Character.new()
+	tomi.name = "Tomi"
+	player.companions.append(tomi)
+	assert_str(CardRules.say(text, player, _rng(1))).is_equal("Tomi vuelve como nuevo.")
+	var vale := Character.new()
+	vale.name = "Vale"
+	vale.feminine = true
+	assert_str(CardRules.say(text, player, _rng(1), vale)).is_equal("Vale vuelve como nueva.")
+	# A text without the companion agrees with the one given, like the
+	# outcome after a prompt that named them
+	assert_str(CardRules.say("Sale {cansado|cansada}.", player, _rng(1), vale)).is_equal("Sale cansada.")
+
+
+func test_agree_picks_one_form_of_each_word() -> void:
+	assert_str(CardRules.agree("{El|La} {primero|primera}, {lo|la} salvan.", true)).is_equal("La primera, la salvan.")
+	assert_str(CardRules.agree("{El|La} {primero|primera}, {lo|la} salvan.", false)).is_equal("El primero, lo salvan.")
+	# The names and a word with one form stay
+	assert_str(CardRules.agree("{acompañante} y {jugador} {sola}", true)).is_equal("{acompañante} y {jugador} {sola}")
+	assert_str(CardRules.agree("{|s}", true)).is_equal("s")
+
+
 func test_a_dealt_card_keeps_its_name() -> void:
 	var money := CardRules.load_rules().hand["plata"]
 	var dealt := money.dealt("Plata de Tomi")

@@ -576,7 +576,7 @@ func can_get_urge(who: int) -> bool:
 
 ## Gives the urge to pee to the car of player who, named after companion;
 ## null (and nothing changes) when it can't get it
-func _give_urge(who: int, companion: String) -> HandCard:
+func _give_urge(who: int, companion: Character) -> HandCard:
 	var player := players[who]
 	if not can_get_urge(who):
 		return null

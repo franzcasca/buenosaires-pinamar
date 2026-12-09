@@ -50,6 +50,9 @@ var rest := 0
 ## newest last
 var _recent: Dictionary[String, Array] = {}
 
+## Finds the words with two forms, like {nuevo|nueva}; made on first use
+static var _forms: RegEx
+
 
 ## Reads the cards files, each from the last of these folders that has it
 static func load_rules(dirs: Array[String] = DIRS) -> CardRules:
@@ -168,19 +171,34 @@ func _put_to_rest(deck_name: String, card: Object, deck_size: int) -> void:
 
 ## A text with the player's name and, for {acompañante}, the same one of
 ## their companions in all of it (the player when they travel alone);
-## companion, when given, is that one
-static func say(text: String, player: Player, rng: RandomNumberGenerator, companion: String = "") -> String:
-	if companion.is_empty():
+## companion, when given, is that one. A word with two forms, like
+## {nuevo|nueva}, takes the one of that companion's gender.
+static func say(text: String, player: Player, rng: RandomNumberGenerator, companion: Character = null) -> String:
+	if companion == null:
 		companion = pick_companion(player, rng)
-	return text.replace(PLAYER_TAG, player.name).replace(COMPANION_TAG, companion)
+	return agree(text, companion.feminine).replace(PLAYER_TAG, player.name).replace(COMPANION_TAG, companion.name)
 
 
-## The name of one of the player's companions, or the player's when they
-## travel alone
-static func pick_companion(player: Player, rng: RandomNumberGenerator) -> String:
+## The text with each word of two forms, like {nuevo|nueva} or {lo|la},
+## in its masculine (first) or feminine (second) form
+static func agree(text: String, feminine: bool) -> String:
+	if not text.contains("|"):
+		return text
+	if _forms == null:
+		_forms = RegEx.create_from_string("\\{([^{}|]*)\\|([^{}|]*)\\}")
+	return _forms.sub(text, "$2" if feminine else "$1", true)
+
+
+## One of the player's companions, or the player as one when they travel
+## alone
+static func pick_companion(player: Player, rng: RandomNumberGenerator) -> Character:
 	if player.companions.is_empty():
-		return player.name
-	return player.companions[rng.randi_range(0, player.companions.size() - 1)].name
+		var alone := Character.new()
+		alone.id = player.character_id
+		alone.name = player.name
+		alone.feminine = player.feminine
+		return alone
+	return player.companions[rng.randi_range(0, player.companions.size() - 1)]
 
 
 ## Why a toll could not be paid, a different one each time it can
