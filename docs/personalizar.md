@@ -52,6 +52,12 @@ En los textos, `{jugador}` es el nombre del que juega y `{acompañante}` el
 de alguien que viaja con él (el mismo en toda la tarjeta; si viaja solo, el
 jugador).
 
+Una palabra que cambia según quién es `{acompañante}` se escribe con sus
+dos formas entre llaves, primero la masculina: "vuelve como
+`{nuevo|nueva}`". Sale la que corresponde al `genero` de esa persona, aunque
+el nombre esté en la consigna y la palabra en el resultado. Sirve para
+cualquier par: `{lo|la}`, `{el primero|la primera}`.
+
 ## Tarjetas de los casilleros: `tarjetas.csv`
 
 Columnas: `lista`, `texto`, `tipo`, `efecto`, `valor`, `causa`, `carta`,
@@ -129,7 +135,9 @@ Lo de la tía,ruta2,150,,parrilla
 ## Personajes y caras
 
 - `content/private/personajes.json`, con las mismas claves que
-  `content/personajes.json` (la nota de ese archivo las explica).
+  `content/personajes.json` (la nota de ese archivo las explica). Cada uno
+  lleva `"genero": "f"` o `"m"`, para que los textos concuerden con su
+  nombre; sin él, se usa el masculino.
 - La cara de cada uno es `content/private/caras/<id>.png` (o `.jpg`), con
   el `id` de su personaje. Conviene cuadrada. Después de sumar fotos, abrí
   el proyecto en Godot para que las importe. Sin foto, un color con la

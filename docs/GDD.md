@@ -49,6 +49,13 @@ no entra está en "Más adelante".
   a la genérica de `content/personajes.json`. La cara de cada uno es
   `content/private/caras/<id>.png` (o .jpg); sin foto, el color del
   jugador con la inicial.
+- **Género:** cada personaje dice si es femenino o masculino (`genero`,
+  `f` o `m`; sin él, masculino). Los textos que nombran a alguien traen
+  las dos formas de las palabras que cambian, `{nuevo|nueva}`, y se usa la
+  del nombre: en las tarjetas y cartas, la del `{acompañante}` (el jugador
+  si viaja solo), también en un resultado que sigue a su consigna. Una
+  palabra concuerda siempre con una sola persona: ningún texto junta
+  varios nombres con algo que cambie.
 - **Acompañantes:** cada auto lleva hasta 4, de la misma lista ("+
   Acompañante"; "Nadie" lo saca). Nadie va en dos autos, ni como jugador
   ni como acompañante: lo que eligió otro auto aparece gris. No cambian
