@@ -464,26 +464,23 @@ atmósfera.
   primero que lo encuentra, si alguien lo encuentra.
 - **Cómo aparece:** con un fundido que crece desde la entrada hasta la
   salida, y solo en el turno de ese jugador.
-- **Adentro:** el dado tiene −2 (la niebla, el motor anda raro). El
-  casillero del medio frena siempre, y ahí el motor se apaga y espera un
-  turno. Cuando arranca, puede seguir hasta la salida.
+- **Adentro:** 3 casilleros (uno, el del medio, uno). En la niebla el
+  auto avanza de a un casillero por turno, sin dado. En el del medio el
+  motor se apaga y espera un turno. Cuando arranca, sigue hasta la
+  salida.
 - **Al salir** desaparece, también del mapa.
 - **Sus propias tarjetas:** niebla, formas que se mueven, algo que falta
   o algo que sobra, un terror cósmico apenas sugerido. Se cuenta en el
   diario de viaje, y las fotos siempre salen borrosas, corridas o no se
   entienden.
 
-**La cuenta** (dado de 6, que avanza 3,5 en promedio; con −2 y mínimo 1,
-2 en promedio):
-- Un camino fantasma de 3 casilleros (1, el del medio, 1) lleva unos 4
-  turnos: 1,5 para llegar al medio, 1 de espera y 1,5 hasta la salida.
-  Uno de 5 (2, el del medio, 2) lleva casi 5. Conviene el de 3.
-- Por la ruta, 4 turnos son unos 14 casilleros. Para llegar en la mitad
-  de tiempo, la entrada y la salida tienen que estar a 25 o 30 casilleros
-  por la ruta (de 7 a 8,5 turnos): ahorra unos 20. A 15 casilleros de
-  distancia no ahorra nada, por la espera.
-- Con tráfico cargado (−1 en la ruta, 2,5 de promedio), 20 casilleros
-  ya alcanzan.
+**La cuenta** (el dado de 6 avanza 3,5 en promedio):
+- Con n casilleros adentro, el camino fantasma lleva n + 2 turnos: n + 1
+  para moverse hasta la salida y 1 de espera. Con 3 casilleros, 5 turnos.
+- Por la ruta, D casilleros llevan unos D ÷ 3,5 turnos. Para llegar en la
+  mitad de tiempo, n = D ÷ 7 − 2: con 3 casilleros, la entrada y la
+  salida están a 30 o 35 casilleros por la ruta (de 8,5 a 10 turnos), y
+  ahorra unos 30.
 - Cada vez que un auto pasa por la entrada cae justo ahí en 2 de cada 7
   veces. Con 4 autos por la misma ruta, alguien lo encuentra en 3 de cada
   4 partidas. Para que sea más raro, puede no existir en todas las
