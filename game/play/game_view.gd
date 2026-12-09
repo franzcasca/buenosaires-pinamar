@@ -55,6 +55,11 @@ var race: Match
 var map: MapView
 ## One car per player, in turn order
 var tokens: Array[PlayerToken] = []
+## File of the form ideas go to; without it there is no "Tengo una idea"
+## (tests point it elsewhere)
+var idea_path := IdeaConfig.PATH
+## Where ideas go, or null when they are off
+var ideas: IdeaConfig
 
 ## The turn being shown, or null
 var _turn: MatchTurn
@@ -92,6 +97,9 @@ func _ready() -> void:
 	map.show_walk = false
 	map.on_back = ask_quit
 	map.focus = func() -> Node2D: return tokens[race.current] if race.current < tokens.size() else null
+	ideas = IdeaConfig.load_from(idea_path)
+	if ideas != null:
+		map.on_idea = open_idea
 	for route_id in race.boards:
 		map.boards.append(race.boards[route_id])
 	add_child(map)
@@ -129,15 +137,24 @@ func _ready() -> void:
 
 ## "Volver" or back: after the race, straight to the title (from the travel
 ## diary, back to the end first); during it, asks first, and back again
-## closes the question
+## closes the question. With the idea window open, it cancels the idea.
 func ask_quit() -> void:
 	var panel := %QuitPanel as Control
-	if (%DiaryPanel as Control).visible:
+	var idea := %IdeaPanel as IdeaPanel
+	if idea.visible:
+		idea.cancel()
+	elif (%DiaryPanel as Control).visible:
 		close_diary()
 	elif (%WinPanel as Control).visible:
 		get_tree().change_scene_to_file(MAIN_SCENE)
 	else:
 		panel.visible = not panel.visible
+
+
+## "Tengo una idea": the window, with the player of the turn as its author
+func open_idea() -> void:
+	var player := race.current_player()
+	(%IdeaPanel as IdeaPanel).open(Characters.load_all(), player.character_id)
 
 
 ## Two players in the full trip, for when the game opens without setup

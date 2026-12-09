@@ -357,6 +357,22 @@ y el lugar:
 
 Las tiradas sin nada que contar no entran.
 
+## Ideas de la familia
+
+En la partida, "Tengo una idea" (arriba a la derecha, al lado de ⤢) abre
+una ventana arriba de la pantalla, para que el teclado del celular no la
+tape: un campo grande para escribir la idea, el autor en un desplegable
+con los personajes (viene elegido el jugador del turno; si no tiene
+personaje, "¿Quién sos?" hasta que se elija), "Enviar" (apagado sin idea
+o sin autor) y "Cancelar", que borra la idea y cierra. "Atrás" hace lo
+mismo que Cancelar. Nada más: ni ruta, ni casillero, ni fecha.
+
+La idea va a un Google Form que el juego llena por detrás, y de ahí a una
+planilla donde Claude la convierte en una tarjeta o una carta. El form
+está en `content/private/ideas.json`: sin ese archivo el botón no
+aparece. Por ahora "Enviar" solo cierra la ventana; el envío viene en el
+paso siguiente del plan.
+
 ## Equilibrio
 
 Elegir ruta no decide la partida: más casilleros en la Ruta 11 contra menos

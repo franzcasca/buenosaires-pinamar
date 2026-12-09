@@ -1,0 +1,94 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/ideas/idea_panel.gd" id="1_panel"]
+[ext_resource type="Theme" path="res://game/ui/theme.tres" id="2_theme"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_card"]
+bg_color = Color(1, 0.99, 0.95, 1)
+border_width_left = 6
+border_width_top = 6
+border_width_right = 6
+border_width_bottom = 6
+border_color = Color(0.13, 0.22, 0.36, 1)
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 16
+
+[node name="IdeaPanel" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+color = Color(0, 0, 0, 0.45)
+script = ExtResource("1_panel")
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 16.0
+offset_top = 16.0
+offset_right = -16.0
+offset_bottom = 560.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="Column" type="VBoxContainer" parent="Card"]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Title" type="Label" parent="Card/Column"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+theme_override_font_sizes/font_size = 36
+text = "Tengo una idea"
+
+[node name="IdeaText" type="TextEdit" parent="Card/Column"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 260)
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+placeholder_text = "Contá tu idea para una tarjeta"
+wrap_mode = 1
+
+[node name="AuthorRow" type="HBoxContainer" parent="Card/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="AuthorLabel" type="Label" parent="Card/Column/AuthorRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+text = "De"
+
+[node name="Author" type="OptionButton" parent="Card/Column/AuthorRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 72)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Card/Column"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Cancel" type="Button" parent="Card/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancelar"
+
+[node name="Send" type="Button" parent="Card/Column/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Enviar"

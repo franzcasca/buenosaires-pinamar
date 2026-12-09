@@ -650,3 +650,28 @@ func test_whole_trip_goes_back_to_the_car_of_the_turn() -> void:
 	var game := _game(race)
 	race.current = 1
 	assert_object(game.map.focus.call()).is_same(game.tokens[1])
+
+
+func _game_with_ideas(path: String) -> GameView:
+	Match.next = _race(["ruta2", "ruta2"])
+	var game: GameView = auto_free((load("res://game/play/game_view.tscn") as PackedScene).instantiate())
+	game.idea_path = path
+	add_child(game)
+	return game
+
+
+func test_without_the_ideas_file_there_is_no_idea_button() -> void:
+	var game := _game_with_ideas("res://test/fixtures/ideas/no_existe.json")
+	assert_bool((game.map.get_node("%Idea") as Button).visible).is_false()
+
+
+func test_the_idea_button_opens_the_window_and_back_cancels_it() -> void:
+	var game := _game_with_ideas("res://test/fixtures/ideas/ok.json")
+	var button := game.map.get_node("%Idea") as Button
+	assert_bool(button.visible).is_true()
+	button.pressed.emit()
+	var panel := game.get_node("%IdeaPanel") as IdeaPanel
+	assert_bool(panel.visible).is_true()
+	game.ask_quit()
+	assert_bool(panel.visible).is_false()
+	assert_bool((game.get_node("%QuitPanel") as Control).visible).is_false()

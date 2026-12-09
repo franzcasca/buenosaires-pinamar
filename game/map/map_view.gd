@@ -30,6 +30,9 @@ var on_back: Callable
 ## Returns the car ⤢ goes back to (a Node2D), or null; when unset or null,
 ## ⤢ always shows the whole trip
 var focus: Callable
+## What "Tengo una idea" does; the button shows only when this is set
+## before the map enters the tree
+var on_idea: Callable
 
 ## Where everything goes, in map pixels
 var layout: MapLayout
@@ -51,6 +54,8 @@ func _ready() -> void:
 	(%WalkTimer as Timer).timeout.connect(_on_walk_step)
 	(%Camera as MapCamera).tapped.connect(_on_map_tapped)
 	(%Follow as Button).visible = show_walk
+	(%Idea as Button).visible = on_idea.is_valid()
+	(%Idea as Button).pressed.connect(func() -> void: on_idea.call())
 	var credit := %Attribution as Label
 	credit.offset_top -= bottom_space
 	credit.offset_bottom -= bottom_space

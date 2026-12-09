@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://game/play/game_view.gd" id="1_game"]
 [ext_resource type="Theme" path="res://game/ui/theme.tres" id="2_theme"]
 [ext_resource type="Script" path="res://game/play/face_icon.gd" id="3_face"]
+[ext_resource type="PackedScene" path="res://game/ideas/idea_panel.tscn" id="4_idea"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_die"]
 bg_color = Color(1, 1, 1, 1)
@@ -639,3 +640,8 @@ unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 88)
 layout_mode = 2
 text = "Salir al menú"
+
+[node name="IdeaPanel" parent="Ui/Root" instance=ExtResource("4_idea")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
