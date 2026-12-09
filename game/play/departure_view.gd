@@ -2,8 +2,9 @@
 ## The phone goes round: each player picks in secret a day of the month and
 ## an hour. Then, with everyone looking, each one rolls the day and the hour,
 ## each with its card, and a last sign shows when everyone left and the
-## traffic they found. With more than one player, each then bets which car
-## arrives first, tapping its face. One big button moves everything forward.
+## traffic they found. With more than one player, the phone goes round again
+## and each one bets in secret which car arrives first: the others see who
+## already bet, not on whom. One big button moves everything forward.
 class_name DepartureView
 extends Control
 
@@ -16,7 +17,7 @@ const DEFAULT_DAY := 13
 const DEFAULT_HOUR := 9
 
 ## What the screen is showing
-enum Stage { PASS, PICK, ROLL_DAY, ROLL_HOUR, ROLLED, SUMMARY, BET }
+enum Stage { PASS, PICK, ROLL_DAY, ROLL_HOUR, ROLLED, SUMMARY, BET_PASS, BET, BET_DONE }
 
 ## The race about to start
 var race: Match
@@ -102,23 +103,31 @@ func next() -> void:
 				_start()
 				return
 			player = 0
+			stage = Stage.BET_PASS
+		Stage.BET_PASS:
 			stage = Stage.BET
 		Stage.BET:
+			if race.players[player].bet < 0:
+				return
+			player += 1
+			if player < race.players.size():
+				stage = Stage.BET_PASS
+			else:
+				player = 0
+				stage = Stage.BET_DONE
+		Stage.BET_DONE:
+			_start()
 			return
 	_show()
 
 
-## The player on screen bets that this car arrives first; after the last
-## bet, the race starts
+## The player on screen bets that this car arrives first. Until "Listo" the
+## bet can change; the next screen hides it
 func bet(car: int) -> void:
 	if stage != Stage.BET:
 		return
 	race.players[player].bet = car
-	player += 1
-	if player < race.players.size():
-		_show()
-	else:
-		_start()
+	_show_bet_choice()
 
 
 func _start() -> void:
@@ -137,9 +146,9 @@ func _show() -> void:
 	var body := %Body as Label
 	var next_button := %Next as Button
 	(%Picker as Control).visible = stage == Stage.PICK
-	(%Summary as Control).visible = stage == Stage.SUMMARY or stage == Stage.BET
-	(%FaceHolder as Control).visible = stage != Stage.SUMMARY and stage != Stage.BET
-	next_button.visible = stage != Stage.BET
+	(%Summary as Control).visible = stage in [Stage.SUMMARY, Stage.BET_PASS, Stage.BET, Stage.BET_DONE]
+	(%FaceHolder as Control).visible = stage not in [Stage.SUMMARY, Stage.BET, Stage.BET_DONE]
+	next_button.disabled = false
 	(%Back as Control).visible = stage == Stage.PASS and player == 0
 	body.visible = stage != Stage.PICK and stage != Stage.SUMMARY
 	_show_face(%Face as FaceIcon, p)
@@ -170,9 +179,21 @@ func _show() -> void:
 			title.text = "Así salen"
 			_show_summary()
 			next_button.text = "A apostar" if race.players.size() > 1 else "Al mapa"
+		Stage.BET_PASS:
+			title.text = "Pasale el celu a %s" % p.name
+			body.text = "Que nadie más mire: vas a apostar qué auto llega primero."
+			_show_bet_status()
+			next_button.text = "Soy %s" % p.name
 		Stage.BET:
 			title.text = "%s, ¿quién llega primero?" % p.name
 			_show_bets()
+			_show_bet_choice()
+			next_button.text = "Listo"
+		Stage.BET_DONE:
+			title.text = "Ya apostaron todos"
+			body.text = "Quién acertó se ve al llegar."
+			_show_bet_status()
+			next_button.text = "A jugar"
 
 
 func _show_face(face: FaceIcon, p: Player) -> void:
@@ -186,10 +207,7 @@ static func _card_text(card: DepartureCard) -> String:
 
 
 func _show_summary() -> void:
-	var box := %Summary
-	for child in box.get_children():
-		box.remove_child(child)
-		child.queue_free()
+	var box := _clear_summary()
 	for p in race.players:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 16)
@@ -206,30 +224,75 @@ func _show_summary() -> void:
 		box.add_child(row)
 
 
-## One big button per car, with its face, to bet on it
-func _show_bets() -> void:
+func _clear_summary() -> Node:
 	var box := %Summary
 	for child in box.get_children():
 		box.remove_child(child)
 		child.queue_free()
+	return box
+
+
+## Who already bet and who is missing, never on whom
+func _show_bet_status() -> void:
+	var box := _clear_summary()
+	for p in race.players:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 16)
+		var face := FaceIcon.new()
+		face.custom_minimum_size = Vector2(64, 64)
+		_show_face(face, p)
+		row.add_child(face)
+		var text := Label.new()
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		text.add_theme_color_override("font_color", Color(0.13, 0.22, 0.36))
+		text.text = "%s: %s" % [p.name, "ya apostó" if p.bet >= 0 else "falta apostar"]
+		row.add_child(text)
+		box.add_child(row)
+
+
+## One big button per car, with its face inside on the right, to bet on it;
+## the one picked stays pressed
+func _show_bets() -> void:
+	var box := _clear_summary()
+	var group := ButtonGroup.new()
 	for i in race.players.size():
 		var p := race.players[i]
 		var button := Button.new()
 		button.custom_minimum_size = Vector2(0, 96)
 		button.text = p.name
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.toggle_mode = true
+		button.button_group = group
 		button.pressed.connect(bet.bind(i))
+		# Full rect, so the face stays inside the button on any width
+		var holder := HBoxContainer.new()
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.alignment = BoxContainer.ALIGNMENT_END
+		holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		holder.offset_right = -8
 		var face := FaceIcon.new()
 		face.custom_minimum_size = Vector2(80, 80)
+		face.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_show_face(face, p)
-		var holder := MarginContainer.new()
-		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		holder.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
-		holder.add_theme_constant_override("margin_right", 8)
 		holder.add_child(face)
 		button.add_child(holder)
 		box.add_child(button)
+
+
+## Says on whom the player on screen is betting, and lets "Listo" go once
+## there is a bet
+func _show_bet_choice() -> void:
+	var car := race.players[player].bet
+	var body := %Body as Label
+	var buttons := (%Summary as Node).get_children()
+	if car >= 0 and car < buttons.size():
+		(buttons[car] as Button).set_pressed_no_signal(true)
+		body.text = "Apostás por %s. Podés cambiarla hasta tocar Listo." % race.players[car].name
+	else:
+		body.text = "Tocá el auto que creés que llega primero."
+	(%Next as Button).disabled = car < 0
 
 
 ## The calendar: weekday initials, blanks up to the 1st, one button per day;

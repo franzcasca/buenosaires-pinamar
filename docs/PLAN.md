@@ -116,6 +116,10 @@ conversación.
   pasos (bien: las mira y sigue; mal: "Van 47 y..." pierde un turno), "Se
   lava la cara" con tres resultados (neutro; bien: tira de nuevo o avanza
   1 a 3; mal: no le alcanza para descansar, pierde un turno)
+- [ ] Probar todo lo anterior en el celular y arreglar lo que salga:
+  - [x] La apuesta, en secreto, pasando el celular: se puede cambiar
+    hasta "Listo", se ve quién ya apostó y el mapa arranca con "A jugar"
+  - [ ] La salida entra en cualquier pantalla
 
 ## Más adelante
 

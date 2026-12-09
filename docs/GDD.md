@@ -11,8 +11,11 @@ llega en la misma ronda, empatan.
 ### Apuesta contra el GPS
 
 **Primero, la carrera de caballos:** después del cartel de la salida,
-con todos mirando, cada jugador toca la cara del auto que cree que llega
-primero (puede ser el suyo). Con un solo jugador no hay apuesta. Acertar
+el celular vuelve a pasar de mano y cada jugador, en secreto, toca el
+auto que cree que llega primero (puede ser el suyo). Puede cambiarla
+hasta tocar "Listo". Los demás ven quién ya apostó, nunca a quién; el
+mapa arranca con "A jugar", cuando apostaron todos. Con un solo jugador
+no hay apuesta. Acertar
 es una victoria secundaria: el cartel final muestra quién llegó primero
 y, abajo, quiénes acertaron ("Ana y Beto acertaron la apuesta." o
 "Nadie acertó la apuesta."). Si hay empate, acierta quien apostó por
@@ -155,8 +158,8 @@ una hora. Mientras elige, ve qué tráfico encontraría. Después, con todos
 mirando, cada uno tira dos veces: primero el día real, después la hora real,
 cada una con su tarjeta ("Se quedaron dormidos", "Se olvidaron las llaves y
 tuvieron que volver", salidas anticipadas). Un cartel final muestra cuándo
-salió cada familia y con qué tráfico, y después cada uno apuesta qué
-auto llega primero (ver "Apuesta contra el GPS").
+salió cada familia y con qué tráfico, y después cada uno apuesta en
+secreto qué auto llega primero (ver "Apuesta contra el GPS").
 
 - **El día** se corre uno como mucho: el mismo día 60 %, uno después 30 %,
   uno antes 10 %.
@@ -209,7 +212,7 @@ Los números son de arranque y se ajustan jugando.
    encima (Retiro, la llegada a Pinamar) la cámara se acerca para que
    cada salto se vea, y después vuelve.
 4. Resuelve el casillero: si saca tarjeta, la ve y "Seguir".
-5. El auto queda a la vista 4 segundos (un toque los saltea), la cámara
+5. El auto queda a la vista 3 segundos (un toque los saltea), la cámara
    va despacio al auto del que sigue y su cartel entra con un fundido.
 
 Tocar la cara del jugador en el cartel lleva la cámara a su auto.

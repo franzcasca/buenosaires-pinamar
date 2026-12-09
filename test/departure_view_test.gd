@@ -66,20 +66,64 @@ func test_each_one_picks_in_secret_then_everyone_rolls() -> void:
 	assert_str(beto.level).is_equal(view.rules().traffic(beto.day, beto.hour))
 
 
-func test_after_the_summary_each_one_bets_who_arrives_first() -> void:
+func _body(view: DepartureView) -> String:
+	return (view.get_node("%Body") as Label).text
+
+
+func _status(view: DepartureView, i: int) -> String:
+	return ((view.get_node("%Summary").get_child(i) as Node).get_child(1) as Label).text
+
+
+func test_after_the_summary_each_one_bets_in_secret() -> void:
 	var view := _view()
+	var next_button := view.get_node("%Next") as Button
 	for i in 10:
 		view.next()
 	assert_str(_title(view)).is_equal("Así salen")
-	assert_str((view.get_node("%Next") as Button).text).is_equal("A apostar")
+	assert_str(next_button.text).is_equal("A apostar")
+	view.next()
+	# The phone goes to Ana; everyone sees nobody bet yet
+	assert_str(_title(view)).is_equal("Pasale el celu a Ana")
+	assert_str(_status(view, 0)).is_equal("Ana: falta apostar")
 	view.next()
 	assert_str(_title(view)).is_equal("Ana, ¿quién llega primero?")
-	assert_bool((view.get_node("%Next") as Control).visible).is_false()
 	var buttons := view.get_node("%Summary")
 	assert_int(buttons.get_child_count()).is_equal(2)
 	assert_str((buttons.get_child(1) as Button).text).is_equal("Beto")
-	# Ana bets on Beto, then it is Beto's turn to bet
-	(buttons.get_child(1) as Button).pressed.emit()
+	# "Listo" waits for a bet, and "next" does nothing meanwhile
+	assert_bool(next_button.disabled).is_true()
+	view.next()
+	assert_str(_title(view)).is_equal("Ana, ¿quién llega primero?")
+	# Ana taps Ana, then changes to Beto: the last one counts
+	view.bet(0)
+	view.bet(1)
 	assert_int(view.race.players[0].bet).is_equal(1)
-	assert_str(_title(view)).is_equal("Beto, ¿quién llega primero?")
-	assert_int(view.race.players[1].bet).is_equal(-1)
+	assert_str(_body(view)).contains("Beto")
+	assert_bool((buttons.get_child(1) as Button).button_pressed).is_true()
+	assert_bool(next_button.disabled).is_false()
+	view.next()
+	# Beto sees that Ana bet, not on whom
+	assert_str(_title(view)).is_equal("Pasale el celu a Beto")
+	assert_str(_status(view, 0)).is_equal("Ana: ya apostó")
+	assert_str(_status(view, 1)).is_equal("Beto: falta apostar")
+	assert_str(_body(view)).not_contains("Beto.")
+	view.next()
+	view.bet(0)
+	view.next()
+	# Nobody plays until "A jugar"
+	assert_str(_title(view)).is_equal("Ya apostaron todos")
+	assert_str(next_button.text).is_equal("A jugar")
+	assert_int(view.race.players[1].bet).is_equal(0)
+
+
+func test_the_bet_faces_stay_inside_their_buttons() -> void:
+	var view := _view()
+	for i in 12:
+		view.next()
+	view.size = Vector2(540, 1200)
+	await await_idle_frame()
+	await await_idle_frame()
+	for button: Button in view.get_node("%Summary").get_children():
+		var face := button.get_child(0).get_child(0) as Control
+		var inside := button.get_global_rect().grow(0.5).encloses(face.get_global_rect())
+		assert_bool(inside).is_true()
