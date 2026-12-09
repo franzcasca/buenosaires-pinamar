@@ -103,8 +103,10 @@ conversación.
 - [ ] Tráfico dinámico por jugador: se vuelve a sortear en algunos
   casilleros importantes, no en todos, y lo mueven las tarjetas (tramo
   despejado, ruta vacía con +1)
-- [ ] Hora estimada del GPS y apuesta (ver "Apuesta contra el GPS" en el
-  GDD)
+- [ ] Apuesta al salir: qué auto llega primero (la del GPS, con reloj y
+  esperando a que lleguen todos, queda para más adelante; ver "Apuesta
+  contra el GPS" en el GDD)
+- [ ] Más adelante: el camino fantasma (GDD, "Más adelante")
 - [ ] Lo que el contenido nuevo necesita del juego: tarjetas de una vez
   por partida, avanzar de 1 a 3 al azar, la nafta
 - [ ] Tarjetas nuevas: nafta (quedarse sin, cargar, ir despacio para

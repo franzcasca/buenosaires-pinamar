@@ -10,11 +10,19 @@ llega en la misma ronda, empatan.
 
 ### Apuesta contra el GPS
 
-Decidido, falta hacerlo. Al salir, el GPS le da a cada familia una hora
-estimada de llegada según la ruta, la hora de salida y el tráfico. Cada
-jugador apuesta si va a llegar antes, a horario o tarde. Acertar es una
-victoria secundaria: al final se muestra quién llegó primero y quiénes
-ganaron la apuesta.
+**Primero, la carrera de caballos** (falta hacerlo): al salir, cada
+jugador apuesta qué auto llega primero. Acertar es una victoria
+secundaria: el cartel final muestra quién llegó primero y quiénes
+acertaron.
+
+**Más adelante, contra el GPS:** el GPS le da a cada familia una hora
+estimada de llegada según la ruta, la hora de salida y el tráfico, y
+cada jugador apuesta si llega antes, a horario o tarde. El reloj sería
+simple: el viaje promedio en horas dividido por los turnos promedio en
+que el auto avanza con el dado, y cada turno vale esos minutos (perder un
+turno suma tiempo, avanzar casilleros de más lo ahorra). Para que tenga
+sentido, la partida espera a que lleguen todos: festeja al ganador en su
+turno y sigue hasta que llega el último.
 
 Mecánicas inspiradas en juegos de tablero de carrera clásicos: tablero por
 regiones, dos caminos con riesgos distintos, paradas con tarjetas, cartas que se
@@ -441,3 +449,42 @@ el candado de la casa, las ciudades con taller, el reloj con minutos por
 casillero, un editor de cartas dentro del juego, el simulador de equilibrio,
 el arte del mapa, el minijuego de esquivar pozos y la vuelta (Pinamar a Zona
 Norte). El amigo invisible quedó descartado.
+
+### Camino fantasma
+
+Un camino de tierra que no se ve hasta caer en él, hecho de misterio y
+leyendas. Es un easter egg: un atajo enorme y raro, con su propia
+atmósfera.
+
+- **Dónde:** al empezar la partida se sortea qué dos casilleros une. Une
+  dos casilleros de la misma ruta o de la Ruta 2 y la 11, en la parte
+  central del mapa y antes de General Madariaga. Los dos son casilleros
+  de relleno, nunca uno importante (peaje, parada, bifurcación).
+- **Cómo se encuentra:** cayendo justo en la entrada. Lo usa solo el
+  primero que lo encuentra, si alguien lo encuentra.
+- **Cómo aparece:** con un fundido que crece desde la entrada hasta la
+  salida, y solo en el turno de ese jugador.
+- **Adentro:** el dado tiene −2 (la niebla, el motor anda raro). El
+  casillero del medio frena siempre, y ahí el motor se apaga y espera un
+  turno. Cuando arranca, puede seguir hasta la salida.
+- **Al salir** desaparece, también del mapa.
+- **Sus propias tarjetas:** niebla, formas que se mueven, algo que falta
+  o algo que sobra, un terror cósmico apenas sugerido. Se cuenta en el
+  diario de viaje, y las fotos siempre salen borrosas, corridas o no se
+  entienden.
+
+**La cuenta** (dado de 6, que avanza 3,5 en promedio; con −2 y mínimo 1,
+2 en promedio):
+- Un camino fantasma de 3 casilleros (1, el del medio, 1) lleva unos 4
+  turnos: 1,5 para llegar al medio, 1 de espera y 1,5 hasta la salida.
+  Uno de 5 (2, el del medio, 2) lleva casi 5. Conviene el de 3.
+- Por la ruta, 4 turnos son unos 14 casilleros. Para llegar en la mitad
+  de tiempo, la entrada y la salida tienen que estar a 25 o 30 casilleros
+  por la ruta (de 7 a 8,5 turnos): ahorra unos 20. A 15 casilleros de
+  distancia no ahorra nada, por la espera.
+- Con tráfico cargado (−1 en la ruta, 2,5 de promedio), 20 casilleros
+  ya alcanzan.
+- Cada vez que un auto pasa por la entrada cae justo ahí en 2 de cada 7
+  veces. Con 4 autos por la misma ruta, alguien lo encuentra en 3 de cada
+  4 partidas. Para que sea más raro, puede no existir en todas las
+  partidas (por ejemplo, en la mitad, con la chance en `reglas.json`).
