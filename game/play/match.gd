@@ -18,6 +18,9 @@ extends RefCounted
 ## The race the game screen plays next, left by the setup screen
 static var next: Match
 
+## The ghost road of this race, or null (place_ghost picks one)
+var ghost: GhostRoad
+
 ## Everyone in the race, in turn order
 var players: Array[Player] = []
 ## The board of each route, by route id
@@ -99,6 +102,43 @@ static func create(p_players: Array[Player], p_catch_up: CatchUp = null, p_depar
 		if not player.has_route():
 			player.board = shortest
 	return race
+
+
+## Picks the ghost road of the race with the rules of content/reglas.json;
+## it may be none
+func place_ghost(p_rules: Dictionary = GhostRoad.rules()) -> void:
+	ghost = GhostRoad.pick(boards, rng, p_rules)
+
+
+## Whether player who is riding the ghost road now
+func in_ghost(who: int = current) -> bool:
+	return ghost != null and ghost.riding(who)
+
+
+## A turn on the ghost road: one tile without the die, a card of its own on
+## each tile, the engine dying on the middle one (a lost turn), and out to
+## the exit, on its route, after the last one. Then the road is gone.
+func _ghost_turn() -> MatchTurn:
+	var player := current_player()
+	var turn := _new_turn(current)
+	ghost.step += 1
+	turn.ghost_step = ghost.step
+	if ghost.step > ghost.tiles:
+		player.take_route(boards[ghost.exit_route])
+		player.tile = ghost.exit
+		ghost.gone = true
+		turn.path.append(player.tile)
+	else:
+		turn.path.append(player.tile)
+		if cards != null:
+			var no_move: Array[String] = [TileCard.MOVE]
+			_draw(turn, current, [ghost.deck] as Array[String], no_move)
+		if ghost.step == ghost.middle():
+			player.lost_turns += 1
+			turn.engine_off = true
+	if not turn.roll_again:
+		_pass_turn()
+	return turn
 
 
 ## The board with the fewest tiles, or null without boards
@@ -275,6 +315,8 @@ func take_turn(money: HandCard = null) -> MatchTurn:
 		none.player = current
 		none.at_fork = true
 		return none
+	if in_ghost():
+		return _ghost_turn()
 	var tilt := catch_up.tilt(current, trip_left())
 	var pay := 0
 	var paid_with := 0
@@ -350,7 +392,7 @@ func drop_card(who: int, card: HandCard) -> bool:
 ## own car can't skip the toll it is at.
 func can_play(card: HandCard, target: int = -1) -> bool:
 	var player := current_player()
-	if is_over() or played or awaiting_route():
+	if is_over() or played or awaiting_route() or in_ghost():
 		return false
 	if card == player.urge and card != null:
 		return true
@@ -455,6 +497,9 @@ func move_current(steps: int) -> MatchTurn:
 	_walk(steps, turn.path, turn)
 	if not turn.at_fork and not player.arrived():
 		_land(turn)
+	if ghost != null and ghost.found_at(player.route_id, player.tile):
+		ghost.who = current
+		turn.ghost_found = true
 	if player.arrived():
 		winners.append(current)
 		turn.won = true

@@ -94,7 +94,9 @@ func make_race() -> Match:
 	if boards.is_empty():
 		push_error("No boards for the race")
 		return null
-	return Match.create(chosen_players(), null, null, boards)
+	var race := Match.create(chosen_players(), null, null, boards)
+	race.place_ghost()
+	return race
 
 
 ## Greys out, in each row, whoever rides in another car

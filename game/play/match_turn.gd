@@ -74,6 +74,13 @@ var route_picked := ""
 var at_round := 0
 ## Tile the car was on before the turn
 var from_tile := 0
+## Whether the car found the ghost road where it stopped
+var ghost_found: bool
+## Tile of the ghost road this turn moved the car to, from 1 to its tiles;
+## one more when it came out; 0 when the turn was off the ghost road
+var ghost_step := 0
+## Whether the engine died on the middle tile of the ghost road
+var engine_off: bool
 
 
 ## Whether the car started at a toll and could not pay it

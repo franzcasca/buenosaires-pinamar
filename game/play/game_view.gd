@@ -62,6 +62,10 @@ const PAUSE_TIME := 4.0
 const TURN_GLIDE_TIME := 1.2
 ## Seconds each die change shows before the die takes it, and after
 const CHANGE_TIME := 0.5
+## Said when a car finds the ghost road
+const GHOST_FOUND_TEXT := "Al costado de la ruta se abre un camino de tierra que antes no estaba."
+## Title of the cards of the ghost road
+const GHOST_TITLE := "Camino fantasma"
 ## Reason shown under each change to the die: traffic, gravel, the urge to pee
 const DIE_STEP_NAMES: Array[String] = ["Tráfico", "Ripio", "Ganas de hacer pis"]
 ## Color of a change that takes from the die
@@ -517,6 +521,11 @@ func show_turn(turn: MatchTurn) -> void:
 	%Tokens.move_child(token, -1)
 	camera().follow(token)
 	_roll_tween = create_tween()
+	if turn.ghost_step > 0:
+		(%DiePanel as Control).visible = false
+		_roll_tween.tween_interval(SHOW_ROLL_TIME)
+		_roll_tween.tween_callback(_start_hops)
+		return
 	if turn.toll_card != null:
 		note.text = "Paga con la %s%s" % [turn.toll_card.name.left(1).to_lower(), turn.toll_card.name.substr(1)]
 		_roll_tween.tween_interval(SHOW_ROLL_TIME * 2)
@@ -658,6 +667,8 @@ func _show_card(turn: MatchTurn, drawn: MatchTurn = turn) -> void:
 	var tile := player.board.tiles[turn.path[turn.path.size() - 1]]
 	var title := %CardTitle as Label
 	title.text = card_title(tile) if drawn == turn else drawn.deck.left(1).to_upper() + drawn.deck.substr(1)
+	if turn.ghost_step > 0:
+		title.text = GHOST_TITLE
 	title.add_theme_color_override("font_color", map.style.tile_color(tile.type).darkened(0.25))
 	(%CardPanel as Control).visible = true
 	if drawn.card_prompt.is_empty():
@@ -845,6 +856,9 @@ func _after_move(turn: MatchTurn) -> void:
 		var why := (" " + turn.toll_fail) if not turn.toll_fail.is_empty() else ""
 		_show_sign("%s sacó %d en el %s: necesita %d o más.%s Sigue ahí." % [player.name, turn.toll_roll, tile.name, turn.toll_pay, why])
 		return
+	if turn.ghost_step > 0:
+		_show_sign(ghost_text(turn))
+		return
 	var said := "%s sacó %d" % [player.name, turn.roll]
 	if turn.toll_pay > 0:
 		said = "%s pagó el peaje con un %d y sacó %d" % [player.name, turn.toll_roll, turn.roll]
@@ -874,6 +888,8 @@ func _after_move(turn: MatchTurn) -> void:
 	var effect := card_effect_text(turn)
 	if not effect.is_empty():
 		said += " " + effect
+	if turn.ghost_found:
+		said += " " + GHOST_FOUND_TEXT
 	if turn.extra != null:
 		var extra := card_effect_text(turn.extra)
 		if turn.lost_turn and turn.extra.lost_turn:
@@ -884,6 +900,18 @@ func _after_move(turn: MatchTurn) -> void:
 		_show_fork(said)
 	else:
 		_show_sign(said)
+
+
+## What a turn on the ghost road did, for the sign
+func ghost_text(turn: MatchTurn) -> String:
+	var player := race.players[turn.player]
+	if race.ghost != null and turn.ghost_step > race.ghost.tiles:
+		return "%s sale del camino de tierra. Atrás, la niebla se lo traga." % player.name
+	var said := "En la niebla, %s avanza un casillero." % player.name
+	if turn.engine_off:
+		said += " El motor se apaga solo y no arranca: espera un turno."
+	var effect := card_effect_text(turn)
+	return said + (" " + effect if not effect.is_empty() and not turn.engine_off else "")
 
 
 ## After a hand card did its part: what it did and, unless it ended the
