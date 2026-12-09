@@ -98,6 +98,20 @@ func test_a_private_file_replaces_the_generic_one() -> void:
 	assert_int(rules.decks[CardRules.LUCK].size()).is_equal(3)
 
 
+func test_the_download_wins_over_what_the_game_carries() -> void:
+	assert_str(CardRules.DIRS.back()).is_equal(CardRules.DOWNLOADED)
+	assert_array(CardRules.DIRS.slice(0, -1)).is_equal(CardRules.BUILT)
+
+
+func test_cards_from_tables_check_the_hand_card_they_give() -> void:
+	var hand := CsvTable.parse("id,nombre,para,efecto\nplata,Plata,sola,pagar peaje\n")
+	var tiles := CsvTable.parse("lista,texto,tipo,efecto,carta\nsuerte,Te dan plata,buena,carta,plata\nsuerte,Te dan otra,buena,carta,nada\n")
+	var rules := CardRules.from_tables(hand, tiles)
+	assert_int(rules.decks[CardRules.LUCK].size()).is_equal(1)
+	assert_int(rules.skipped.size()).is_equal(1)
+	assert_bool(rules.toll_fails.is_empty()).is_true()
+
+
 func test_missing_files_give_no_cards() -> void:
 	var dirs: Array[String] = ["res://test/fixtures/no_such_folder"]
 	var rules := CardRules.load_rules(dirs)

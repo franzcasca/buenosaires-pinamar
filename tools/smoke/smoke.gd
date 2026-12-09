@@ -26,9 +26,10 @@ func _ready() -> void:
 
 
 ## Fails the smoke test (an ERROR in its log) for each wrong row or text of
-## the cards the game reads, the family's ones included when they are here
+## the cards the game carries, the family's ones included when they are
+## here (not the ones downloaded on this computer, which come and go)
 func _check_cards() -> void:
-	var rules := CardRules.load_rules()
+	var rules := CardRules.load_rules(CardRules.BUILT)
 	var tile_cards := 0
 	for deck_name in rules.decks:
 		tile_cards += rules.decks[deck_name].size()

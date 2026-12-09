@@ -3,15 +3,21 @@
 ## (tarjetas.csv), the hand cards (cartas.csv) and why a toll could not be
 ## paid (peaje.csv), and the road-work signs of the gravel (ripio.csv),
 ## which promise paving that never comes. Each file is read from the last folder of the list
-## that has it, so one in content/private replaces the generic one. A card
+## that has it, so one in content/private replaces the generic one and the
+## last one downloaded from the family's sheet replaces both. A card
 ## is not drawn in advance: it is picked when a car lands, for whoever
 ## lands, with the hidden catch-up in its weight. A wrong card is warned
 ## about and skipped.
 class_name CardRules
 extends RefCounted
 
-## Folders read by default; a file in a later one replaces the earlier one
-const DIRS: Array[String] = ["res://content", "res://content/private"]
+## The cards last downloaded from the family's sheet (CardsDownload)
+const DOWNLOADED := "user://contenido"
+## Folders the game carries: the generic cards and the family's ones
+const BUILT: Array[String] = ["res://content", "res://content/private"]
+## Folders read by default; a file in a later one replaces the earlier one,
+## so the last download wins over what the game carries
+const DIRS: Array[String] = ["res://content", "res://content/private", DOWNLOADED]
 ## Only the generic folder, for the tests: they must not depend on the
 ## family's cards
 const GENERIC: Array[String] = ["res://content"]
@@ -62,8 +68,16 @@ static var _forms: RegEx
 
 ## Reads the cards files, each from the last of these folders that has it
 static func load_rules(dirs: Array[String] = DIRS) -> CardRules:
+	return from_tables(CsvTable.load_last(dirs, HAND_FILE), CsvTable.load_last(dirs, TILE_FILE),
+		CsvTable.load_last(dirs, TOLL_FILE), CsvTable.load_last(dirs, GRAVEL_FILE))
+
+
+## The cards of these tables: hand cards (cartas.csv), tile cards
+## (tarjetas.csv), why a toll could not be paid (peaje.csv) and the gravel
+## signs (ripio.csv); a null table gives none of its kind
+static func from_tables(hand_table: CsvTable, tile_table: CsvTable, toll_table: CsvTable = null, gravel_table: CsvTable = null) -> CardRules:
 	var rules := CardRules.new()
-	var table := CsvTable.load_last(dirs, HAND_FILE)
+	var table := hand_table if hand_table != null else CsvTable.new()
 	for index in table.rows.size():
 		var problem: Array[String] = []
 		var hand_card := HandCard.from_row(table.rows[index], problem)
@@ -73,7 +87,7 @@ static func load_rules(dirs: Array[String] = DIRS) -> CardRules:
 			rules._skip("Hand card skipped (%s): id '%s' twice" % [table.place(index), hand_card.id])
 		else:
 			rules.hand[hand_card.id] = hand_card
-	table = CsvTable.load_last(dirs, TILE_FILE)
+	table = tile_table if tile_table != null else CsvTable.new()
 	for index in table.rows.size():
 		var deck_name := CsvTable.to_word(str(table.rows[index].get("lista", "")))
 		var problem: Array[String] = []
@@ -89,12 +103,12 @@ static func load_rules(dirs: Array[String] = DIRS) -> CardRules:
 			var cards: Array[TileCard] = []
 			rules.decks[deck_name] = cards
 		rules.decks[deck_name].append(tile_card)
-	table = CsvTable.load_last(dirs, TOLL_FILE)
+	table = toll_table if toll_table != null else CsvTable.new()
 	for row in table.rows:
 		var text := str(row.get("motivo", ""))
 		if not text.is_empty():
 			rules.toll_fails.append(text)
-	table = CsvTable.load_last(dirs, GRAVEL_FILE)
+	table = gravel_table if gravel_table != null else CsvTable.new()
 	for row in table.rows:
 		var text := str(row.get("frase", "")).strip_edges()
 		if not text.is_empty():
