@@ -520,11 +520,24 @@ func _walk(steps: int, path: Array[int], turn: MatchTurn, who: int = current) ->
 			break
 		player.tile += 1
 		path.append(player.tile)
+		if player.board.tiles[player.tile].resort:
+			_resort(turn, who)
 		var type := player.board.tiles[player.tile].type
 		if type == BoardTile.MANDATORY_STOP or type == BoardTile.TOLL or (type == BoardTile.FORK and not player.has_route()):
 			turn.held = step < steps - 1
 			turn.at_fork = type == BoardTile.FORK
 			break
+
+
+## Rolls the traffic of player who again, at a stop marked "traffic" in the
+## board, and keeps in turn what it was and what it is now
+func _resort(turn: MatchTurn, who: int) -> void:
+	var player := players[who]
+	var before := player.traffic()
+	player.level = departures.resort(before, rng)
+	if turn.traffic_from.is_empty():
+		turn.traffic_from = before
+	turn.traffic_to = player.level
 
 
 ## Moves the car of player who back up to steps tiles, adding each to path.

@@ -62,6 +62,8 @@ var place: bool
 var pay: int
 ## Stretch of the board: BoardBuilder.TRUNK, a route id or BoardBuilder.TAIL
 var segment: String
+## Whether passing here rolls the traffic of the car again
+var resort: bool
 ## Same on every board for a tile of a shared stretch, like "tail:3", so
 ## the map draws it once
 var key: String

@@ -273,6 +273,8 @@ func test_at_a_toll_the_car_moves_only_if_it_pays() -> void:
 		race.rng.seed = i
 		race.current = 0
 		race.players[0].tile = toll.index
+		# Atalaya rolls the traffic again: back to the departure one each time
+		race.players[0].level = ""
 		var turn := race.take_turn()
 		assert_int(turn.toll_pay).is_equal(4)
 		assert_int(turn.toll_roll).is_between(1, 6)
@@ -376,3 +378,20 @@ func test_a_played_card_is_in_the_history() -> void:
 	assert_int(race.history.size()).is_equal(1)
 	assert_object(race.history[0].played).is_same(shortcut)
 	assert_int(race.history[0].by).is_equal(0)
+
+
+func test_passing_a_marked_stop_rolls_the_traffic_again() -> void:
+	var race := _race(["ruta2"])
+	race.departures.resort_weights = [0.0, 0.0, 1.0]
+	race.players[0].departure = _left(DepartureRules.NORMAL)
+	var crotto := race.players[0].board.find_tile("esquina_de_crotto").index
+	race.players[0].tile = crotto - 1
+	var turn := race.move_current(2)
+	assert_str(turn.traffic_from).is_equal(DepartureRules.NORMAL)
+	assert_str(turn.traffic_to).is_equal(DepartureRules.HEAVY)
+	assert_str(race.players[0].traffic()).is_equal(DepartureRules.HEAVY)
+	# The departure stays as it was; a turn that passes no marked stop says nothing
+	assert_str(race.players[0].departure.level).is_equal(DepartureRules.NORMAL)
+	var plain := race.move_current(1)
+	assert_str(plain.traffic_from).is_empty()
+	assert_str(plain.traffic_to).is_empty()

@@ -31,6 +31,9 @@ var board: Board
 var tile := 0
 ## How they left home, or null for normal traffic
 var departure: Departure
+## Their traffic now, one of DepartureRules.LEVELS; empty while it is
+## still the one of their departure
+var level := ""
 ## Cards they keep, up to Player.HAND_SIZE (one more until they drop one)
 var hand: Array[HandCard] = []
 ## Turns they still have to skip
@@ -56,8 +59,11 @@ func has_route() -> bool:
 	return not route_id.is_empty()
 
 
-## Their traffic level, one of DepartureRules.LEVELS
+## Their traffic level, one of DepartureRules.LEVELS: the one of their
+## departure until it is rolled again on the way
 func traffic() -> String:
+	if not level.is_empty():
+		return level
 	return departure.level if departure != null else DepartureRules.NORMAL
 
 

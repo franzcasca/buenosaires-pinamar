@@ -140,3 +140,26 @@ func test_the_chances_are_the_ones_in_the_gdd() -> void:
 	for card in rules.hour_cards:
 		biggest = maxi(biggest, card.shift)
 	assert_int(biggest).is_equal(5)
+
+
+func test_a_level_shifts_between_light_and_jammed() -> void:
+	var rules := DepartureRules.new()
+	assert_str(rules.shift(DepartureRules.NORMAL, -1)).is_equal(DepartureRules.LIGHT)
+	assert_str(rules.shift(DepartureRules.LIGHT, -1)).is_equal(DepartureRules.LIGHT)
+	assert_str(rules.shift(DepartureRules.HEAVY, 1)).is_equal(DepartureRules.JAMMED)
+	assert_str(rules.shift(DepartureRules.JAMMED, 2)).is_equal(DepartureRules.JAMMED)
+
+
+func test_a_resort_moves_one_level_at_most_with_the_weights() -> void:
+	var rules := DepartureRules.load_rules()
+	assert_array(rules.resort_weights).is_equal([0.3, 0.5, 0.2])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 7
+	var found: Dictionary[String, int] = {}
+	for i in 1000:
+		var level := rules.resort(DepartureRules.NORMAL, rng)
+		found[level] = found.get(level, 0) + 1
+	assert_bool(found.has(DepartureRules.JAMMED)).is_false()
+	assert_int(found[DepartureRules.LIGHT]).is_between(250, 350)
+	assert_int(found[DepartureRules.NORMAL]).is_between(450, 550)
+	assert_int(found[DepartureRules.HEAVY]).is_between(150, 250)

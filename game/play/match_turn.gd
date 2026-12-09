@@ -17,6 +17,10 @@ var roll: int
 var change: int
 ## What traffic added to the die
 var traffic: int
+## Traffic of the car before a stop rolled it again on this turn, and the
+## one after; both empty when no stop did
+var traffic_from := ""
+var traffic_to := ""
 ## What gravel added to the die
 var gravel: int
 ## What the urge to pee added to the die

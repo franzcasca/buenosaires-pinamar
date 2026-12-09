@@ -51,6 +51,8 @@ var level_die: Dictionary[String, int] = {}
 var level_regions: Dictionary[String, Array] = {}
 ## Route id to the regions where its traffic is one level lighter
 var lighter: Dictionary[String, Array] = {}
+## Weights of a resort: one level lighter, the same, one level heavier
+var resort_weights: Array[float] = [0.3, 0.5, 0.2]
 
 
 ## Reads the rules file and the cards file. A wrong card or rule is
@@ -91,6 +93,12 @@ static func load_rules(path: String = PATH, card_dirs: Array[String] = DIRS) -> 
 				rules.level_names[str(level)] = str((entry as Dictionary).get("name", level))
 				rules.level_die[str(level)] = int((entry as Dictionary).get("die", 0))
 				rules.level_regions[str(level)] = _ints((entry as Dictionary).get("regions", []))
+	var resort_data: Variant = data.get("resort", {})
+	if resort_data is Dictionary:
+		var r := resort_data as Dictionary
+		rules.resort_weights.clear()
+		for key: String in ["lighter", "same", "heavier"]:
+			rules.resort_weights.append(maxf(float(r.get(key, 0.0)), 0.0))
 	for entry: Variant in data.get("lighter", []):
 		if entry is Dictionary:
 			rules.lighter[str((entry as Dictionary).get("route", ""))] = _ints((entry as Dictionary).get("regions", []))
@@ -142,6 +150,20 @@ func die_change(level: String, route_id: String, region: int) -> int:
 	if not level_regions.has(level) or not region in level_regions[level]:
 		return 0
 	return level_die.get(level, 0)
+
+
+## The level by steps lighter (negative) or heavier (positive), kept
+## between light and jammed
+func shift(level: String, by: int) -> String:
+	var at := maxi(LEVELS.find(level), 0)
+	return LEVELS[clampi(at + by, 0, LEVELS.size() - 1)]
+
+
+## The traffic of someone with this level, rolled again at a stop marked
+## "traffic" in the board: one level lighter, the same or one level heavier
+func resort(level: String, rng: RandomNumberGenerator) -> String:
+	var picked := rng.rand_weighted(PackedFloat32Array(resort_weights))
+	return shift(level, picked - 1 if picked >= 0 else 0)
 
 
 ## The departure with these cards: the day moves first (inside the month),

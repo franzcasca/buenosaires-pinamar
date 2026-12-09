@@ -241,3 +241,13 @@ func test_landing_draws_from_the_stop_or_nothing() -> void:
 	assert_str(board.find_tile("peaje_samborombon").deck()).is_empty()
 	assert_str(board.find_tile("hudson").deck()).is_empty()
 	assert_str(board.tiles[0].deck()).is_empty()
+
+
+func test_some_stops_roll_the_traffic_again() -> void:
+	var marked: Array[String] = []
+	for route_id: String in ["ruta2", "ruta11"]:
+		for tile in BoardBuilder.load_board(route_id).tiles:
+			if tile.resort and not tile.stop_id in marked:
+				marked.append(tile.stop_id)
+	marked.sort()
+	assert_array(marked).is_equal(["atalaya", "esquina_de_crotto", "hudson", "pipinas"])

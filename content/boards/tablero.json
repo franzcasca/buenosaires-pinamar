@@ -1,5 +1,5 @@
 {
-	"note": "El tablero: un tronco desde Zona Norte hasta la bifurcación de Hudson ('trunk'), los dos caminos ('routes': Ruta 2 y Ruta 11, de Hudson hasta Esquina de Crotto) y el final compartido hasta la casa ('tail'). Cada ruta trae una 'description', que se ve al elegirla en la bifurcación. Cada lista trae, en orden, las paradas reales de content/routes/<ruta>.json que tienen casillero propio. 'fill': cuántos casilleros de relleno (camino sin nombre) van antes de esa parada; 'fill_after' de cada ruta: los que van entre su última parada y Esquina de Crotto. El relleno es para el 'Viaje completo'; el 'Juego rápido' usa esa cantidad por 'quick_fill', redondeada. 'type': start (salida), finish (la casa), road (camino con nombre), stop (parada con tarjeta), mandatory_stop (parada obligatoria), fork (la bifurcación, donde se elige ruta) o toll (peaje: frena y para pasar hay que sacar 'pay' o más en el dado, un intento por turno). Las paradas llevan 'wheel', la lista de content/tarjetas.csv de la que sacan tarjeta: nafta (que a veces suma una de baño, ver 'extra_decks' en reglas.json), foto, parrilla, atalaya, pipinas o baño. Cómo editar cada archivo: docs/personalizar.md. 'name' es opcional y reemplaza el nombre de la ruta. Los casilleros de relleno que caen en un tramo de ripio pasan a ser ripio solos. 'spread': cuántos casilleros de suerte ('luck') y de desgracia ('misfortune') hay en cada tramo (trunk, cada ruta, tail); toman casilleros de relleno repartidos parejo, y el juego rápido usa esa cantidad por 'quick_fill', redondeada.",
+	"note": "El tablero: un tronco desde Zona Norte hasta la bifurcación de Hudson ('trunk'), los dos caminos ('routes': Ruta 2 y Ruta 11, de Hudson hasta Esquina de Crotto) y el final compartido hasta la casa ('tail'). Cada ruta trae una 'description', que se ve al elegirla en la bifurcación. Cada lista trae, en orden, las paradas reales de content/routes/<ruta>.json que tienen casillero propio. 'fill': cuántos casilleros de relleno (camino sin nombre) van antes de esa parada; 'fill_after' de cada ruta: los que van entre su última parada y Esquina de Crotto. El relleno es para el 'Viaje completo'; el 'Juego rápido' usa esa cantidad por 'quick_fill', redondeada. 'type': start (salida), finish (la casa), road (camino con nombre), stop (parada con tarjeta), mandatory_stop (parada obligatoria), fork (la bifurcación, donde se elige ruta) o toll (peaje: frena y para pasar hay que sacar 'pay' o más en el dado, un intento por turno). Las paradas llevan 'wheel', la lista de content/tarjetas.csv de la que sacan tarjeta: nafta (que a veces suma una de baño, ver 'extra_decks' en reglas.json), foto, parrilla, atalaya, pipinas o baño. Cómo editar cada archivo: docs/personalizar.md. 'name' es opcional y reemplaza el nombre de la ruta. Los casilleros de relleno que caen en un tramo de ripio pasan a ser ripio solos. 'spread': cuántos casilleros de suerte ('luck') y de desgracia ('misfortune') hay en cada tramo (trunk, cada ruta, tail); toman casilleros de relleno repartidos parejo, y el juego rápido usa esa cantidad por 'quick_fill', redondeada. 'traffic': true marca las paradas donde el tráfico de cada uno se vuelve a sortear al pasar (las chances, en 'resort' de content/salidas.json).",
 	"quick_fill": 0.34,
 	"spread": {
 		"trunk": {"luck": 1, "misfortune": 1},
@@ -12,7 +12,7 @@
 		{"stop": "general_paz", "type": "road", "fill": 2},
 		{"stop": "paseo_del_bajo", "type": "road", "fill": 3},
 		{"stop": "peaje_hudson", "type": "toll", "pay": 3, "fill": 5},
-		{"stop": "hudson", "type": "fork", "fill": 0}
+		{"stop": "hudson", "type": "fork", "fill": 0, "traffic": true}
 	],
 	"routes": {
 		"ruta2": {
@@ -20,7 +20,7 @@
 			"stops": [
 				{"stop": "rotonda_gutierrez", "type": "road", "fill": 2},
 				{"stop": "peaje_samborombon", "type": "toll", "pay": 4, "fill": 6},
-				{"stop": "atalaya", "type": "mandatory_stop", "wheel": "atalaya", "fill": 3},
+				{"stop": "atalaya", "type": "mandatory_stop", "wheel": "atalaya", "fill": 3, "traffic": true},
 				{"stop": "chascomus", "type": "road", "fill": 1},
 				{"stop": "castelli", "type": "road", "fill": 7},
 				{"stop": "parrilla_dolores", "type": "stop", "wheel": "parrilla", "fill": 3},
@@ -35,7 +35,7 @@
 				{"stop": "la_plata", "type": "stop", "wheel": "nafta", "fill": 2},
 				{"stop": "magdalena", "type": "road", "fill": 8},
 				{"stop": "punta_del_indio", "type": "stop", "wheel": "parrilla", "fill": 6},
-				{"stop": "pipinas", "type": "mandatory_stop", "wheel": "pipinas", "fill": 8},
+				{"stop": "pipinas", "type": "mandatory_stop", "wheel": "pipinas", "fill": 8, "traffic": true},
 				{"stop": "boca_del_salado", "type": "stop", "wheel": "foto", "fill": 4},
 				{"stop": "cerro_de_la_gloria", "type": "road", "fill": 5}
 			],
@@ -43,7 +43,7 @@
 		}
 	},
 	"tail": [
-		{"stop": "esquina_de_crotto", "type": "road"},
+		{"stop": "esquina_de_crotto", "type": "road", "traffic": true},
 		{"stop": "peaje_la_huella", "type": "toll", "pay": 3, "fill": 2},
 		{"stop": "general_conesa", "type": "stop", "wheel": "nafta", "fill": 2},
 		{"stop": "general_madariaga", "type": "stop", "wheel": "nafta", "fill": 7},

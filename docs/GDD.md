@@ -162,8 +162,8 @@ salió cada familia y con qué tráfico.
 
 **El tiempo es la excusa temática; en la práctica todos juegan a la vez, por
 turnos, en el mismo tablero.** El día y la hora reales solo definen el
-**tráfico** de cada jugador, que le cambia el dado mientras está cerca de
-Buenos Aires:
+**tráfico** con el que sale cada jugador, que le cambia el dado mientras
+está cerca de Buenos Aires:
 
 | Tráfico | Cuándo | Efecto |
 |---|---|---|
@@ -172,7 +172,16 @@ Buenos Aires:
 | Liviano | De 0 a 6 h, en un día que no es feriado ni fiesta | +1 al dado en Zona Norte y la autopista |
 | Normal | El resto | Sin efecto |
 
-Si dos filas coinciden, gana la de más arriba. La Ruta 11 baja un nivel el
+Si dos filas coinciden, gana la de más arriba.
+
+**El tráfico cambia en el viaje.** Cada jugador lleva su propio nivel, que
+arranca con el de su salida. Al pasar por algunos casilleros importantes (la
+bifurcación de Hudson, Atalaya o Pipinas y Esquina de Crotto, marcados con
+`traffic` en `content/boards/tablero.json`) se vuelve a sortear: un nivel
+más liviano 30 %, igual 50 %, un nivel más cargado 20 % (`resort` en
+`content/salidas.json`). No depende de la hora ni de la remontada.
+
+La Ruta 11 baja un nivel el
 tráfico en la región de la ruta (se atasca menos). Desde General Madariaga
 hasta la casa el tráfico ya no cuenta. El dado modificado nunca baja de 1, y
 el cartel del turno dice el tráfico de cada uno y cuánto le cambia el dado.

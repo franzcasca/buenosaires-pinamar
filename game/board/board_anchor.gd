@@ -21,6 +21,9 @@ var pay: int
 var fill: int
 ## Stretch of its tile: BoardBuilder.TRUNK, a route id or BoardBuilder.TAIL
 var segment: String
+## Whether passing it rolls the traffic of the car again ("traffic" in
+## the layout)
+var resort: bool
 ## Whether it comes from content/paradas
 var invented: bool
 ## Whether it is a real place that only names a filler tile ("places" in

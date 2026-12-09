@@ -16,8 +16,8 @@ código. El repo trae un contenido genérico; lo de la familia va en
 | Paradas inventadas | `content/paradas/*.csv` | CSV |
 | Personajes | `content/personajes.json` | JSON |
 | Caras | `content/private/caras/<id>.png` o `.jpg` | imagen |
-| El mes, el tráfico y sus efectos | `content/salidas.json` | JSON |
-| Casilleros, peajes, relleno, suerte y desgracia por tramo | `content/boards/tablero.json` | JSON |
+| El mes, el tráfico, sus efectos y las chances de que cambie en el viaje | `content/salidas.json` | JSON |
+| Casilleros, peajes, relleno, suerte y desgracia por tramo, dónde cambia el tráfico | `content/boards/tablero.json` | JSON |
 | Remontada, ripio, baño en la nafta, ganas de hacer pis | `content/reglas.json` | JSON |
 
 Las listas de texto son CSV: se abren con Excel, LibreOffice o Google
