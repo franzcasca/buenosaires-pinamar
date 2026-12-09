@@ -45,3 +45,32 @@ func test_the_test_dot_walks_the_first_board() -> void:
 	map._on_follow_pressed()
 	assert_bool(marker.visible).is_false()
 	assert_object((map.get_node("%Camera") as MapCamera).target).is_null()
+
+
+func test_whole_trip_alone_always_shows_the_whole_trip() -> void:
+	var map := _map()
+	var camera := map.get_node("%Camera") as MapCamera
+	assert_bool(map.showing_whole_trip()).is_true()
+	camera.pan(Vector2(200, 0))
+	assert_bool(map.showing_whole_trip()).is_false()
+	map.toggle_whole_trip()
+	assert_object(camera.target).is_null()
+
+
+func test_whole_trip_goes_back_to_the_car_and_out_again() -> void:
+	var map := _map()
+	var camera := map.get_node("%Camera") as MapCamera
+	var car: Node2D = auto_free(Node2D.new())
+	car.position = map.layout.tile_points[0][3]
+	map.focus = func() -> Node2D: return car
+	camera.zoom = Vector2(2, 2)
+	map.toggle_whole_trip()
+	assert_object(camera.target).is_null()
+	map.fit_all()
+	map.toggle_whole_trip()
+	assert_object(camera.target).is_same(car)
+	# Once the glide ends, the camera is at the car
+	camera.position = car.position
+	camera.zoom = Vector2(2, 2)
+	map.toggle_whole_trip()
+	assert_object(camera.target).is_null()

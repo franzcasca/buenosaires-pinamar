@@ -77,7 +77,8 @@ no entra está en "Más adelante".
   Norte arriba a la izquierda, Pinamar abajo a la derecha). Sin internet y
   con la atribución de OpenStreetMap. No se gira: solo se acerca, se aleja
   y se desplaza (pellizco o rueda, arrastre, tocar un casillero). El tren no
-  se dibuja.
+  se dibuja. El botón ⤢, arriba a la derecha, alterna entre ver el viaje
+  entero y volver a seguir al auto del turno.
 - **Casilleros:** círculos con color por tipo. Las paradas inventadas se ven
   igual que las reales. Los tramos que comparten las dos rutas (el tronco y
   el final) son una sola línea gris con una sola fila de casilleros; cada

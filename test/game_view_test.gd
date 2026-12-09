@@ -643,3 +643,10 @@ func test_the_travel_diary_opens_from_the_end() -> void:
 	game.ask_quit()
 	assert_bool((game.get_node("%DiaryPanel") as Control).visible).is_false()
 	assert_bool((game.get_node("%WinPanel") as Control).visible).is_true()
+
+
+func test_whole_trip_goes_back_to_the_car_of_the_turn() -> void:
+	var race := _race(["ruta2", "ruta2"])
+	var game := _game(race)
+	race.current = 1
+	assert_object(game.map.focus.call()).is_same(game.tokens[1])

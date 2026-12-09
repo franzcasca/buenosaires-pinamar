@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://game/map/map_names.gd" id="4_names"]
 [ext_resource type="Script" path="res://game/map/map_camera.gd" id="5_camera"]
 [ext_resource type="Script" path="res://game/map/map_marker.gd" id="6_marker"]
+[ext_resource type="Texture2D" path="res://game/map/whole_trip.svg" id="7_whole"]
 
 [node name="MapView" type="Node2D"]
 script = ExtResource("1_view")
@@ -82,8 +83,10 @@ text = "Seguir"
 [node name="WholeTrip" type="Button" parent="Ui/TopBar"]
 unique_name_in_owner = true
 layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "Todo el viaje"
+custom_minimum_size = Vector2(64, 0)
+tooltip_text = "Todo el viaje o seguir el auto"
+icon = ExtResource("7_whole")
+icon_alignment = 1
 
 [node name="Attribution" type="Label" parent="Ui"]
 unique_name_in_owner = true

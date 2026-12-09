@@ -91,6 +91,7 @@ func _ready() -> void:
 	map.bottom_space = PANEL_HEIGHT
 	map.show_walk = false
 	map.on_back = ask_quit
+	map.focus = func() -> Node2D: return tokens[race.current] if race.current < tokens.size() else null
 	for route_id in race.boards:
 		map.boards.append(race.boards[route_id])
 	add_child(map)

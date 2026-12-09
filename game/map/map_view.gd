@@ -1,5 +1,6 @@
 ## The map: every route with a board, drawn from its real shape, with its
-## tiles on top and the OpenStreetMap credit. Opens showing the whole trip.
+## tiles on top and the OpenStreetMap credit. Opens showing the whole trip;
+## the ⤢ button goes from the whole trip to the car to follow and back.
 class_name MapView
 extends Node2D
 
@@ -26,6 +27,9 @@ var boards: Array[Board] = []
 ## What "Volver" and back do instead of going to the title, if set (the
 ## game asks first)
 var on_back: Callable
+## Returns the car ⤢ goes back to (a Node2D), or null; when unset or null,
+## ⤢ always shows the whole trip
+var focus: Callable
 
 ## Where everything goes, in map pixels
 var layout: MapLayout
@@ -34,13 +38,15 @@ var _lines: Array[Line2D] = []
 var _zoom_drawn := 0.0
 var _position_drawn := Vector2.INF
 var _walk_tile := -1
+## Zoom the camera had before ⤢ showed the whole trip
+var _zoom_before_all := 0.0
 
 
 func _ready() -> void:
 	(%Background as ColorRect).color = style.background
 	(%Back as Button).pressed.connect(_on_back_pressed)
 	GoBack.attach(self, _on_back_pressed)
-	(%WholeTrip as Button).pressed.connect(fit_all.bind(true))
+	(%WholeTrip as Button).pressed.connect(toggle_whole_trip)
 	(%Follow as Button).pressed.connect(_on_follow_pressed)
 	(%WalkTimer as Timer).timeout.connect(_on_walk_step)
 	(%Camera as MapCamera).tapped.connect(_on_map_tapped)
@@ -120,6 +126,45 @@ func fit_zoom(screen: Vector2) -> float:
 	return minf(area.size.x / layout.bounds.size.x, area.size.y / layout.bounds.size.y)
 
 
+## Camera position that shows the whole trip on this screen size: the trip's
+## center goes to the center of the free area
+func fit_center(screen: Vector2) -> Vector2:
+	if layout == null:
+		return Vector2.ZERO
+	return layout.bounds.get_center() - (fit_area(screen, bottom_space).get_center() - screen / 2.0) / fit_zoom(screen)
+
+
+## Whether the camera shows the whole trip as fit_all leaves it (within a
+## few screen pixels and a bit of zoom)
+func showing_whole_trip() -> bool:
+	if layout == null:
+		return false
+	var camera := %Camera as MapCamera
+	var screen := get_viewport_rect().size
+	var zoom := fit_zoom(screen)
+	if absf(camera.zoom.x / zoom - 1.0) > 0.02:
+		return false
+	return camera.position.distance_to(fit_center(screen)) * zoom <= 16.0
+
+
+## ⤢: from the whole trip, back to the car to follow (at the zoom it had, or
+## closer if that was far); from anywhere else, the whole trip
+func toggle_whole_trip() -> void:
+	var camera := %Camera as MapCamera
+	var car: Node2D = null
+	if focus.is_valid():
+		car = focus.call() as Node2D
+	if car == null or not showing_whole_trip():
+		_zoom_before_all = camera.zoom.x
+		fit_all(true)
+		return
+	var zoom := _zoom_before_all
+	if zoom < fit_zoom(get_viewport_rect().size) * 1.5:
+		zoom = style.mid_zoom * 1.5
+	camera.glide_to(car.position, zoom)
+	camera.follow(car)
+
+
 ## Puts the whole trip in view, gliding there or at once
 func fit_all(glide: bool = false) -> void:
 	var camera := %Camera as MapCamera
@@ -127,8 +172,7 @@ func fit_all(glide: bool = false) -> void:
 		return
 	var screen := get_viewport_rect().size
 	var zoom := fit_zoom(screen)
-	# The trip's center goes to the center of the free area
-	var center := layout.bounds.get_center() - (fit_area(screen, bottom_space).get_center() - screen / 2.0) / zoom
+	var center := fit_center(screen)
 	camera.stop_following()
 	# A taller panel at the bottom may need to see the trip from farther
 	camera.min_zoom = minf(camera.min_zoom, zoom * 0.8)
