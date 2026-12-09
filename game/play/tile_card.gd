@@ -38,6 +38,8 @@ const EFFECT_WORDS: Dictionary[String, String] = {
 	"tirar_de_nuevo": ROLL_AGAIN, "carta": CARD, "ganas": URGE,
 	"tráfico": TRAFFIC, "trafico": TRAFFIC,
 }
+## Words of 'una_vez' in content/tarjetas.csv; empty is no
+const ONCE_WORDS: Dictionary[String, bool] = {"si": true, "sí": true, "no": false}
 
 ## Text shown; may say {jugador} or {acompañante}
 var text: String
@@ -56,10 +58,12 @@ var cause: String
 var card: String
 ## Relative chance among the cards of its deck
 var weight := 1.0
+## Comes out at most once in a match, for everyone (the odd or eerie ones)
+var once := false
 
 
 ## A card from a row of content/tarjetas.csv (consigna, texto, tipo, efecto,
-## valor, causa, carta, peso), or null (with the reason in problem[0]) when it is
+## valor, causa, carta, peso, una_vez), or null (with the reason in problem[0]) when it is
 ## wrong
 static func from_row(row: Dictionary, problem: Array[String] = []) -> TileCard:
 	var entry := {"text": str(row.get("texto", "")), "prompt": str(row.get("consigna", ""))}
@@ -78,6 +82,11 @@ static func from_row(row: Dictionary, problem: Array[String] = []) -> TileCard:
 	entry["weight"] = row_weight
 	entry["cause"] = CsvTable.to_word(str(row.get("causa", "")))
 	entry["card"] = CsvTable.to_word(str(row.get("carta", "")))
+	var row_once := CsvTable.to_word(str(row.get("una_vez", "")))
+	if not row_once.is_empty() and not ONCE_WORDS.has(row_once):
+		problem.append("'una_vez' must be 'si', 'no' or empty")
+		return null
+	entry["once"] = ONCE_WORDS.get(row_once, false)
 	return from_entry(entry, problem)
 
 
@@ -97,6 +106,7 @@ static func from_entry(entry: Variant, problem: Array[String] = []) -> TileCard:
 	tile_card.cause = str(data.get("cause", ""))
 	tile_card.card = str(data.get("card", ""))
 	tile_card.weight = maxf(float(data.get("weight", 1.0)), 0.0)
+	tile_card.once = bool(data.get("once", false))
 	if not tile_card.kind in KINDS:
 		problem.append("unknown kind '%s'" % tile_card.kind)
 		return null

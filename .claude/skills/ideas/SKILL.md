@@ -24,7 +24,7 @@ sacan con `get_spreadsheet` (`sheets.properties`).
 | Pestaña | Columnas |
 |---|---|
 | Ideas | A fecha, B idea, C autor (las llena el form); D Pedido, E Tarjeta, F Notas |
-| Tarjetas | A id, B lista, C texto, D tipo, E efecto, F valor, G causa, H carta, I peso, J consigna, K idea |
+| Tarjetas | A id, B lista, C texto, D tipo, E efecto, F valor, G causa, H carta, I peso, J consigna, K idea, L una_vez |
 | Cartas | A id, B nombre, C texto, D para, E tipo, F efecto, G valor, H causa, I peso, J idea |
 
 - **Pedido**: *Generar* y *Regenerar* se procesan. *Descartar* y *Hecha*
@@ -105,6 +105,8 @@ además una tarjeta que la da (`efecto` `carta`, `carta` = su id).
   peso 0.2: pasa poco), `tráfico` 1 (se carga el tráfico).
 - Si la idea ya dice qué pasa ("+1 casillero", "pierden un turno"),
   respetalo.
+- Una cosa rara o inquietante lleva `una_vez` `si`: sale como mucho una
+  vez por partida.
 
 **Consigna (suspenso).** Si la idea trae varios resultados posibles, o da
 para que el que juega se pregunte qué va a pasar: una consigna que no

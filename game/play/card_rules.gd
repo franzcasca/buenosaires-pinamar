@@ -21,7 +21,8 @@ const DIRS: Array[String] = ["res://content", "res://content/private", DOWNLOADE
 ## Only the generic folder, for the tests: they must not depend on the
 ## family's cards
 const GENERIC: Array[String] = ["res://content"]
-## Tile cards: lista, texto, tipo, efecto, valor, causa, carta, peso
+## Tile cards: lista, texto, tipo, efecto, valor, causa, carta, peso,
+## consigna, una_vez
 const TILE_FILE := "tarjetas.csv"
 ## Hand cards: id, nombre, texto, para, tipo, efecto, valor, causa, peso
 const HAND_FILE := "cartas.csv"
@@ -61,6 +62,9 @@ var skipped: Array[String] = []
 ## Deck name (_HAND for the hand cards) to its cards drawn lately, the
 ## newest last
 var _recent: Dictionary[String, Array] = {}
+## The cards of once that already came out: they never come out again
+## (the rules are loaded again for each match)
+var _spent: Array[TileCard] = []
 
 ## Finds the words with two forms, like {nuevo|nueva}; made on first use
 static var _forms: RegEx
@@ -155,9 +159,9 @@ func has_deck(deck_name: String) -> bool:
 
 ## Picks a card from these decks together for a player at this catch-up
 ## tilt: good cards weigh more for the players behind, bad ones for the
-## leader. Cards with an effect in skip are left out, and so are the
-## resting ones unless only those are left. Null when the decks have no
-## cards.
+## leader. Cards with an effect in skip are left out, and so are the cards
+## of once that already came out, and the resting ones unless only those
+## are left. Null when the decks have no card to draw.
 func draw(deck_names: Array[String], rng: RandomNumberGenerator, catch_up: CatchUp, p_tilt: float, skip: Array[String] = []) -> TileCard:
 	var cards: Array[TileCard] = []
 	var from: Array[String] = []
@@ -165,7 +169,8 @@ func draw(deck_names: Array[String], rng: RandomNumberGenerator, catch_up: Catch
 	for leave_resting: bool in [true, false]:
 		for deck_name in deck_names:
 			for tile_card: TileCard in decks.get(deck_name, []):
-				if tile_card.effect in skip or (leave_resting and _is_resting(deck_name, tile_card)):
+				if tile_card.effect in skip or tile_card in _spent \
+						or (leave_resting and _is_resting(deck_name, tile_card)):
 					continue
 				cards.append(tile_card)
 				from.append(deck_name)
@@ -176,6 +181,8 @@ func draw(deck_names: Array[String], rng: RandomNumberGenerator, catch_up: Catch
 	if picked < 0:
 		return null
 	_put_to_rest(from[picked], cards[picked], decks[from[picked]].size())
+	if cards[picked].once:
+		_spent.append(cards[picked])
 	return cards[picked]
 
 

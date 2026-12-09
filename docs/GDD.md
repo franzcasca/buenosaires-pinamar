@@ -240,6 +240,9 @@ Sale primero sola, con el botón "Cruzar los dedos y ver qué pasa", y al
 tocarlo aparece el resultado con lo que hace. Varias tarjetas comparten la
 misma consigna con resultados distintos. El resultado ya está sorteado al
 caer; solo se muestra después. El diario de viaje cuenta las dos juntas.
+**Una vez por partida:** una tarjeta marcada así (columna `una_vez`, con
+`si`), como las cosas raras o inquietantes, sale como mucho una vez en
+toda la partida, para cualquiera de los jugadores.
 Para que no se repitan, una tarjeta que sale descansa 4 sacadas de su lista
 antes de poder salir de nuevo (en una lista chica, una menos que las que
 tiene; si todas descansan, sale cualquiera). Lo mismo las cartas de la

@@ -61,7 +61,11 @@ cualquier par: `{lo|la}`, `{el primero|la primera}`.
 ## Tarjetas de los casilleros: `tarjetas.csv`
 
 Columnas: `lista`, `texto`, `tipo`, `efecto`, `valor`, `causa`, `carta`,
-`peso`.
+`peso`, `consigna`, `una_vez`.
+
+- `una_vez`: `si` para una tarjeta que sale como mucho una vez en toda la
+  partida (las cosas raras o inquietantes); vacío o `no`, sale siempre que
+  toque. La columna puede faltar.
 
 - `lista`: de qué casillero sale. `suerte`, `desgracia`, `atascado` (se
   suma a desgracia para el que salió con tráfico atascado, cerca de Buenos

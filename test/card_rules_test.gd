@@ -263,3 +263,43 @@ func test_a_dealt_card_keeps_its_name() -> void:
 	assert_str(dealt.name).is_equal("Plata de Tomi")
 	assert_str(dealt.effect).is_equal(HandCard.PAY_TOLL)
 	assert_str(money.name).is_equal("Plata de {acompañante}")
+
+
+## Rules with a luck deck of these rows of tarjetas.csv
+func _luck_rules(rows: Array[Dictionary]) -> CardRules:
+	var rules := CardRules.new()
+	var cards: Array[TileCard] = []
+	for row in rows:
+		cards.append(TileCard.from_row(row))
+	rules.decks[CardRules.LUCK] = cards
+	return rules
+
+
+func test_a_card_of_once_comes_out_once_in_a_match() -> void:
+	var rules := _luck_rules([
+		{"texto": "Rara", "una_vez": "sí"},
+		{"texto": "Común"},
+	])
+	var rng := _rng(3)
+	var decks: Array[String] = [CardRules.LUCK]
+	var odd := 0
+	for _i in 200:
+		if rules.draw(decks, rng, CatchUp.new(), 0.0).text == "Rara":
+			odd += 1
+	assert_int(odd).is_equal(1)
+
+
+func test_a_deck_of_spent_cards_of_once_draws_none() -> void:
+	var rules := _luck_rules([{"texto": "Rara", "una_vez": "si"}])
+	var decks: Array[String] = [CardRules.LUCK]
+	assert_object(rules.draw(decks, _rng(1), CatchUp.new(), 0.0)).is_not_null()
+	assert_object(rules.draw(decks, _rng(1), CatchUp.new(), 0.0)).is_null()
+
+
+func test_once_reads_si_no_or_empty() -> void:
+	assert_bool(TileCard.from_row({"texto": "A", "una_vez": "Sí"}).once).is_true()
+	assert_bool(TileCard.from_row({"texto": "A", "una_vez": "no"}).once).is_false()
+	assert_bool(TileCard.from_row({"texto": "A"}).once).is_false()
+	var problem: Array[String] = []
+	assert_object(TileCard.from_row({"texto": "A", "una_vez": "tal vez"}, problem)).is_null()
+	assert_str(problem[0]).contains("una_vez")
