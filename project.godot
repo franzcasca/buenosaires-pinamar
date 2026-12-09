@@ -16,9 +16,6 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [debug]
 
-gdscript/warnings/directory_rules={
-"res://addons": 0
-}
 gdscript/warnings/unassigned_variable=2
 gdscript/warnings/unassigned_variable_op_assign=2
 gdscript/warnings/unused_variable=2
