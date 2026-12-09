@@ -114,7 +114,7 @@ static func _played_effect(turn: MatchTurn, board: Board) -> String:
 			return ("Avanzó %d." if turn.played.value > 0 else "Volvió %d.") % turn.path.size()
 		HandCard.LOSE_TURN:
 			if turn.guarded != null:
-				return "%s lo salvó: no perdió el turno." % turn.guarded.name
+				return "%s: no perdió el turno." % turn.guarded.name
 			return "Perdió un turno."
 		HandCard.TO_STOP:
 			var stop := place_text(board, turn.path[-1] if not turn.path.is_empty() else turn.from_tile)

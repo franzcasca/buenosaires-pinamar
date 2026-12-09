@@ -191,6 +191,26 @@ func test_agree_picks_one_form_of_each_word() -> void:
 	assert_str(CardRules.agree("{|s}", true)).is_equal("s")
 
 
+func test_every_text_of_the_content_reads_whole_for_anyone() -> void:
+	var rules := CardRules.load_rules()
+	var texts: Array[String] = []
+	for deck_name in rules.decks:
+		for card: TileCard in rules.decks[deck_name]:
+			texts.append_array([card.text, card.prompt])
+	for hand_card: HandCard in rules.hand.values():
+		texts.append_array([hand_card.name, hand_card.text])
+	var player := Player.new()
+	player.name = "Ana"
+	for feminine in [false, true]:
+		player.feminine = feminine
+		for text in texts:
+			var said := CardRules.say(text, player, _rng(1))
+			assert_bool(said.contains("{") or said.contains("}") or said.contains("|")).override_failure_message(said).is_false()
+	# The one that showed it when playing
+	var bath: Array[String] = texts.filter(func(text: String) -> bool: return text.contains("se lava la cara"))
+	assert_str(CardRules.say(bath[0], player, _rng(1))).is_equal("Ana se lava la cara y vuelve como nueva. Nada más.")
+
+
 func test_a_dealt_card_keeps_its_name() -> void:
 	var money := CardRules.load_rules().hand["plata"]
 	var dealt := money.dealt("Plata de Tomi")

@@ -107,7 +107,7 @@ baño,"Baño nuevo, con música y todo. Tirá de nuevo.",buena,tirar_de_nuevo,,,
 baño,{acompañante} encuentra unas monedas al lado del lavatorio.,buena,carta,,,plata,
 baño,Entran y salen todos en un minuto. Nada más.,neutra,nada,,,,
 baño,El secamanos tira aire frío. Se secan en el pantalón. Nada más.,neutra,nada,,,,
-baño,{acompañante} se lava la cara y vuelve como nuevo. Nada más.,neutra,nada,,,,
+baño,{acompañante} se lava la cara y vuelve como {nuevo|nueva}. Nada más.,neutra,nada,,,,
 baño,Tiene un llavero de un kilo y nadie sabe dónde está. Pierde un turno.,mala,perder_turno,,espera,,,Hay que pedir la llave del baño.
 baño,Bajó un micro entero justo antes que ustedes. Pierde un turno.,mala,perder_turno,,espera,,
 nafta,El playero la infla en un minuto. Avanzan 1.,buena,avanzar,1,,,,Una goma está baja.

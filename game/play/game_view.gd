@@ -550,7 +550,7 @@ static func _card_effect(turn: MatchTurn) -> String:
 			return ("Avanza %d." if turn.card.value > 0 else "Vuelve %d.") % moved
 		TileCard.LOSE_TURN:
 			if turn.guarded != null:
-				return "%s lo salva: no pierde el turno." % turn.guarded.name
+				return "%s: no pierde el turno." % turn.guarded.name
 			return "Pierde el próximo turno."
 		TileCard.ROLL_AGAIN:
 			return "¡Tira de nuevo!"
@@ -717,7 +717,7 @@ func play_effect_text(turn: MatchTurn) -> String:
 			return ("Avanza %d." if turn.played.value > 0 else "Vuelve %d.") % turn.path.size()
 		HandCard.LOSE_TURN:
 			if turn.guarded != null:
-				return "%s lo salva: %s no pierde el turno." % [turn.guarded.name, target.name]
+				return "%s: %s no pierde el turno." % [turn.guarded.name, target.name]
 			return "%s pierde el próximo turno." % target.name
 		HandCard.TO_STOP:
 			var tile := target.board.tiles[turn.path[-1] if not turn.path.is_empty() else target.tile]
@@ -826,7 +826,7 @@ func _show_winners() -> void:
 		faces.add_child(face)
 	if names.size() == 1:
 		(%WinLabel as Label).text = "¡Ganó %s!" % names[0]
-		(%Arrived as Label).text = "Llegó primero a la casa."
+		(%Arrived as Label).text = CardRules.agree("Llegó {primero|primera} a la casa.", race.players[race.winners[0]].feminine)
 	else:
 		(%WinLabel as Label).text = "¡Empate!"
 		(%Arrived as Label).text = "%s llegaron a la casa en la misma ronda." % and_list(names)
