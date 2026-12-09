@@ -110,7 +110,7 @@ conversación.
 - [x] Lo que el contenido nuevo necesita del juego: tarjetas de una vez
   por partida, avanzar de 1 a 3 al azar, la nafta (solo tarjetas con
   efectos que ya existen)
-- [ ] Tarjetas nuevas: nafta (quedarse sin, cargar, ir despacio para
+- [x] Tarjetas nuevas: nafta (quedarse sin, cargar, ir despacio para
   ahorrar), control policial y VTV, casos curiosos, cosas raras o
   inquietantes (como mucho una por partida), "Cuenta las vacas" en 2
   pasos (bien: las mira y sigue; mal: "Van 47 y..." pierde un turno), "Se
