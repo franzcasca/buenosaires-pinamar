@@ -8,6 +8,14 @@ Gana el primero que llega a la casa. No hace falta la tirada justa: si le
 sobran pasos, llega igual. La partida termina al cerrar esa ronda: si otro
 llega en la misma ronda, empatan.
 
+### Apuesta contra el GPS
+
+Decidido, falta hacerlo. Al salir, el GPS le da a cada familia una hora
+estimada de llegada según la ruta, la hora de salida y el tráfico. Cada
+jugador apuesta si va a llegar antes, a horario o tarde. Acertar es una
+victoria secundaria: al final se muestra quién llegó primero y quiénes
+ganaron la apuesta.
+
 Mecánicas inspiradas en juegos de tablero de carrera clásicos: tablero por
 regiones, dos caminos con riesgos distintos, paradas con tarjetas, cartas que se
 guardan y se juegan contra otros. Arte, nombres y textos propios.

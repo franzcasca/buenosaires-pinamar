@@ -87,6 +87,29 @@ a ser la fuente del contenido privado.
 - [x] La rutina "procesá las ideas": de la planilla a `content/private/`
 - [x] Tarjetas y cartas que se bajan de la planilla al abrir el juego, con la última copia guardada para jugar sin señal
 
+## Feedback de partidas
+
+Lo que salió de jugar en diciembre de 2026. Tres pasos, uno por
+conversación.
+
+- [ ] UI: el dado muestra la tirada y suma los modificadores de a uno
+  (rojo resta, azul suma); tocar el ícono del jugador centra el mapa en su
+  auto como "Seguir"; 4 s de espera al terminar de moverse, un toque la
+  saltea; cambio de jugador más suave; cartas de la mano como íconos con
+  cantidad, botón solo si se pueden usar; fuegos artificiales al ganador
+- [ ] Reglas: más demoras al salir (día y hora); tráfico dinámico por
+  jugador (puntos de tráfico que se pueden volver a sortear en algunos
+  casilleros importantes, no en todos, y que mueven las tarjetas: tramo
+  despejado, ruta vacía con +1); "tránsito" pasa a "tráfico" en todos los
+  textos; hora estimada del GPS y apuesta (ver "Apuesta contra el GPS" en
+  el GDD)
+- [ ] Contenido: nafta (quedarse sin, cargar, ir despacio para ahorrar),
+  control policial y VTV, casos curiosos, cosas raras o inquietantes (como
+  mucho una por partida), "Cuenta las vacas" en 2 pasos (bien: las mira y
+  sigue; mal: "Van 47 y..." pierde un turno), "Se lava la cara" con tres
+  resultados (neutro; bien: tira de nuevo o avanza 1 a 3; mal: no le
+  alcanza para descansar, pierde un turno)
+
 ## Más adelante
 
 Sin fecha, ver "Más adelante" en el GDD: perseguidor, banquina, trivia, clima,
