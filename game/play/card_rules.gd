@@ -81,6 +81,9 @@ static func from_tables(hand_table: CsvTable, tile_table: CsvTable, toll_table: 
 	for index in table.rows.size():
 		var problem: Array[String] = []
 		var hand_card := HandCard.from_row(table.rows[index], problem)
+		if hand_card != null and (is_broken(hand_card.name) or is_broken(hand_card.text)):
+			hand_card = null
+			problem.insert(0, "broken {a|b}")
 		if hand_card == null:
 			rules._skip("Hand card skipped (%s): %s" % [table.place(index), problem[0]])
 		elif rules.hand.has(hand_card.id):
@@ -96,6 +99,8 @@ static func from_tables(hand_table: CsvTable, tile_table: CsvTable, toll_table: 
 			problem.insert(0, "needs a 'lista'")
 		elif tile_card != null and tile_card.effect == TileCard.CARD and not tile_card.card.is_empty() and not rules.hand.has(tile_card.card):
 			problem.append("no hand card '%s'" % tile_card.card)
+		elif tile_card != null and (is_broken(tile_card.text) or is_broken(tile_card.prompt)):
+			problem.append("broken {a|b}")
 		if not problem.is_empty():
 			rules._skip("Card skipped (%s): %s" % [table.place(index), problem[0]])
 			continue
@@ -116,9 +121,9 @@ static func from_tables(hand_table: CsvTable, tile_table: CsvTable, toll_table: 
 	return rules
 
 
-## What is wrong in the cards read: the skipped rows, and the texts that
-## still show "{", "}" or "|" once said for a man or for a woman. Empty
-## when all is right.
+## What is wrong in the cards read: the skipped rows (a row with a broken
+## {a|b} among them), and the texts of cards added by hand that still show
+## "{", "}" or "|" once said. Empty when all is right.
 func problems() -> Array[String]:
 	var found: Array[String] = skipped.duplicate()
 	var texts: Array[String] = []
@@ -128,12 +133,19 @@ func problems() -> Array[String]:
 	for hand_card: HandCard in hand.values():
 		texts.append_array([hand_card.name, hand_card.text])
 	for text in texts:
-		for feminine: bool in [false, true]:
-			var said := agree(text, feminine).replace(PLAYER_TAG, "").replace(COMPANION_TAG, "")
-			if said.contains("{") or said.contains("}") or said.contains("|"):
-				found.append("Text with a broken {a|b}: %s" % text)
-				break
+		if is_broken(text):
+			found.append("Text with a broken {a|b}: %s" % text)
 	return found
+
+
+## Whether a text still shows "{", "}" or "|" once said for a man or for a
+## woman, like "{nuevo|nueva" without its "}"
+static func is_broken(text: String) -> bool:
+	for feminine: bool in [false, true]:
+		var said := agree(text, feminine).replace(PLAYER_TAG, "").replace(COMPANION_TAG, "")
+		if said.contains("{") or said.contains("}") or said.contains("|"):
+			return true
+	return false
 
 
 ## Whether there are cards to draw in this deck

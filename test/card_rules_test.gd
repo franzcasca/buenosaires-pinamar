@@ -112,6 +112,16 @@ func test_cards_from_tables_check_the_hand_card_they_give() -> void:
 	assert_bool(rules.toll_fails.is_empty()).is_true()
 
 
+func test_a_row_with_a_broken_two_form_word_is_skipped() -> void:
+	var hand := CsvTable.parse("id,nombre,texto,para\nplata,Plata,{Lo|La} salva,sola\nmapa,Mapa,{Lo|La salva,sola\n")
+	var tiles := CsvTable.parse("lista,texto,consigna\nsuerte,Bien,\nsuerte,Bien,{jugador} {sale|sala\n")
+	var rules := CardRules.from_tables(hand, tiles)
+	assert_array(rules.hand.keys()).is_equal(["plata"])
+	assert_int(rules.decks[CardRules.LUCK].size()).is_equal(1)
+	assert_int(rules.skipped.size()).is_equal(2)
+	assert_bool(rules.skipped[0].contains("broken {a|b}")).is_true()
+
+
 func test_missing_files_give_no_cards() -> void:
 	var dirs: Array[String] = ["res://test/fixtures/no_such_folder"]
 	var rules := CardRules.load_rules(dirs)
