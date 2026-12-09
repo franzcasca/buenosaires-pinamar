@@ -78,7 +78,9 @@ Columnas: `lista`, `texto`, `tipo`, `efecto`, `valor`, `causa`, `carta`,
   para los de atrás y las malas para el primero.
 - `efecto`:
   - `nada`
-  - `avanzar` o `volver`, con `valor` (cuántos casilleros)
+  - `avanzar` o `volver`, con `valor` (cuántos casilleros). Un rango
+    como `1-3` mueve un número al azar entre los dos, distinto cada vez
+    que sale
   - `perder_turno`, con `causa`: `espera` (la salva el "Termo lleno") o
     `pinchadura` (la salva la "Rueda de auxilio")
   - `tirar_de_nuevo`

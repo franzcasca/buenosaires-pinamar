@@ -52,6 +52,9 @@ var kind := NEUTRAL
 var effect := NONE
 ## Tiles to move for MOVE; levels of traffic for TRAFFIC
 var value: int
+## The other end of the range for MOVE ("valor" 1-3: value 1, value_to 3),
+## with the same sign as value; equal to value when it is a fixed number
+var value_to: int
 ## What the lost turn is, like "wait" or "flat", for the guard cards
 var cause: String
 ## Id of the hand card it gives for CARD; empty is a random one
@@ -73,12 +76,22 @@ static func from_row(row: Dictionary, problem: Array[String] = []) -> TileCard:
 	var row_effect := CsvTable.to_word(str(row.get("efecto", "")))
 	if not row_effect.is_empty():
 		entry["effect"] = EFFECT_WORDS.get(row_effect, row_effect)
-	var row_value := CsvTable.to_number(str(row.get("valor", "")))
+	var row_text := str(row.get("valor", "")).strip_edges()
+	var row_range := row_text.replace("–", "-").split("-")
+	var row_value := CsvTable.to_number(row_text)
+	var row_value_to := NAN
+	if row_range.size() == 2 and row_range[0].strip_edges().is_valid_int() and row_range[1].strip_edges().is_valid_int():
+		row_value = int(row_range[0])
+		row_value_to = int(row_range[1])
 	var row_weight := CsvTable.to_number(str(row.get("peso", "")), 1.0)
 	if is_nan(row_value) or is_nan(row_weight):
-		problem.append("'valor' and 'peso' must be numbers")
+		problem.append("'valor' and 'peso' must be numbers (or 'valor' a range like 1-3)")
 		return null
+	var direction := -1.0 if row_effect == "volver" else 1.0
 	entry["value"] = -absf(row_value) if row_effect == "volver" else row_value
+	if not is_nan(row_value_to):
+		entry["value"] = direction * minf(absf(row_value), absf(row_value_to))
+		entry["value_to"] = direction * maxf(absf(row_value), absf(row_value_to))
 	entry["weight"] = row_weight
 	entry["cause"] = CsvTable.to_word(str(row.get("causa", "")))
 	entry["card"] = CsvTable.to_word(str(row.get("carta", "")))
@@ -103,6 +116,7 @@ static func from_entry(entry: Variant, problem: Array[String] = []) -> TileCard:
 	tile_card.kind = str(data.get("kind", NEUTRAL))
 	tile_card.effect = str(data.get("effect", NONE))
 	tile_card.value = int(data.get("value", 0))
+	tile_card.value_to = int(data.get("value_to", tile_card.value))
 	tile_card.cause = str(data.get("cause", ""))
 	tile_card.card = str(data.get("card", ""))
 	tile_card.weight = maxf(float(data.get("weight", 1.0)), 0.0)
@@ -119,4 +133,12 @@ static func from_entry(entry: Variant, problem: Array[String] = []) -> TileCard:
 	if tile_card.effect == MOVE and tile_card.value == 0:
 		problem.append("'move' needs a 'value'")
 		return null
+	if tile_card.value_to != tile_card.value and tile_card.effect != MOVE:
+		problem.append("only 'avanzar' and 'volver' take a range in 'valor'")
+		return null
 	return tile_card
+
+
+## How many tiles it moves this time: value, or one at random of its range
+func roll_value(rng: RandomNumberGenerator) -> int:
+	return rng.randi_range(mini(value, value_to), maxi(value, value_to))

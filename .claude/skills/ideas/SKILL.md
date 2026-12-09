@@ -105,6 +105,7 @@ además una tarjeta que la da (`efecto` `carta`, `carta` = su id).
   peso 0.2: pasa poco), `tráfico` 1 (se carga el tráfico).
 - Si la idea ya dice qué pasa ("+1 casillero", "pierden un turno"),
   respetalo.
+- "Avanza de 1 a 3" va con `valor` `1-3` (también con `volver`).
 - Una cosa rara o inquietante lleva `una_vez` `si`: sale como mucho una
   vez por partida.
 

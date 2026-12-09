@@ -303,3 +303,25 @@ func test_once_reads_si_no_or_empty() -> void:
 	var problem: Array[String] = []
 	assert_object(TileCard.from_row({"texto": "A", "una_vez": "tal vez"}, problem)).is_null()
 	assert_str(problem[0]).contains("una_vez")
+
+
+func test_a_range_in_valor_moves_a_number_at_random() -> void:
+	var forward := TileCard.from_row({"texto": "A", "efecto": "avanzar", "valor": "1-3"})
+	assert_int(forward.value).is_equal(1)
+	assert_int(forward.value_to).is_equal(3)
+	var back := TileCard.from_row({"texto": "A", "efecto": "volver", "valor": "2 – 1"})
+	assert_int(back.value).is_equal(-1)
+	assert_int(back.value_to).is_equal(-2)
+	var rng := _rng(5)
+	var seen: Dictionary[int, bool] = {}
+	for _i in 100:
+		seen[forward.roll_value(rng)] = true
+	assert_array(seen.keys()).contains_exactly_in_any_order([1, 2, 3])
+	var fixed := TileCard.from_row({"texto": "A", "efecto": "avanzar", "valor": "2"})
+	assert_int(fixed.roll_value(rng)).is_equal(2)
+
+
+func test_a_range_is_only_for_moving() -> void:
+	var problem: Array[String] = []
+	assert_object(TileCard.from_row({"texto": "A", "efecto": "tráfico", "valor": "1-2"}, problem)).is_null()
+	assert_str(problem[0]).contains("range")

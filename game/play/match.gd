@@ -605,10 +605,11 @@ func _draw(into: MatchTurn, who: int, decks: Array[String], skip: Array[String])
 		player.relief_turns = relief_turns
 	match card.effect:
 		TileCard.MOVE:
-			if card.value > 0:
-				_walk(card.value, into.card_path, into, who)
+			var steps := card.roll_value(rng)
+			if steps > 0:
+				_walk(steps, into.card_path, into, who)
 			else:
-				_walk_back(-card.value, into.card_path, who)
+				_walk_back(-steps, into.card_path, who)
 		TileCard.LOSE_TURN:
 			into.guarded = player.take_guard(card.cause)
 			if into.guarded == null:
