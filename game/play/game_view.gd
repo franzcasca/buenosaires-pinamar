@@ -166,8 +166,8 @@ func _ready() -> void:
 	(%RollButton as Button).pressed.connect(roll)
 	(%SkipArea as Control).gui_input.connect(_on_skip_input)
 	(%TurnFace as Control).gui_input.connect(_on_face_input)
-	(%Again as Button).pressed.connect(func() -> void: get_tree().change_scene_to_file(SETUP_SCENE))
-	(%Menu as Button).pressed.connect(func() -> void: get_tree().change_scene_to_file(MAIN_SCENE))
+	(%Again as Button).pressed.connect(func() -> void: ScreenFade.go(get_tree(), SETUP_SCENE))
+	(%Menu as Button).pressed.connect(func() -> void: ScreenFade.go(get_tree(), MAIN_SCENE))
 	(%DiaryButton as Button).pressed.connect(func() -> void: open_diary())
 	(%DiaryBack as Button).pressed.connect(close_diary)
 	(%DiaryPanel as Control).visible = false
@@ -182,7 +182,7 @@ func _ready() -> void:
 	(%PayButton as Button).pressed.connect(pay_with_money)
 	(%QuitPanel as Control).visible = false
 	(%KeepPlaying as Button).pressed.connect(func() -> void: (%QuitPanel as Control).visible = false)
-	(%QuitToMenu as Button).pressed.connect(func() -> void: get_tree().change_scene_to_file(MAIN_SCENE))
+	(%QuitToMenu as Button).pressed.connect(func() -> void: ScreenFade.go(get_tree(), MAIN_SCENE))
 	(%ForkPanel as Control).visible = false
 	_show_train()
 	_place_tokens()
@@ -201,7 +201,7 @@ func ask_quit() -> void:
 	elif (%DiaryPanel as Control).visible:
 		close_diary()
 	elif (%WinPanel as Control).visible:
-		get_tree().change_scene_to_file(MAIN_SCENE)
+		ScreenFade.go(get_tree(), MAIN_SCENE)
 	else:
 		panel.visible = not panel.visible
 

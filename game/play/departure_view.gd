@@ -40,7 +40,7 @@ func _ready() -> void:
 	_build_calendar()
 	(%HourLess as Button).pressed.connect(func() -> void: pick(picked_day, posmod(picked_hour - 1, 24)))
 	(%HourMore as Button).pressed.connect(func() -> void: pick(picked_day, posmod(picked_hour + 1, 24)))
-	(%Back as Button).pressed.connect(func() -> void: get_tree().change_scene_to_file(SETUP_SCENE))
+	(%Back as Button).pressed.connect(func() -> void: ScreenFade.go(get_tree(), SETUP_SCENE))
 	GoBack.attach(self, _on_go_back)
 	(%Next as Button).pressed.connect(next)
 	_show()
@@ -50,7 +50,7 @@ func _ready() -> void:
 ## later it does nothing, so a choice is not lost by mistake
 func _on_go_back() -> void:
 	if (%Back as Control).visible:
-		get_tree().change_scene_to_file(SETUP_SCENE)
+		ScreenFade.go(get_tree(), SETUP_SCENE)
 
 
 ## The departure rules of the race
@@ -123,7 +123,7 @@ func bet(car: int) -> void:
 
 func _start() -> void:
 	Match.next = race
-	get_tree().change_scene_to_file(GAME_SCENE)
+	ScreenFade.go(get_tree(), GAME_SCENE)
 
 
 ## When and with what traffic a player left, like "sábado 6 a las 14 h"

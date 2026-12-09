@@ -51,8 +51,8 @@ func _place_buttons() -> void:
 
 
 func _on_play_pressed() -> void:
-	get_tree().change_scene_to_file(SETUP_SCENE)
+	ScreenFade.go(get_tree(), SETUP_SCENE)
 
 
 func _on_map_pressed() -> void:
-	get_tree().change_scene_to_file(MAP_SCENE)
+	ScreenFade.go(get_tree(), MAP_SCENE)

@@ -286,4 +286,4 @@ func _on_back_pressed() -> void:
 	if on_back.is_valid():
 		on_back.call()
 		return
-	get_tree().change_scene_to_file(MAIN_SCENE)
+	ScreenFade.go(get_tree(), MAIN_SCENE)

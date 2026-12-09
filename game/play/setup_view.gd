@@ -35,8 +35,8 @@ func _ready() -> void:
 	_characters = Characters.load_all(character_paths)
 	(%Less as Button).pressed.connect(func() -> void: set_player_count(player_count() - 1))
 	(%More as Button).pressed.connect(func() -> void: set_player_count(player_count() + 1))
-	(%Back as Button).pressed.connect(func() -> void: get_tree().change_scene_to_file(MAIN_SCENE))
-	GoBack.attach(self, func() -> void: get_tree().change_scene_to_file(MAIN_SCENE))
+	(%Back as Button).pressed.connect(func() -> void: ScreenFade.go(get_tree(), MAIN_SCENE))
+	GoBack.attach(self, func() -> void: ScreenFade.go(get_tree(), MAIN_SCENE))
 	(%Start as Button).pressed.connect(_on_start_pressed)
 	_build_modes()
 	set_player_count(2)
@@ -160,4 +160,4 @@ func _on_start_pressed() -> void:
 	if race == null:
 		return
 	Match.next = race
-	get_tree().change_scene_to_file(DEPARTURE_SCENE)
+	ScreenFade.go(get_tree(), DEPARTURE_SCENE)
