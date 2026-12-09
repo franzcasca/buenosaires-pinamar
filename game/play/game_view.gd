@@ -450,8 +450,8 @@ static func pay_text(card: HandCard) -> String:
 
 ## The current player's hand in the turn panel, with the urge to pee first,
 ## in its own color; hidden when there are none. Equal cards go together
-## with how many ("Conozco un atajo ×2"). Only the ones that can be played
-## now are buttons; the rest are small marks.
+## with how many ("Conozco un atajo ×2"). The ones that can be played now
+## are big buttons; the rest are small and flat. All open to be read.
 func _show_hand(player: Player) -> void:
 	var row := %HandRow
 	for child: Node in row.get_children():
@@ -483,8 +483,6 @@ func _show_hand(player: Player) -> void:
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		button.add_theme_font_size_override("font_size", 20 if usable else 16)
 		button.flat = not usable
-		button.disabled = not usable
-		button.focus_mode = Control.FOCUS_NONE if not usable else Control.FOCUS_ALL
 		if card == player.urge:
 			button.self_modulate = URGE_COLOR
 		button.pressed.connect(open_hand.bind(card))
