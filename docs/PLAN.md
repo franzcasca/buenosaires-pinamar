@@ -89,7 +89,8 @@ a ser la fuente del contenido privado.
 
 ## Feedback de partidas
 
-Lo que salió de jugar en diciembre de 2026. Tres pasos, uno por
+Lo que salió de jugar en diciembre de 2026. Se lleva paso a paso en
+`reports/guia_feedback.md` (local, no se publica), un paso por
 conversación.
 
 - [x] UI: el dado muestra la tirada y suma los modificadores de a uno
@@ -97,18 +98,21 @@ conversación.
   auto como "Seguir"; 4 s de espera al terminar de moverse, un toque la
   saltea; cambio de jugador más suave; cartas de la mano como íconos con
   cantidad, botón solo si se pueden usar; fuegos artificiales al ganador
-- [ ] Reglas: más demoras al salir (día y hora); tráfico dinámico por
-  jugador (puntos de tráfico que se pueden volver a sortear en algunos
-  casilleros importantes, no en todos, y que mueven las tarjetas: tramo
-  despejado, ruta vacía con +1); "tránsito" pasa a "tráfico" en todos los
-  textos; hora estimada del GPS y apuesta (ver "Apuesta contra el GPS" en
-  el GDD)
-- [ ] Contenido: nafta (quedarse sin, cargar, ir despacio para ahorrar),
-  control policial y VTV, casos curiosos, cosas raras o inquietantes (como
-  mucho una por partida), "Cuenta las vacas" en 2 pasos (bien: las mira y
-  sigue; mal: "Van 47 y..." pierde un turno), "Se lava la cara" con tres
-  resultados (neutro; bien: tira de nuevo o avanza 1 a 3; mal: no le
-  alcanza para descansar, pierde un turno)
+- [ ] "Tránsito" pasa a "tráfico" en todos los textos; más demoras al
+  salir (día y hora)
+- [ ] Tráfico dinámico por jugador: se vuelve a sortear en algunos
+  casilleros importantes, no en todos, y lo mueven las tarjetas (tramo
+  despejado, ruta vacía con +1)
+- [ ] Hora estimada del GPS y apuesta (ver "Apuesta contra el GPS" en el
+  GDD)
+- [ ] Lo que el contenido nuevo necesita del juego: tarjetas de una vez
+  por partida, avanzar de 1 a 3 al azar, la nafta
+- [ ] Tarjetas nuevas: nafta (quedarse sin, cargar, ir despacio para
+  ahorrar), control policial y VTV, casos curiosos, cosas raras o
+  inquietantes (como mucho una por partida), "Cuenta las vacas" en 2
+  pasos (bien: las mira y sigue; mal: "Van 47 y..." pierde un turno), "Se
+  lava la cara" con tres resultados (neutro; bien: tira de nuevo o avanza
+  1 a 3; mal: no le alcanza para descansar, pierde un turno)
 
 ## Más adelante
 
