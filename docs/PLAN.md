@@ -85,7 +85,7 @@ a ser la fuente del contenido privado.
 - [x] El botón ⤢ (todo el viaje o seguir el auto) y "Tengo una idea" con su ventana
 - [x] El envío: directo al form, guardado sin señal, carteles "Enviado" y "Error de envío"
 - [x] La rutina "procesá las ideas": de la planilla a `content/private/`
-- [ ] Tarjetas y cartas que se bajan de la planilla al abrir el juego, con la última copia guardada para jugar sin señal
+- [x] Tarjetas y cartas que se bajan de la planilla al abrir el juego, con la última copia guardada para jugar sin señal
 
 ## Más adelante
 

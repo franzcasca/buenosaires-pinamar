@@ -167,7 +167,7 @@ Cómo se suman ideas:
    **Descartar**, con el motivo en Notas.
 4. Baja Tarjetas y Cartas a `content/private/` y corre
    `tools\verify.ps1`, que avisa de cualquier fila rota.
-5. Llegan al celular con el próximo APK (`tools\export_android.ps1`).
+5. Llegan al celular solas: ver abajo.
 
 Para cambiar lo que salió:
 
@@ -178,11 +178,24 @@ Para cambiar lo que salió:
   distinto ("más corta", "que sea mala"). Claude reescribe esas filas con
   los mismos ids.
 
-Para que los cambios lleguen al juego, pedile a Claude que baje las
-pestañas, o corré
+**Cómo llegan al celular.** Cada vez que el juego se abre con señal, baja
+Tarjetas y Cartas por detrás, sin hacer esperar (10 segundos como mucho
+por pestaña), y las guarda en el celular. Valen desde la próxima partida,
+o desde la que todavía no empezó. Google tarda unos minutos en publicar
+lo último: cambiá la planilla, esperá unos 5 minutos y abrí el juego.
+
+- Sin señal, el juego usa la última copia bajada; sin ninguna, lo que
+  trae el APK.
+- Una fila rota (efecto desconocido, valor que no es número, `{a|b}` mal
+  cerrado, una carta que no existe) se saltea. Si no queda ninguna fila
+  buena, o lo que llega no es la pestaña (se despublicó, por ejemplo), se
+  queda la copia anterior.
+
+El APK lleva lo que haya en `content/private/` al exportarlo. Para
+actualizarlo, pedile a Claude que baje las pestañas, o corré
 `powershell -ExecutionPolicy Bypass -File tools\pull_cards.ps1` y después
-`tools\verify.ps1`. Google tarda unos minutos en publicar lo último. No
-edites los CSV de `content/private/`: la próxima bajada los pisa.
+`tools\verify.ps1`, que avisa de cualquier fila rota. No edites los CSV
+de `content/private/`: la próxima bajada los pisa.
 
 ## Después de editar
 

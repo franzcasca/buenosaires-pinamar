@@ -69,8 +69,10 @@ sacan con `get_spreadsheet` (`sheets.properties`).
    planilla (no en el CSV, que se pisa en la próxima bajada) y volvé
    al paso 6.
 8. Contale a Fran en una tabla: fila de la idea, autor, qué salió (ids,
-   lista, efecto) y lo que descartaste. Las tarjetas nuevas llegan al
-   celular con el próximo APK (`tools\export_android.ps1`).
+   lista, efecto) y lo que descartaste. Las tarjetas nuevas llegan solas
+   al celular: el juego baja las pestañas cada vez que se abre con
+   señal. El APK (`tools\export_android.ps1`) hace falta solo para
+   cambios de código o para que un celular nuevo arranque con ellas.
 
 `content/private/` no se commitea nunca. Lo de la familia no va a
 `content/` (el repo es público).

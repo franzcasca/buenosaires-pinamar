@@ -305,7 +305,9 @@ personajes) es JSON. El juego trae un contenido genérico, escrito desde la
 investigación del recorrido (las medialunas de Atalaya, la pastelería de
 Pipinas, los camiones jaula, el baño de la estación), para reemplazar
 después. Lo personal va en `content/private/`: un CSV con el mismo nombre
-reemplaza al genérico, y las paradas inventadas se suman. Cómo editar cada
+reemplaza al genérico, y las paradas inventadas se suman. Las tarjetas y
+cartas de la familia, además, se bajan de su planilla al abrir el juego
+(ver "Ideas de la familia"). Cómo editar cada
 cosa: `docs/personalizar.md`.
 
 ## Remontada
@@ -376,8 +378,18 @@ aparece.
 La planilla es la fuente de las tarjetas y cartas de la familia. Cuando
 Fran marca las ideas y pide "procesá las ideas", Claude escribe las
 tarjetas, las baja a `content/private/` y las valida (la rutina y sus
-criterios están en `.claude/skills/ideas/`). Llegan al celular con el
-próximo APK. Cómo se edita: `docs/personalizar.md`.
+criterios están en `.claude/skills/ideas/`). Cómo se edita:
+`docs/personalizar.md`.
+
+Las pestañas Tarjetas y Cartas están publicadas en la web como CSV, y el
+juego las baja solas cada vez que se abre, por detrás y sin hacer
+esperar (10 segundos como mucho por pestaña; no se muestra nada). Así
+el contenido se itera de partida a partida sin exportar un APK. Lo que
+llega se valida: una fila rota se saltea, y si no queda ninguna buena o
+lo que llega no es la pestaña, no se usa. Lo bueno se guarda en el
+celular (`user://contenido/`) y vale desde la próxima partida, o desde la
+que todavía no empezó. Sin señal, la última copia guardada; sin ninguna,
+lo que trae el APK.
 
 Al tocar "Enviar", la idea se guarda en el celular en ese instante y sale
 el cartel "Enviado" por 3 segundos; el envío sigue por detrás, con el
