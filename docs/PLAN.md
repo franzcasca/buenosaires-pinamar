@@ -74,6 +74,18 @@ Ver "Pagar" en el GDD.
 - [ ] Paradas que cobran (nafta, comida, baño al 50 %, souvenirs, quesos) y puestos sueltos en el relleno
 - [ ] Decidir cómo se cruza con el peaje actual y qué hace el número al pagar
 
+## Ideas de la familia
+
+Se lleva paso a paso en `reports/guia_ideas.md` (local, no se publica). En
+la partida, "Tengo una idea" manda una idea y su autor a una planilla de
+Google; Claude convierte las ideas en tarjetas y cartas, y la planilla pasa
+a ser la fuente del contenido privado.
+
+- [ ] La planilla y el form: pestañas Ideas, Tarjetas y Cartas, cargadas con el contenido actual
+- [ ] El botón ⤢ (todo el viaje o seguir el auto) y "Tengo una idea" con su ventana
+- [ ] El envío: directo al form, guardado sin señal, carteles "Enviado" y "Error de envío"
+- [ ] La rutina "procesá las ideas": de la planilla a `content/private/`
+
 ## Más adelante
 
 Sin fecha, ver "Más adelante" en el GDD: perseguidor, banquina, trivia, clima,
