@@ -373,6 +373,12 @@ planilla donde Claude la convierte en una tarjeta o una carta. El form
 está en `content/private/ideas.json`: sin ese archivo el botón no
 aparece.
 
+La planilla es la fuente de las tarjetas y cartas de la familia. Cuando
+Fran marca las ideas y pide "procesá las ideas", Claude escribe las
+tarjetas, las baja a `content/private/` y las valida (la rutina y sus
+criterios están en `.claude/skills/ideas/`). Llegan al celular con el
+próximo APK. Cómo se edita: `docs/personalizar.md`.
+
 Al tocar "Enviar", la idea se guarda en el celular en ese instante y sale
 el cartel "Enviado" por 3 segundos; el envío sigue por detrás, con el
 nombre del personaje como autor. Sin señal, la idea espera y se manda

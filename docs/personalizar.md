@@ -143,6 +143,47 @@ Lo de la tía,ruta2,150,,parrilla
   el proyecto en Godot para que las importe. Sin foto, un color con la
   inicial.
 
+## Ideas de la familia: la planilla
+
+Las tarjetas y cartas de la familia salen de una planilla de Google, no
+de editar los CSV a mano. La dirección del form, la de la planilla y los
+links de sus pestañas publicadas van en `content/private/ideas.json`.
+
+La planilla tiene tres pestañas:
+
+- **Ideas**: las que llegan desde "Tengo una idea" (fecha, idea, autor),
+  y tres columnas para trabajarlas: Pedido, Tarjeta y Notas.
+- **Tarjetas** y **Cartas**: las mismas columnas que `tarjetas.csv` y
+  `cartas.csv`, más `id` (en Tarjetas, `lista-NNN`, como `suerte-028`) e
+  `idea`, la fila de Ideas de donde salió. El juego no usa esas dos.
+
+Cómo se suman ideas:
+
+1. En Ideas, Pedido de cada idea: **Generar** para que la procese.
+2. En una conversación con Claude, en este proyecto: "procesá las ideas".
+3. Claude escribe las tarjetas al final de Tarjetas o Cartas, pone en
+   la columna Tarjeta los ids con link a su fila, en Notas qué hizo, y
+   Pedido pasa a **Hecha**. Las que no dan para tarjeta quedan en
+   **Descartar**, con el motivo en Notas.
+4. Baja Tarjetas y Cartas a `content/private/` y corre
+   `tools\verify.ps1`, que avisa de cualquier fila rota.
+5. Llegan al celular con el próximo APK (`tools\export_android.ps1`).
+
+Para cambiar lo que salió:
+
+- **Editá la planilla directo:** el texto, el efecto, el peso, lo que
+  sea, o borrá la fila. Vale para cualquier tarjeta, también las
+  genéricas. Una fila nueva puede ir sin id: se lo pone Claude.
+- **O pedile otra versión:** Pedido **Regenerar** y en Notas qué querés
+  distinto ("más corta", "que sea mala"). Claude reescribe esas filas con
+  los mismos ids.
+
+Para que los cambios lleguen al juego, pedile a Claude que baje las
+pestañas, o corré
+`powershell -ExecutionPolicy Bypass -File tools\pull_cards.ps1` y después
+`tools\verify.ps1`. Google tarda unos minutos en publicar lo último. No
+edites los CSV de `content/private/`: la próxima bajada los pisa.
+
 ## Después de editar
 
 Abrí el juego (`& $env:GODOT_BIN --path .`) y probá. Si algo no aparece,
