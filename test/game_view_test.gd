@@ -4,8 +4,34 @@ extends GdUnitTestSuite
 func _game(race: Match = null) -> GameView:
 	Match.next = race
 	var game: GameView = auto_free((load("res://game/play/game_view.tscn") as PackedScene).instantiate())
+	game.pause_time = 0.0
 	add_child(game)
 	return game
+
+
+func test_the_die_takes_each_change_in_turn() -> void:
+	var turn := MatchTurn.new()
+	turn.roll = 4
+	turn.traffic = -1
+	turn.urge = 2
+	turn.change = 1
+	assert_array(GameView.die_steps(turn)).is_equal([-1, 2])
+	turn.traffic = 0
+	turn.urge = 0
+	turn.change = 0
+	assert_array(GameView.die_steps(turn)).is_empty()
+
+
+func test_a_tap_skips_the_pause_after_a_move() -> void:
+	var game := _game(_race(["ruta2", "ruta2"]))
+	game.pause_time = GameView.PAUSE_TIME
+	game.show_turn(game.race.move_current(1))
+	game.finish_move()
+	assert_str((game.get_node("%TurnLabel") as Label).text).is_equal("Le toca a P0")
+	assert_bool((game.get_node("%SkipArea") as Control).visible).is_true()
+	game.finish_move()
+	assert_str((game.get_node("%TurnLabel") as Label).text).is_equal("Le toca a P1")
+	assert_bool((game.get_node("%SkipArea") as Control).visible).is_false()
 
 
 func _race(routes: Array[String]) -> Match:
@@ -149,7 +175,7 @@ func test_the_camera_comes_closer_for_tiles_nearly_on_top_of_each_other() -> voi
 	assert_float(game.camera().zoom.x).is_greater(start * 2.0)
 	# Once the move ends, back to where it was (the turn sign comes no
 	# farther than the middle zoom)
-	await await_millis(int((GameView.HOP_TIME + MapCamera.GLIDE_TIME) * 1000) + 300)
+	await await_millis(int((GameView.HOP_TIME + GameView.TURN_GLIDE_TIME) * 1000) + 300)
 	var back := maxf(start, game.map.style.mid_zoom * 1.5)
 	assert_float(game.camera().zoom.x).is_equal_approx(back, 0.01)
 

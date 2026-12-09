@@ -182,12 +182,22 @@ func toggle_goes_to_car() -> bool:
 ## had, or closer if that was far); from anywhere else, the whole trip
 func toggle_whole_trip() -> void:
 	var camera := %Camera as MapCamera
-	var car := focus_car()
 	if not toggle_goes_to_car():
 		_zoom_before_all = camera.zoom.x
 		fit_all(true)
 		return
-	var zoom := _zoom_before_all
+	go_to_car(_zoom_before_all)
+
+
+## Glides to the car to follow and keeps following it, at this zoom or
+## closer if that is far (by default, the zoom the camera has)
+func go_to_car(zoom: float = -1.0) -> void:
+	var camera := %Camera as MapCamera
+	var car := focus_car()
+	if car == null:
+		return
+	if zoom <= 0.0:
+		zoom = camera.zoom.x
 	if zoom < fit_zoom(get_viewport_rect().size) * 1.5:
 		zoom = style.mid_zoom * 1.5
 	camera.glide_to(car.position, zoom)

@@ -92,7 +92,7 @@ a ser la fuente del contenido privado.
 Lo que salió de jugar en diciembre de 2026. Tres pasos, uno por
 conversación.
 
-- [ ] UI: el dado muestra la tirada y suma los modificadores de a uno
+- [x] UI: el dado muestra la tirada y suma los modificadores de a uno
   (rojo resta, azul suma); tocar el ícono del jugador centra el mapa en su
   auto como "Seguir"; 4 s de espera al terminar de moverse, un toque la
   saltea; cambio de jugador más suave; cartas de la mano como íconos con

@@ -54,9 +54,30 @@ const NOTICE_TIME := 3.0
 const SENT_TEXT := "Enviado"
 ## Sign when the form answered wrong
 const FAILED_TEXT := "Error de envío"
+## Seconds the car stays in view after its move before the next turn; a tap
+## skips it
+const PAUSE_TIME := 4.0
+## Seconds the camera takes to go to the next player's car, slow so it
+## doesn't make anyone dizzy
+const TURN_GLIDE_TIME := 1.2
+## Seconds each die change shows before the die takes it, and after
+const CHANGE_TIME := 0.5
+## Color of a change that takes from the die
+const MINUS_COLOR := Color(0.85, 0.15, 0.15)
+## Color of a change that adds to the die
+const PLUS_COLOR := Color(0.15, 0.35, 0.9)
+## Bursts of fireworks for the winners
+const FIREWORKS := 10
+## Colors of the fireworks, in turn
+const FIREWORK_COLORS: Array[Color] = [Color(1.0, 0.3, 0.3), Color(1.0, 0.85, 0.2), Color(0.3, 0.6, 1.0), Color(0.4, 0.9, 0.4), Color(0.9, 0.4, 1.0)]
 
 ## The race being played
 var race: Match
+## Seconds of the pause after each move (the tests set 0)
+var pause_time := PAUSE_TIME
+var _pause_tween: Tween
+## What comes after the pause, while it lasts
+var _after_pause := Callable()
 ## The map under the cars
 var map: MapView
 ## One car per player, in turn order
@@ -122,6 +143,7 @@ func _ready() -> void:
 		tokens.append(token)
 	(%RollButton as Button).pressed.connect(roll)
 	(%SkipArea as Control).gui_input.connect(_on_skip_input)
+	(%TurnFace as Control).gui_input.connect(_on_face_input)
 	(%Again as Button).pressed.connect(func() -> void: get_tree().change_scene_to_file(SETUP_SCENE))
 	(%Menu as Button).pressed.connect(func() -> void: get_tree().change_scene_to_file(MAIN_SCENE))
 	(%DiaryButton as Button).pressed.connect(func() -> void: open_diary())
@@ -426,25 +448,43 @@ static func pay_text(card: HandCard) -> String:
 	return "Pagar con la %s%s" % [card.name.left(1).to_lower(), card.name.substr(1)]
 
 
-## The current player's hand as small cards in the turn panel, with the urge
-## to pee first, in its own color; hidden when there are none
+## The current player's hand in the turn panel, with the urge to pee first,
+## in its own color; hidden when there are none. Equal cards go together
+## with how many ("Conozco un atajo ×2"). Only the ones that can be played
+## now are buttons; the rest are small marks.
 func _show_hand(player: Player) -> void:
 	var row := %HandRow
 	for child: Node in row.get_children():
 		row.remove_child(child)
 		child.queue_free()
 	var shown: Array[HandCard] = []
+	var counts: Array[int] = []
 	if player.urge != null:
 		shown.append(player.urge)
-	shown.append_array(player.hand)
+		counts.append(1)
+	for card in player.hand:
+		var at := -1
+		for i in shown.size():
+			if shown[i] != player.urge and shown[i].name == card.name:
+				at = i
+		if at >= 0:
+			counts[at] += 1
+		else:
+			shown.append(card)
+			counts.append(1)
 	row.visible = not shown.is_empty()
-	for card in shown:
+	for i in shown.size():
+		var card := shown[i]
+		var usable := card != player.urge and hand_note(card).is_empty()
 		var button := Button.new()
-		button.text = card.name
-		button.custom_minimum_size.y = HAND_CARD_HEIGHT
+		button.text = card.name + (" ×%d" % counts[i] if counts[i] > 1 else "")
+		button.custom_minimum_size.y = HAND_CARD_HEIGHT if usable else HAND_CARD_HEIGHT * 0.5
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.add_theme_font_size_override("font_size", 20)
+		button.add_theme_font_size_override("font_size", 20 if usable else 16)
+		button.flat = not usable
+		button.disabled = not usable
+		button.focus_mode = Control.FOCUS_NONE if not usable else Control.FOCUS_ALL
 		if card == player.urge:
 			button.self_modulate = URGE_COLOR
 		button.pressed.connect(open_hand.bind(card))
@@ -466,6 +506,7 @@ func show_turn(turn: MatchTurn) -> void:
 	_set_hand_disabled(true)
 	(%SkipArea as Control).visible = true
 	(%DiePanel as Control).visible = true
+	(%DieChange as Control).visible = false
 	var note := %DieNote as Label
 	note.visible = turn.toll_pay > 0
 	var token := tokens[turn.player]
@@ -486,7 +527,44 @@ func show_turn(turn: MatchTurn) -> void:
 		_roll_tween.tween_callback(func() -> void: note.text = "¡Pagó! Avanza")
 		_roll_tween.tween_interval(SHOW_ROLL_TIME)
 	_spin_die(turn.roll)
+	_add_changes(turn)
 	_roll_tween.tween_callback(_start_hops)
+
+
+## The changes to the die, one by one: traffic, gravel, the urge to pee.
+## Empty when the roll counts as it came.
+static func die_steps(turn: MatchTurn) -> Array[int]:
+	var steps: Array[int] = []
+	var parts: Array[int] = [turn.traffic, turn.gravel, turn.urge]
+	for part in parts:
+		if part != 0:
+			steps.append(part)
+	if steps.is_empty() and turn.change != 0:
+		steps.append(turn.change)
+	return steps
+
+
+## Adds to the roll tween each change to the die, in red or blue, and the
+## die taking it, so a 4 with −1 and +2 reads 4, 3, 5
+func _add_changes(turn: MatchTurn) -> void:
+	var steps := die_steps(turn)
+	if steps.is_empty():
+		return
+	var total := turn.roll
+	for i in steps.size():
+		total += steps[i]
+		var value := turn.roll + turn.change if i == steps.size() - 1 else maxi(total, 1)
+		_roll_tween.tween_callback(_show_change.bind(steps[i]))
+		_roll_tween.tween_interval(CHANGE_TIME)
+		_roll_tween.tween_callback(func() -> void: (%DieNumber as Label).text = str(value))
+		_roll_tween.tween_interval(CHANGE_TIME)
+
+
+func _show_change(step: int) -> void:
+	var label := %DieChange as Label
+	label.text = signed(step)
+	label.add_theme_color_override("font_color", MINUS_COLOR if step < 0 else PLUS_COLOR)
+	label.visible = true
 
 
 ## Adds to the roll tween a die that spins and stops on this face
@@ -502,6 +580,9 @@ func _spin_die(face: int) -> void:
 ## Ends the move shown at once: the car jumps to where it stops (or, when
 ## it drew a card, to where it drew it, and the card shows)
 func finish_move() -> void:
+	if _after_pause.is_valid():
+		end_pause()
+		return
 	if _turn == null or (%CardPanel as Control).visible or (%HandPanel as Control).visible:
 		return
 	if _roll_tween != null:
@@ -684,11 +765,35 @@ func _start_hops() -> void:
 		_hops_done()
 
 
+## The end of a move: the car stays in view for the pause (a tap skips it),
+## then what happened and the next turn
 func _end_move() -> void:
 	var turn := _turn
 	_turn = null
 	_card_seen = false
 	_extra_seen = false
+	if pause_time <= 0.0:
+		_after_move(turn)
+		return
+	_after_pause = _after_move.bind(turn)
+	(%SkipArea as Control).visible = true
+	_pause_tween = create_tween()
+	_pause_tween.tween_interval(pause_time)
+	_pause_tween.tween_callback(end_pause)
+
+
+## Ends the pause after a move now, if there is one
+func end_pause() -> void:
+	if not _after_pause.is_valid():
+		return
+	if _pause_tween != null:
+		_pause_tween.kill()
+	var then := _after_pause
+	_after_pause = Callable()
+	then.call()
+
+
+func _after_move(turn: MatchTurn) -> void:
 	(%SkipArea as Control).visible = false
 	(%DiePanel as Control).visible = false
 	camera().stop_following()
@@ -830,7 +935,7 @@ func _show_sign(said: String, with_skipped: bool = true) -> void:
 	%Tokens.move_child(token, -1)
 	var zoom := _zoom_before_hops if _zoom_before_hops > 0.0 else camera().zoom.x
 	_zoom_before_hops = 0.0
-	camera().glide_to(token_base(token, token.tile), maxf(zoom, map.style.mid_zoom * 1.5))
+	camera().glide_to(token_base(token, token.tile), maxf(zoom, map.style.mid_zoom * 1.5), TURN_GLIDE_TIME)
 
 
 ## Who rides with this player, small faces and their names, under the turn
@@ -890,6 +995,42 @@ func _show_winners() -> void:
 		(%Arrived as Label).text = "%s llegaron a la casa en la misma ronda." % and_list(names)
 	var minutes := roundi((Time.get_ticks_msec() - _started_msec) / 60000.0)
 	(%Stats as Label).text = stats_text(minutes, race.rounds, race.lead_changes)
+	_fireworks()
+
+
+## Bursts of colored sparks over the top of the screen, one after another
+func _fireworks() -> void:
+	var size := get_viewport().get_visible_rect().size
+	var tween := create_tween()
+	for i in FIREWORKS:
+		var at := Vector2(randf_range(0.15, 0.85) * size.x, randf_range(0.08, 0.4) * size.y)
+		tween.tween_callback(_burst.bind(at, FIREWORK_COLORS[i % FIREWORK_COLORS.size()]))
+		tween.tween_interval(randf_range(0.25, 0.6))
+
+
+func _burst(at: Vector2, color: Color) -> void:
+	var burst := CPUParticles2D.new()
+	burst.position = at
+	burst.one_shot = true
+	burst.explosiveness = 1.0
+	burst.amount = 70
+	burst.lifetime = 1.4
+	burst.spread = 180.0
+	burst.initial_velocity_min = 180.0
+	burst.initial_velocity_max = 360.0
+	burst.gravity = Vector2(0.0, 260.0)
+	burst.damping_min = 60.0
+	burst.damping_max = 90.0
+	burst.scale_amount_min = 5.0
+	burst.scale_amount_max = 8.0
+	burst.color = color
+	var fade := Gradient.new()
+	fade.set_color(0, Color.WHITE)
+	fade.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
+	burst.color_ramp = fade
+	burst.finished.connect(burst.queue_free)
+	(%WinPanel as Control).get_parent().add_child(burst)
+	burst.emitting = true
 
 
 ## Players in the order their diaries show: who arrived, in the order they
@@ -1008,10 +1149,20 @@ func toggle_pieces() -> void:
 
 
 func _on_skip_input(event: InputEvent) -> void:
-	var pressed := (event is InputEventMouseButton and (event as InputEventMouseButton).pressed) \
-		or (event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed)
-	if pressed:
+	if _is_press(event):
 		finish_move()
+
+
+## Tapping the face of the player whose turn it is goes to their car, like
+## the button that follows the car
+func _on_face_input(event: InputEvent) -> void:
+	if _is_press(event):
+		map.go_to_car()
+
+
+static func _is_press(event: InputEvent) -> bool:
+	return (event is InputEventMouseButton and (event as InputEventMouseButton).pressed) \
+		or (event is InputEventScreenTouch and (event as InputEventScreenTouch).pressed)
 
 
 ## Puts the player at the fork on a route, closes the choice and shows the
