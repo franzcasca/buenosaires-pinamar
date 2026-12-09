@@ -42,6 +42,7 @@ alcance está en el GDD.
 - [x] Contenido genérico editable a mano y `docs/personalizar.md`
 - [x] APK de Android, botón "atrás", pantalla final con duración y diario de viaje
 - [x] Tarjetas con suspenso: la consigna primero y el resultado al tocar
+- [ ] Género en los textos: cada personaje es femenino o masculino y las palabras que cambian traen las dos formas ("vuelve como nuevo/nueva")
 - [ ] Primera partida en familia (30 a 45 minutos) y ajustes con sus números
 
 ## Personajes
