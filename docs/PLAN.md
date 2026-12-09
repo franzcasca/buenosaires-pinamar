@@ -107,8 +107,9 @@ conversación.
   esperando a que lleguen todos, queda para más adelante; ver "Apuesta
   contra el GPS" en el GDD)
 - [x] El camino fantasma (GDD, "Más adelante", "Camino fantasma")
-- [ ] Lo que el contenido nuevo necesita del juego: tarjetas de una vez
-  por partida, avanzar de 1 a 3 al azar, la nafta
+- [x] Lo que el contenido nuevo necesita del juego: tarjetas de una vez
+  por partida, avanzar de 1 a 3 al azar, la nafta (solo tarjetas con
+  efectos que ya existen)
 - [ ] Tarjetas nuevas: nafta (quedarse sin, cargar, ir despacio para
   ahorrar), control policial y VTV, casos curiosos, cosas raras o
   inquietantes (como mucho una por partida), "Cuenta las vacas" en 2
