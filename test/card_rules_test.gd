@@ -24,7 +24,7 @@ func _good_draws(p_tilt: float) -> int:
 
 
 func test_the_cards_of_content_load() -> void:
-	var rules := CardRules.load_rules()
+	var rules := CardRules.load_rules(CardRules.GENERIC)
 	for deck_name: String in [CardRules.LUCK, CardRules.MISFORTUNE, CardRules.JAMMED]:
 		assert_bool(rules.has_deck(deck_name)).is_true()
 	for wheel in BoardTile.WHEELS:
@@ -48,6 +48,28 @@ func test_wrong_cards_are_skipped() -> void:
 	assert_array(rules.gravel_signs).is_equal(["Pronto"])
 	assert_str(rules.gravel_sign(_rng(1))).is_equal("Pronto")
 	assert_str(CardRules.new().gravel_sign(_rng(1))).is_empty()
+
+
+func test_skipped_rows_are_problems() -> void:
+	var rules := CardRules.load_rules(FIXTURE)
+	# 6 tile cards and 4 hand cards of the fixture are wrong
+	assert_int(rules.skipped.size()).is_equal(10)
+	assert_array(rules.problems()).is_equal(rules.skipped)
+	assert_bool(rules.skipped.any(func(text: String) -> bool: return text.contains("tarjetas.csv, line 5"))).is_true()
+
+
+func test_a_broken_two_form_word_is_a_problem() -> void:
+	var rules := CardRules.new()
+	rules.decks[CardRules.LUCK] = [
+		TileCard.from_entry({"text": "{acompañante} vuelve {nuevo|nueva}"}),
+		TileCard.from_entry({"text": "Vuelve {nuevo|nueva", "prompt": "{jugador} sale"}),
+	]
+	assert_array(rules.problems()).is_equal(["Text with a broken {a|b}: Vuelve {nuevo|nueva"])
+
+
+func test_the_cards_of_content_have_no_problems() -> void:
+	# The family's ones are checked by the smoke test
+	assert_array(CardRules.load_rules(CardRules.GENERIC).problems()).is_empty()
 
 
 func test_spanish_words_become_effects() -> void:
@@ -104,7 +126,7 @@ func test_no_catch_up_keeps_the_weights() -> void:
 
 
 func test_deal_picks_a_hand_card() -> void:
-	var rules := CardRules.load_rules()
+	var rules := CardRules.load_rules(CardRules.GENERIC)
 	assert_str(rules.deal(_rng(1), CatchUp.new(), 0.0, "plata").id).is_equal("plata")
 	assert_object(rules.deal(_rng(1), CatchUp.new(), 0.0, "nope")).is_null()
 	assert_bool(rules.hand.has(rules.deal(_rng(3), CatchUp.new(), 0.5).id)).is_true()
@@ -137,7 +159,7 @@ func test_a_resting_card_comes_out_when_only_it_is_left() -> void:
 
 
 func test_a_dealt_hand_card_rests_too() -> void:
-	var rules := CardRules.load_rules()
+	var rules := CardRules.load_rules(CardRules.GENERIC)
 	rules.rest = 4
 	var rng := _rng(5)
 	var dealt: Array[HandCard] = [rules.deal(rng, CatchUp.new(), 0.0, "auxilio")]
@@ -192,7 +214,7 @@ func test_agree_picks_one_form_of_each_word() -> void:
 
 
 func test_every_text_of_the_content_reads_whole_for_anyone() -> void:
-	var rules := CardRules.load_rules()
+	var rules := CardRules.load_rules(CardRules.GENERIC)
 	var texts: Array[String] = []
 	for deck_name in rules.decks:
 		for card: TileCard in rules.decks[deck_name]:
@@ -212,7 +234,7 @@ func test_every_text_of_the_content_reads_whole_for_anyone() -> void:
 
 
 func test_a_dealt_card_keeps_its_name() -> void:
-	var money := CardRules.load_rules().hand["plata"]
+	var money := CardRules.load_rules(CardRules.GENERIC).hand["plata"]
 	var dealt := money.dealt("Plata de Tomi")
 	assert_str(dealt.name).is_equal("Plata de Tomi")
 	assert_str(dealt.effect).is_equal(HandCard.PAY_TOLL)

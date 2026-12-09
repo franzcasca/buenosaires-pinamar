@@ -5,7 +5,7 @@ extends GdUnitTestSuite
 ## A race on Ruta 2 where every deck holds only these cards; "pis" sends
 ## the other car to the closest stop
 func _race(count: int, entries: Array[Dictionary] = [{"text": "Nada"}]) -> Match:
-	var rules := CardRules.load_rules()
+	var rules := CardRules.load_rules(CardRules.GENERIC)
 	rules.hand["pis"] = HandCard.from_entry("pis", {"name": "Hay que parar a hacer pis", "target": "other", "effect": "to_stop"})
 	var cards: Array[TileCard] = []
 	for entry in entries:

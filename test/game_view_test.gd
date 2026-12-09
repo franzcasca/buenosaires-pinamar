@@ -363,7 +363,7 @@ func test_nine_switches_the_car_and_the_face_bubble() -> void:
 ## before the first luck tile past the fork; returns that tile in meta "luck"
 func _card_race(entry: Dictionary) -> Match:
 	var race := _race(["ruta2", "ruta2"])
-	race.cards = CardRules.load_rules()
+	race.cards = CardRules.load_rules(CardRules.GENERIC)
 	race.cards.decks[CardRules.LUCK] = [TileCard.from_entry(entry)]
 	var board := race.players[0].board
 	for tile in board.tiles:
@@ -410,7 +410,7 @@ func test_a_lost_turn_shows_on_the_sign() -> void:
 
 ## A race on Ruta 2 with the hand cards of content/ and decks that do nothing
 func _hand_race(count: int) -> Match:
-	var rules := CardRules.load_rules()
+	var rules := CardRules.load_rules(CardRules.GENERIC)
 	for deck_name in rules.decks:
 		rules.decks[deck_name] = []
 	var players: Array[Player] = []

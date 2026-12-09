@@ -12,6 +12,9 @@ extends RefCounted
 
 ## Folders read by default; a file in a later one replaces the earlier one
 const DIRS: Array[String] = ["res://content", "res://content/private"]
+## Only the generic folder, for the tests: they must not depend on the
+## family's cards
+const GENERIC: Array[String] = ["res://content"]
 ## Tile cards: lista, texto, tipo, efecto, valor, causa, carta, peso
 const TILE_FILE := "tarjetas.csv"
 ## Hand cards: id, nombre, texto, para, tipo, efecto, valor, causa, peso
@@ -45,6 +48,9 @@ var gravel_signs: Array[String] = []
 ## (at most the deck size minus one), from content/reglas.json; 0 lets it
 ## come out every time
 var rest := 0
+## Rows of the files that were skipped, each as "Card skipped (file,
+## line N): why"
+var skipped: Array[String] = []
 
 ## Deck name (_HAND for the hand cards) to its cards drawn lately, the
 ## newest last
@@ -62,9 +68,9 @@ static func load_rules(dirs: Array[String] = DIRS) -> CardRules:
 		var problem: Array[String] = []
 		var hand_card := HandCard.from_row(table.rows[index], problem)
 		if hand_card == null:
-			push_warning("Hand card skipped (%s): %s" % [table.place(index), problem[0]])
+			rules._skip("Hand card skipped (%s): %s" % [table.place(index), problem[0]])
 		elif rules.hand.has(hand_card.id):
-			push_warning("Hand card skipped (%s): id '%s' twice" % [table.place(index), hand_card.id])
+			rules._skip("Hand card skipped (%s): id '%s' twice" % [table.place(index), hand_card.id])
 		else:
 			rules.hand[hand_card.id] = hand_card
 	table = CsvTable.load_last(dirs, TILE_FILE)
@@ -77,7 +83,7 @@ static func load_rules(dirs: Array[String] = DIRS) -> CardRules:
 		elif tile_card != null and tile_card.effect == TileCard.CARD and not tile_card.card.is_empty() and not rules.hand.has(tile_card.card):
 			problem.append("no hand card '%s'" % tile_card.card)
 		if not problem.is_empty():
-			push_warning("Card skipped (%s): %s" % [table.place(index), problem[0]])
+			rules._skip("Card skipped (%s): %s" % [table.place(index), problem[0]])
 			continue
 		if not rules.decks.has(deck_name):
 			var cards: Array[TileCard] = []
@@ -95,6 +101,25 @@ static func load_rules(dirs: Array[String] = DIRS) -> CardRules:
 			rules.gravel_signs.append(text)
 	return rules
 
+
+## What is wrong in the cards read: the skipped rows, and the texts that
+## still show "{", "}" or "|" once said for a man or for a woman. Empty
+## when all is right.
+func problems() -> Array[String]:
+	var found: Array[String] = skipped.duplicate()
+	var texts: Array[String] = []
+	for deck_name in decks:
+		for tile_card: TileCard in decks[deck_name]:
+			texts.append_array([tile_card.text, tile_card.prompt])
+	for hand_card: HandCard in hand.values():
+		texts.append_array([hand_card.name, hand_card.text])
+	for text in texts:
+		for feminine: bool in [false, true]:
+			var said := agree(text, feminine).replace(PLAYER_TAG, "").replace(COMPANION_TAG, "")
+			if said.contains("{") or said.contains("}") or said.contains("|"):
+				found.append("Text with a broken {a|b}: %s" % text)
+				break
+	return found
 
 
 ## Whether there are cards to draw in this deck
@@ -153,6 +178,12 @@ func deal(rng: RandomNumberGenerator, catch_up: CatchUp, p_tilt: float, id: Stri
 		return null
 	_put_to_rest(_HAND, cards[picked], hand.size())
 	return cards[picked]
+
+
+## Warns about a skipped row and keeps it in skipped
+func _skip(message: String) -> void:
+	push_warning(message)
+	skipped.append(message)
 
 
 ## Whether this card of this deck came out in its last draws

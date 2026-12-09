@@ -6,7 +6,7 @@ extends GdUnitTestSuite
 ## A race on Ruta 2 where every deck holds only these cards, with the urge
 ## card and the card that gives it to another car
 func _race(count: int, entries: Array[Dictionary] = [{"text": "Nada"}]) -> Match:
-	var rules := CardRules.load_rules()
+	var rules := CardRules.load_rules(CardRules.GENERIC)
 	var cards: Array[TileCard] = []
 	for entry in entries:
 		cards.append(TileCard.from_entry(entry))

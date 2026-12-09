@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 
 ## A race on Ruta 2 whose only card, in every deck it is given, is this one
 func _race(count: int, entry: Dictionary, deck_names: Array[String] = [CardRules.LUCK]) -> Match:
-	var rules := CardRules.load_rules()
+	var rules := CardRules.load_rules(CardRules.GENERIC)
 	for deck_name in rules.decks:
 		rules.decks[deck_name] = []
 	var card := TileCard.from_entry(entry)
