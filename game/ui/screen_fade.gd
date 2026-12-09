@@ -5,7 +5,7 @@ class_name ScreenFade
 extends CanvasLayer
 
 ## Seconds the screen takes to darken, and the same again to lighten
-const DURATION := 0.18
+const DURATION := 0.4
 ## Drawn above every screen and panel
 const LAYER := 100
 
