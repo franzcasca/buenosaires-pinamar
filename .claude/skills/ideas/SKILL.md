@@ -58,8 +58,9 @@ sacan con `get_spreadsheet` (`sheets.properties`).
      misma consigna. Ale pasa a {acompañante}.").
 6. Bajá las pestañas con los ids nuevos como espera:
    `powershell -ExecutionPolicy Bypass -File tools\pull_cards.ps1 -Expect suerte-028,suerte-029`.
-   Google tarda unos minutos en actualizar lo publicado: el script
-   reintenta solo. Si vaciaste ids, sumá `-Missing <ids>`. Si solo
+   Google tarda unos minutos en actualizar lo publicado (3 en la
+   primera corrida): el script reintenta solo. Fran puede corregir la
+   planilla mientras tanto: lo que baja es lo que vale. Si vaciaste ids, sumá `-Missing <ids>`. Si solo
    cambiaron textos, no hay id que esperar: esperá 5 minutos y corrélo
    sin `-Expect`.
 7. Corré `powershell -ExecutionPolicy Bypass -File tools\verify.ps1`. El
@@ -122,8 +123,10 @@ perder turno en una lista chica). 0.2 para `ganas`.
   esa persona puede no estar en la partida. Si la gracia depende de
   quién es, anotalo en Notas.
 - Cada palabra que habla de `{acompañante}` y cambia con el género va con
-  sus dos formas, primero la masculina: `{chocho|chocha}`, `{lo|la}`. Para
-  `{jugador}` no hay: evitá esas palabras o reescribí la frase.
+  sus dos formas, primero la masculina: `{chocho|chocha}`, `{lo|la}`. Ojo
+  con los pronombres del desenlace, que hablan de `{acompañante}` aunque
+  no lo nombren: "{Lo|La} convencen de...". Para `{jugador}` no hay:
+  evitá esas palabras o reescribí la frase.
 - Sin marcas, nombres ni frases de otros juegos.
 - Mirá las tarjetas que ya hay en esa lista: que no repita una, y que
   suene igual que las demás.
