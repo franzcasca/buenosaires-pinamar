@@ -219,6 +219,8 @@ func to_player() -> Player:
 	player.car = car_id
 	player.start_id = start_id
 	player.character_id = character_id
+	var chosen := character()
+	player.feminine = chosen != null and chosen.feminine
 	for id in companion_ids():
 		player.companions.append(Characters.find(_characters, id))
 	return player

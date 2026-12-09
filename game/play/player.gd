@@ -9,6 +9,9 @@ const HAND_SIZE := 3
 var name: String
 ## Id of who they are in content/personajes.json, empty without one
 var character_id := ""
+## Whether the words that name them take the feminine form, from their
+## character (masculine without one)
+var feminine := false
 ## Who rides with them; they only show in texts and faces
 var companions: Array[Character] = []
 ## Path of their face photo, empty to use the color

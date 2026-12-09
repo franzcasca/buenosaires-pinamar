@@ -17,6 +17,9 @@ var parents: Array[String] = []
 var order: int
 ## Free text for whoever has no role in the family tree, like "hermana de Rosa"
 var relation: String
+## Whether the words that name them take the feminine form; from "genero"
+## ("f" or "m"), masculine when missing
+var feminine := false
 
 
 ## A character from an entry of the list (Spanish keys), or null when it has
@@ -38,6 +41,7 @@ static func from_entry(entry: Variant) -> Character:
 			character.parents.append(str(parent))
 	character.order = int(data.get("orden", 0))
 	character.relation = str(data.get("relacion", ""))
+	character.feminine = str(data.get("genero", "")).strip_edges().to_lower().begins_with("f")
 	return character
 
 

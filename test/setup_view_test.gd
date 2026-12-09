@@ -19,6 +19,9 @@ func test_starts_with_two_players_without_a_route() -> void:
 	assert_str(players[0].name).is_equal("Rosa")
 	assert_str(players[0].character_id).is_equal("rosa")
 	assert_str(players[1].name).is_equal("Héctor")
+	# Each one's gender comes from their character
+	assert_bool(players[0].feminine).is_true()
+	assert_bool(players[1].feminine).is_false()
 	assert_array(players[0].companions).is_empty()
 	assert_str(players[0].start_id).is_equal("martinez")
 	assert_that(players[0].color).is_not_equal(players[1].color)
