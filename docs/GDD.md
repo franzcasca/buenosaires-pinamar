@@ -175,11 +175,18 @@ Los números son de arranque y se ajustan jugando.
 ## Turno
 
 1. Antes de tirar, puede jugar una carta de su mano (una por turno).
-2. Tira el dado (con su modificador) y avanza: la ficha salta casillero
-   por casillero con la cámara detrás (un toque termina el movimiento).
-   Donde los casilleros quedan casi encima (Retiro, la llegada a Pinamar)
-   la cámara se acerca para que cada salto se vea, y después vuelve.
-3. Resuelve el casillero: si saca tarjeta, la ve y "Seguir".
+2. Tira el dado: gira y para en la tirada, y después suma de a uno cada
+   cambio (tráfico, ripio, ganas de hacer pis), con su motivo debajo, en
+   rojo si resta y en azul si suma, hasta el número final.
+3. Avanza: la ficha salta casillero por casillero con la cámara detrás
+   (un toque termina el movimiento). Donde los casilleros quedan casi
+   encima (Retiro, la llegada a Pinamar) la cámara se acerca para que
+   cada salto se vea, y después vuelve.
+4. Resuelve el casillero: si saca tarjeta, la ve y "Seguir".
+5. El auto queda a la vista 4 segundos (un toque los saltea), la cámara
+   va despacio al auto del que sigue y su cartel entra con un fundido.
+
+Tocar la cara del jugador en el cartel lleva la cámara a su auto.
 
 ## Casilleros
 
@@ -270,9 +277,11 @@ están sueltos en los casilleros de relleno.
 ## Cartas
 
 Máximo 3 en la mano. Se ganan con las tarjetas de los casilleros (suerte y
-algunas paradas). Con una cuarta, el jugador elige cuál deja. Se ven como 3
-cartas chicas en el panel del turno; tocando una se ve grande, con "Jugar" o
-"Volver". Se juega una por turno, antes de tirar, y después se tira igual.
+algunas paradas). Con una cuarta, el jugador elige cuál deja. Se ven en el
+panel del turno, las iguales juntas con la cantidad ("×2"): las que se
+pueden jugar ahora como botones grandes, las demás chicas y planas.
+Tocando cualquiera se ve grande, con "Jugar" (si se puede) o "Volver". Se
+juega una por turno, antes de tirar, y después se tira igual.
 Todas están en `content/cartas.csv`.
 
 - **Para uno:** "Conozco un atajo" (avanza 3; lo frenan los mismos
@@ -347,7 +356,8 @@ juegos de karts con los objetos que reparten según el puesto.
 
 Gana el primero que llega a la casa. Los que le siguen en esa ronda juegan
 su turno igual, y si alguno también llega, empata. La partida termina al
-cerrar la ronda y el cartel final muestra a todos los ganadores. Abajo dice
+cerrar la ronda y el cartel final muestra a todos los ganadores, con fuegos
+artificiales de sus colores. Abajo dice
 cuánto duró, cuántas rondas hubo y cuántas veces cambió el primero (contado
 al final de cada ronda; un empate adelante no cuenta), para anotarlo y
 ajustar el equilibrio.

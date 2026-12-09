@@ -70,8 +70,10 @@ const MINUS_COLOR := Color(0.85, 0.15, 0.15)
 const PLUS_COLOR := Color(0.15, 0.35, 0.9)
 ## Bursts of fireworks for the winners
 const FIREWORKS := 10
-## Colors of the fireworks, in turn
-const FIREWORK_COLORS: Array[Color] = [Color(1.0, 0.3, 0.3), Color(1.0, 0.85, 0.2), Color(0.3, 0.6, 1.0), Color(0.4, 0.9, 0.4), Color(0.9, 0.4, 1.0)]
+## How much lighter the second shade of each winner's fireworks is
+const FIREWORK_LIGHTER := 0.45
+## Seconds the turn sign takes to fade in
+const SIGN_FADE_TIME := 0.35
 
 ## The race being played
 var race: Match
@@ -117,6 +119,7 @@ var _hand_card: HandCard
 ## it lasted
 var _started_msec := 0
 var _notice_tween: Tween
+var _sign_tween: Tween
 
 
 func _ready() -> void:
@@ -772,6 +775,15 @@ static func and_list(names: Array[String]) -> String:
 	return "%s y %s" % [", ".join(PackedStringArray(names.slice(0, -1))), names[-1]]
 
 
+## Fades a sign in from clear, so a new one doesn't pop up all at once
+func _fade_in(panel: Control) -> void:
+	if _sign_tween != null:
+		_sign_tween.kill()
+	panel.modulate.a = 0.0
+	_sign_tween = create_tween()
+	_sign_tween.tween_property(panel, "modulate:a", 1.0, SIGN_FADE_TIME)
+
+
 ## A change to the die with its sign, like "+1" or "−1"
 static func signed(change: int) -> String:
 	return ("+%d" if change > 0 else "−%d") % absi(change)
@@ -925,6 +937,7 @@ func _show_sign(said: String, with_skipped: bool = true) -> void:
 		skipped = race.skipped
 	for index in skipped:
 		said += ("\n" if not said.is_empty() else "") + "%s pierde este turno." % race.players[index].name
+	_fade_in(%TurnPanel as Control)
 	(%Said as Label).text = said
 	(%Said as Label).visible = not said.is_empty()
 	(%TurnLabel as Label).text = "Le toca a %s" % player.name
@@ -1017,13 +1030,28 @@ func _show_winners() -> void:
 	_fireworks()
 
 
-## Bursts of colored sparks over the top of the screen, one after another
+## Colors of the fireworks, in turn: each winner's color, then the same a
+## bit lighter, so one winner still gets two shades
+func firework_colors() -> Array[Color]:
+	var colors: Array[Color] = []
+	for index in race.winners:
+		colors.append(race.players[index].color)
+	for index in race.winners:
+		colors.append(race.players[index].color.lightened(FIREWORK_LIGHTER))
+	if colors.is_empty():
+		colors.append(Color.WHITE)
+	return colors
+
+
+## Bursts of sparks in the winners' colors over the top of the screen, one
+## after another
 func _fireworks() -> void:
 	var size := get_viewport().get_visible_rect().size
+	var colors := firework_colors()
 	var tween := create_tween()
 	for i in FIREWORKS:
 		var at := Vector2(randf_range(0.15, 0.85) * size.x, randf_range(0.08, 0.4) * size.y)
-		tween.tween_callback(_burst.bind(at, FIREWORK_COLORS[i % FIREWORK_COLORS.size()]))
+		tween.tween_callback(_burst.bind(at, colors[i % colors.size()]))
 		tween.tween_interval(randf_range(0.25, 0.6))
 
 
@@ -1225,6 +1253,7 @@ func _show_fork(said: String) -> void:
 	var player := race.current_player()
 	(%TurnPanel as Control).visible = false
 	(%ForkPanel as Control).visible = true
+	_fade_in(%ForkPanel as Control)
 	(%ForkSaid as Label).text = said
 	(%ForkTitle as Label).text = "¿Por dónde sigue %s?" % player.name
 	var options := %ForkOptions

@@ -734,3 +734,22 @@ func test_sending_an_idea_says_enviado_at_once_and_error_if_the_form_fails() -> 
 	(answers[0]).call(HTTPRequest.RESULT_SUCCESS, 500)
 	assert_str((game.get_node("%NoticeText") as Label).text).is_equal(GameView.FAILED_TEXT)
 	DirAccess.remove_absolute(queue)
+
+
+func test_fireworks_take_the_winners_colors() -> void:
+	var game := _game(_race(["ruta2", "ruta2", "ruta2"]))
+	game.race.winners.assign([0, 2])
+	var colors := game.firework_colors()
+	var first := game.race.players[0].color
+	var third := game.race.players[2].color
+	assert_array(colors).is_equal([first, third, first.lightened(GameView.FIREWORK_LIGHTER), third.lightened(GameView.FIREWORK_LIGHTER)])
+
+
+func test_the_turn_sign_fades_in() -> void:
+	var game := _game(_race(["ruta2", "ruta2"]))
+	game.show_turn(game.race.move_current(1))
+	game.finish_move()
+	var panel := game.get_node("%TurnPanel") as Control
+	assert_float(panel.modulate.a).is_less(1.0)
+	await await_millis(roundi(GameView.SIGN_FADE_TIME * 1000) + 200)
+	assert_float(panel.modulate.a).is_equal(1.0)
