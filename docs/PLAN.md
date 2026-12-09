@@ -82,7 +82,7 @@ Google; Claude convierte las ideas en tarjetas y cartas, y la planilla pasa
 a ser la fuente del contenido privado.
 
 - [x] La planilla y el form: pestañas Ideas, Tarjetas y Cartas, cargadas con el contenido actual
-- [ ] El botón ⤢ (todo el viaje o seguir el auto) y "Tengo una idea" con su ventana
+- [x] El botón ⤢ (todo el viaje o seguir el auto) y "Tengo una idea" con su ventana
 - [ ] El envío: directo al form, guardado sin señal, carteles "Enviado" y "Error de envío"
 - [ ] La rutina "procesá las ideas": de la planilla a `content/private/`
 - [ ] Tarjetas y cartas que se bajan de la planilla al abrir el juego, con la última copia guardada para jugar sin señal
