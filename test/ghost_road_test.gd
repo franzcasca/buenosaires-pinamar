@@ -99,3 +99,26 @@ func test_the_diary_tells_the_ghost_road_and_its_cards() -> void:
 	assert_str(diary).contains("Camino de tierra, en la niebla")
 	assert_str(diary).contains("El motor se apagó")
 	assert_str(diary).contains(TravelDiary.GHOST_OUT)
+
+
+func test_the_map_draws_it_only_for_its_rider() -> void:
+	var race := _race(["ruta2", "ruta2"])
+	race.players[0].tile = race.ghost.entry - 1
+	Match.next = race
+	var game: GameView = auto_free((load("res://game/play/game_view.tscn") as PackedScene).instantiate())
+	game.pause_time = 0.0
+	add_child(game)
+	var line := game._ghost_line
+	game.show_turn(race.move_current(1))
+	game.finish_move()
+	assert_bool(line.visible).is_true()
+	# P1's turn: it fades away
+	await await_millis(1000)
+	assert_bool(line.visible).is_false()
+	game.show_turn(race.move_current(1))
+	game.finish_move()
+	await await_millis(1000)
+	assert_bool(line.visible).is_true()
+	var first := race.take_turn()
+	assert_array(game.shown_path(first)).is_equal([-1])
+	assert_vector(game.token_base(game.tokens[0], -1)).is_equal(game.ghost_point(1))

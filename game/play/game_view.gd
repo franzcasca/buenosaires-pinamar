@@ -66,6 +66,10 @@ const CHANGE_TIME := 0.5
 const GHOST_FOUND_TEXT := "Al costado de la ruta se abre un camino de tierra que antes no estaba."
 ## Title of the cards of the ghost road
 const GHOST_TITLE := "Camino fantasma"
+## Color of the ghost road on the map: dirt seen through fog
+const GHOST_COLOR := Color(0.62, 0.55, 0.47, 0.75)
+## Seconds the ghost road takes to grow from its entry to its exit
+const GHOST_GROW_TIME := 2.0
 ## Reason shown under each change to the die: traffic, gravel, the urge to pee
 const DIE_STEP_NAMES: Array[String] = ["Tráfico", "Ripio", "Ganas de hacer pis"]
 ## Color of a change that takes from the die
@@ -124,6 +128,9 @@ var _hand_card: HandCard
 var _started_msec := 0
 var _notice_tween: Tween
 var _sign_tween: Tween
+## The ghost road on the map, drawn only on the turns of whoever rides it
+var _ghost_line := Line2D.new()
+var _ghost_tween: Tween
 
 
 func _ready() -> void:
@@ -150,6 +157,12 @@ func _ready() -> void:
 		token.setup(player)
 		%Tokens.add_child(token)
 		tokens.append(token)
+	_ghost_line.visible = false
+	_ghost_line.default_color = GHOST_COLOR
+	_ghost_line.begin_cap_mode = Line2D.LINE_CAP_ROUND
+	_ghost_line.end_cap_mode = Line2D.LINE_CAP_ROUND
+	add_child(_ghost_line)
+	move_child(_ghost_line, %Tokens.get_index())
 	(%RollButton as Button).pressed.connect(roll)
 	(%SkipArea as Control).gui_input.connect(_on_skip_input)
 	(%TurnFace as Control).gui_input.connect(_on_face_input)
@@ -255,6 +268,8 @@ func _process(delta: float) -> void:
 			if _hops.is_empty():
 				_hops_done()
 	_place_tokens()
+	if _ghost_line.visible:
+		_ghost_line.width = map.style.line_width * 1.5 / camera().zoom.x
 
 
 ## The zoom at which the hop of this car from one tile to the next covers
@@ -619,7 +634,7 @@ func finish_move() -> void:
 	if _roll_tween != null:
 		_roll_tween.kill()
 	var token := tokens[_turn.player]
-	var path := _turn.card_path if _card_seen else _turn.path
+	var path := _turn.card_path if _card_seen else shown_path(_turn)
 	if not path.is_empty():
 		token.tile = path[path.size() - 1]
 	token.hop = 0.0
@@ -737,6 +752,8 @@ static func _card_effect(turn: MatchTurn) -> String:
 
 ## Where a car rests on its tile, before spreading cars that share it
 func token_base(token: PlayerToken, at_tile: int) -> Vector2:
+	if at_tile < 0 and race.ghost != null:
+		return ghost_point(-at_tile)
 	if at_tile == 0:
 		var place := StartPlace.find(_starts, token.player.start_id)
 		if place != null:
@@ -802,7 +819,7 @@ static func signed(change: int) -> String:
 
 func _start_hops() -> void:
 	(%DiePanel as Control).visible = false
-	_hops = _turn.path.duplicate()
+	_hops = shown_path(_turn)
 	if _hops.is_empty():
 		_hops_done()
 
@@ -811,6 +828,8 @@ func _start_hops() -> void:
 ## then what happened and the next turn
 func _end_move() -> void:
 	var turn := _turn
+	if turn.ghost_found:
+		_grow_ghost()
 	_turn = null
 	_card_seen = false
 	_extra_seen = false
@@ -902,6 +921,63 @@ func _after_move(turn: MatchTurn) -> void:
 		_show_sign(said)
 
 
+## The tiles the car of a turn hops through on the map. On the ghost road,
+## whose tiles are on no board, tile k of it is -k.
+func shown_path(turn: MatchTurn) -> Array[int]:
+	if turn.ghost_step > 0 and race.ghost != null and turn.ghost_step <= race.ghost.tiles:
+		return [-turn.ghost_step] as Array[int]
+	return turn.path.duplicate()
+
+
+## Where tile k of the ghost road is on the map, evenly between its entry
+## and its exit
+func ghost_point(step: int) -> Vector2:
+	var ghost := race.ghost
+	var from := map.layout.tile_position(map.board_index(ghost.entry_route), ghost.entry)
+	var to := map.layout.tile_position(map.board_index(ghost.exit_route), ghost.exit)
+	return from.lerp(to, float(step) / (ghost.tiles + 1))
+
+
+## Draws the ghost road from its entry to its exit, done
+func _ghost_points(done: float) -> void:
+	var from := ghost_point(0)
+	_ghost_line.points = PackedVector2Array([from, from.lerp(ghost_point(race.ghost.tiles + 1), done)])
+
+
+## The ghost road appears: it grows from the entry to the exit, fading in
+func _grow_ghost() -> void:
+	if _ghost_tween != null:
+		_ghost_tween.kill()
+	_ghost_line.visible = true
+	_ghost_line.modulate.a = 0.0
+	_ghost_points(0.0)
+	_ghost_tween = create_tween().set_parallel()
+	_ghost_tween.tween_property(_ghost_line, "modulate:a", 1.0, GHOST_GROW_TIME)
+	_ghost_tween.tween_method(_ghost_points, 0.0, 1.0, GHOST_GROW_TIME)
+
+
+## Shows the ghost road only on the turns of whoever rides it, fading in;
+## gone once they come out
+func _show_ghost() -> void:
+	var riding := race.in_ghost()
+	if riding and not _ghost_line.visible:
+		_ghost_points(1.0)
+		_fade_ghost(0.0, 1.0)
+	elif not riding and _ghost_line.visible:
+		_fade_ghost(_ghost_line.modulate.a, 0.0)
+
+
+func _fade_ghost(from: float, to: float) -> void:
+	if _ghost_tween != null:
+		_ghost_tween.kill()
+	_ghost_line.visible = true
+	_ghost_line.modulate.a = from
+	_ghost_tween = create_tween()
+	_ghost_tween.tween_property(_ghost_line, "modulate:a", to, SIGN_FADE_TIME * 2)
+	if to <= 0.0:
+		_ghost_tween.tween_callback(func() -> void: _ghost_line.visible = false)
+
+
 ## What a turn on the ghost road did, for the sign
 func ghost_text(turn: MatchTurn) -> String:
 	var player := race.players[turn.player]
@@ -966,6 +1042,7 @@ func _show_sign(said: String, with_skipped: bool = true) -> void:
 	for index in skipped:
 		said += ("\n" if not said.is_empty() else "") + "%s pierde este turno." % race.players[index].name
 	_fade_in(%TurnPanel as Control)
+	_show_ghost()
 	(%Said as Label).text = said
 	(%Said as Label).visible = not said.is_empty()
 	(%TurnLabel as Label).text = "Le toca a %s" % player.name

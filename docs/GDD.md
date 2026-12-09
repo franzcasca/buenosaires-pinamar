@@ -453,8 +453,8 @@ Norte). El amigo invisible quedó descartado.
 ### Camino fantasma
 
 Un camino de tierra que no se ve hasta caer en él, hecho de misterio y
-leyendas. Es un easter egg: un atajo enorme y raro, con su propia
-atmósfera.
+leyendas. Ya está en el juego (falta probarlo jugando). Es un easter egg:
+un atajo enorme y raro, con su propia atmósfera.
 
 - **Dónde:** al empezar la partida se sortea qué dos casilleros une. Une
   dos casilleros de la misma ruta o de la Ruta 2 y la 11, en la parte
