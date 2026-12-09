@@ -26,7 +26,22 @@ static func lines(race: Match, who: int, starts: Array[StartPlace] = []) -> Arra
 	if not player.arrived():
 		var left := player.tiles_left()
 		said.append("%s: se quedó a %d %s de la casa." % [place_text(player.board, player.tile), left, "casillero" if left == 1 else "casilleros"])
+	var bet := bet_text(race, who)
+	if not bet.is_empty():
+		said.append(bet)
 	return said
+
+
+## The bet of player who at the departure and whether it came true, like
+## "Apostó que llegaba primero Beto: acertó."; empty without a bet
+static func bet_text(race: Match, who: int) -> String:
+	var bet := race.players[who].bet
+	if bet < 0 or bet >= race.players.size():
+		return ""
+	var text := "Apostó que llegaba primero su auto" if bet == who else "Apostó que llegaba primero %s" % race.players[bet].name
+	if race.winners.is_empty():
+		return text + "."
+	return text + (": acertó." if bet in race.winners else ": no acertó.")
 
 
 ## When, from where and with whom the car left, and how the plan went, like

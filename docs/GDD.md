@@ -406,6 +406,7 @@ y el lugar:
   ganó, a quién le dieron ganas, quién lo salvó), y lo del baño.
 - Las cartas que jugó y las que le jugaron, con lo que hicieron.
 - La llegada, con su ronda; el que no llegó, dónde se quedó.
+- Al final, por quién apostó y si acertó.
 
 Las tiradas sin nada que contar no entran.
 

@@ -181,3 +181,17 @@ func test_the_traffic_changes_where_it_was_rolled_again() -> void:
 	assert_array(lines).contains(["%s: Se cargó el tráfico: ahora cargado." % TravelDiary.place_text(board, crotto)])
 	# Staying the same is not worth telling
 	assert_int(lines.size()).is_equal(3)
+
+
+func test_the_diary_ends_with_the_bet() -> void:
+	var race := _race()
+	assert_str(TravelDiary.bet_text(race, 0)).is_empty()
+	race.players[0].bet = 1
+	race.players[1].bet = 1
+	assert_str(TravelDiary.bet_text(race, 0)).is_equal("Apostó que llegaba primero Beto.")
+	race.winners = [1]
+	var lines := TravelDiary.lines(race, 0)
+	assert_str(lines[lines.size() - 1]).is_equal("Apostó que llegaba primero Beto: acertó.")
+	assert_str(TravelDiary.bet_text(race, 1)).is_equal("Apostó que llegaba primero su auto: acertó.")
+	race.winners = [0]
+	assert_str(TravelDiary.bet_text(race, 1)).is_equal("Apostó que llegaba primero su auto: no acertó.")
