@@ -56,7 +56,7 @@ const SENT_TEXT := "Enviado"
 const FAILED_TEXT := "Error de envío"
 ## Seconds the car stays in view after its move before the next turn; a tap
 ## skips it
-const PAUSE_TIME := 3.0
+const PAUSE_TIME := 2.0
 ## Seconds the camera takes to go to the next player's car, slow so it
 ## doesn't make anyone dizzy
 const TURN_GLIDE_TIME := 1.2

@@ -212,7 +212,7 @@ Los números son de arranque y se ajustan jugando.
    encima (Retiro, la llegada a Pinamar) la cámara se acerca para que
    cada salto se vea, y después vuelve.
 4. Resuelve el casillero: si saca tarjeta, la ve y "Seguir".
-5. El auto queda a la vista 3 segundos (un toque los saltea), la cámara
+5. El auto queda a la vista 2 segundos (un toque los saltea), la cámara
    va despacio al auto del que sigue y su cartel entra con un fundido.
 
 Tocar la cara del jugador en el cartel lleva la cámara a su auto.
