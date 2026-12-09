@@ -91,7 +91,7 @@ text = "Tengo una idea"
 unique_name_in_owner = true
 layout_mode = 2
 custom_minimum_size = Vector2(64, 0)
-tooltip_text = "Todo el viaje o seguir el auto"
+tooltip_text = "Todo el viaje"
 icon = ExtResource("7_whole")
 icon_alignment = 1
 

@@ -74,3 +74,17 @@ func test_whole_trip_goes_back_to_the_car_and_out_again() -> void:
 	camera.zoom = Vector2(2, 2)
 	map.toggle_whole_trip()
 	assert_object(camera.target).is_null()
+
+
+func test_the_toggle_shows_what_its_next_touch_does() -> void:
+	var map := _map()
+	var button := map.get_node("%WholeTrip") as Button
+	map._refresh_toggle()
+	assert_object(button.icon).is_same(MapView.WHOLE_TRIP_ICON)
+	var car: Node2D = auto_free(Node2D.new())
+	map.focus = func() -> Node2D: return car
+	map._refresh_toggle()
+	assert_object(button.icon).is_same(MapView.BACK_TO_CAR_ICON)
+	(map.get_node("%Camera") as MapCamera).zoom = Vector2(2, 2)
+	map._refresh_toggle()
+	assert_object(button.icon).is_same(MapView.WHOLE_TRIP_ICON)

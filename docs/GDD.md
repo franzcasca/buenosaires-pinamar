@@ -77,8 +77,9 @@ no entra está en "Más adelante".
   Norte arriba a la izquierda, Pinamar abajo a la derecha). Sin internet y
   con la atribución de OpenStreetMap. No se gira: solo se acerca, se aleja
   y se desplaza (pellizco o rueda, arrastre, tocar un casillero). El tren no
-  se dibuja. El botón ⤢, arriba a la derecha, alterna entre ver el viaje
-  entero y volver a seguir al auto del turno.
+  se dibuja. Un botón arriba a la derecha alterna entre ver el viaje
+  entero (muestra <->) y volver a seguir al auto del turno (muestra >-<):
+  el dibujo dice qué hace el próximo toque.
 - **Casilleros:** círculos con color por tipo. Las paradas inventadas se ven
   igual que las reales. Los tramos que comparten las dos rutas (el tronco y
   el final) son una sola línea gris con una sola fila de casilleros; cada
@@ -359,7 +360,7 @@ Las tiradas sin nada que contar no entran.
 
 ## Ideas de la familia
 
-En la partida, "Tengo una idea" (arriba a la derecha, al lado de ⤢) abre
+En la partida, "Tengo una idea" (arriba a la derecha, al lado del botón del viaje) abre
 una ventana arriba de la pantalla, para que el teclado del celular no la
 tape: un campo grande para escribir la idea, el autor en un desplegable
 con los personajes (viene elegido el jugador del turno; si no tiene

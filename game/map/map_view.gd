@@ -1,6 +1,7 @@
 ## The map: every route with a board, drawn from its real shape, with its
 ## tiles on top and the OpenStreetMap credit. Opens showing the whole trip;
-## the ⤢ button goes from the whole trip to the car to follow and back.
+## the toggle button goes from the whole trip (<->) to the car to follow
+## (>-<) and back, showing what its next touch does.
 class_name MapView
 extends Node2D
 
@@ -13,6 +14,10 @@ const WALK_STEP := 0.5
 ## Screen pixels kept free around the whole trip: left, top, right, bottom
 ## (the buttons above, the credit below)
 const FIT_INSETS := Vector4(24, 100, 24, 64)
+## Icon of the toggle when it shows the whole trip
+const WHOLE_TRIP_ICON := preload("res://game/map/whole_trip.svg")
+## Icon of the toggle when it goes back to the car
+const BACK_TO_CAR_ICON := preload("res://game/map/back_to_car.svg")
 
 ## Colors and sizes
 @export var style: MapStyle
@@ -27,8 +32,8 @@ var boards: Array[Board] = []
 ## What "Volver" and back do instead of going to the title, if set (the
 ## game asks first)
 var on_back: Callable
-## Returns the car ⤢ goes back to (a Node2D), or null; when unset or null,
-## ⤢ always shows the whole trip
+## Returns the car the toggle goes back to (a Node2D), or null; when unset
+## or null, it always shows the whole trip
 var focus: Callable
 ## What "Tengo una idea" does; the button shows only when this is set
 ## before the map enters the tree
@@ -41,7 +46,7 @@ var _lines: Array[Line2D] = []
 var _zoom_drawn := 0.0
 var _position_drawn := Vector2.INF
 var _walk_tile := -1
-## Zoom the camera had before ⤢ showed the whole trip
+## Zoom the camera had before the toggle showed the whole trip
 var _zoom_before_all := 0.0
 
 
@@ -102,6 +107,7 @@ func _add_line(points: PackedVector2Array, color: Color) -> void:
 func _process(_delta: float) -> void:
 	if layout == null:
 		return
+	_refresh_toggle()
 	var camera := %Camera as MapCamera
 	var names := %Names as MapNames
 	if not camera.position.is_equal_approx(_position_drawn):
@@ -115,6 +121,15 @@ func _process(_delta: float) -> void:
 		line.width = style.line_width / zoom
 	(%Tiles as MapTiles).set_zoom(zoom)
 	names.show_at(zoom)
+
+
+## Shows on the toggle what its next touch does
+func _refresh_toggle() -> void:
+	var button := %WholeTrip as Button
+	var icon: Texture2D = BACK_TO_CAR_ICON if toggle_goes_to_car() else WHOLE_TRIP_ICON
+	if button.icon != icon:
+		button.icon = icon
+		button.tooltip_text = "Volver al auto" if icon == BACK_TO_CAR_ICON else "Todo el viaje"
 
 
 ## Part of a screen of this size left for the map by FIT_INSETS, and by a
@@ -152,14 +167,23 @@ func showing_whole_trip() -> bool:
 	return camera.position.distance_to(fit_center(screen)) * zoom <= 16.0
 
 
-## ⤢: from the whole trip, back to the car to follow (at the zoom it had, or
-## closer if that was far); from anywhere else, the whole trip
+## The car the toggle goes back to, or null
+func focus_car() -> Node2D:
+	return focus.call() as Node2D if focus.is_valid() else null
+
+
+## Whether the next touch of the toggle goes back to the car (>-<) rather
+## than to the whole trip (<->)
+func toggle_goes_to_car() -> bool:
+	return focus_car() != null and showing_whole_trip()
+
+
+## The toggle: from the whole trip, back to the car to follow (at the zoom it
+## had, or closer if that was far); from anywhere else, the whole trip
 func toggle_whole_trip() -> void:
 	var camera := %Camera as MapCamera
-	var car: Node2D = null
-	if focus.is_valid():
-		car = focus.call() as Node2D
-	if car == null or not showing_whole_trip():
+	var car := focus_car()
+	if not toggle_goes_to_car():
 		_zoom_before_all = camera.zoom.x
 		fit_all(true)
 		return
