@@ -765,3 +765,34 @@ func test_a_stop_that_changes_the_traffic_says_so() -> void:
 	game.show_turn(turn)
 	game.finish_move()
 	assert_str((game.get_node("%Said") as Label).text).contains("El tráfico se largó: ahora liviano.")
+
+
+func test_the_final_sign_says_who_guessed_the_winner() -> void:
+	var race := _race(["ruta2", "ruta11"])
+	race.players[0].tile = race.players[0].board.size() - 2
+	race.players[0].bet = 0
+	race.players[1].bet = 0
+	var game := _game(race)
+	game.show_turn(race.move_current(3))
+	game.finish_move()
+	game.show_turn(race.move_current(1))
+	game.finish_move()
+	assert_bool((game.get_node("%WinPanel") as Control).visible).is_true()
+	assert_bool((game.get_node("%Bets") as Control).visible).is_true()
+	assert_str((game.get_node("%Bets") as Label).text).is_equal("P0 y P1 acertaron la apuesta.")
+
+
+func test_the_bets_text_names_who_guessed() -> void:
+	var race := _race(["ruta2", "ruta11", "ruta2"])
+	assert_str(GameView.bets_text(race)).is_empty()
+	race.winners = [1]
+	race.players[0].bet = 0
+	race.players[1].bet = 2
+	race.players[2].bet = 1
+	assert_str(GameView.bets_text(race)).is_equal("P2 acertó la apuesta.")
+	race.players[2].bet = 0
+	assert_str(GameView.bets_text(race)).is_equal("Nadie acertó la apuesta.")
+	# In a tie, a bet on any of those who tied counts
+	race.winners = [0, 1]
+	assert_array(race.bet_winners()).is_equal([0, 2])
+	assert_str(GameView.bets_text(race)).is_equal("P0 y P2 acertaron la apuesta.")

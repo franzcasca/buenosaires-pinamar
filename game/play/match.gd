@@ -150,6 +150,16 @@ func shortest_board() -> Board:
 	return best
 
 
+## Players whose bet on who arrives first came true, in turn order; a bet
+## on any of those who tied counts
+func bet_winners() -> Array[int]:
+	var right: Array[int] = []
+	for i in players.size():
+		if players[i].bet in winners:
+			right.append(i)
+	return right
+
+
 ## Whether the race is over: someone reached the house and the round ended
 func is_over() -> bool:
 	return _over

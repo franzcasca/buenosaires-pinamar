@@ -10,10 +10,13 @@ llega en la misma ronda, empatan.
 
 ### Apuesta contra el GPS
 
-**Primero, la carrera de caballos** (falta hacerlo): al salir, cada
-jugador apuesta qué auto llega primero. Acertar es una victoria
-secundaria: el cartel final muestra quién llegó primero y quiénes
-acertaron.
+**Primero, la carrera de caballos:** después del cartel de la salida,
+con todos mirando, cada jugador toca la cara del auto que cree que llega
+primero (puede ser el suyo). Con un solo jugador no hay apuesta. Acertar
+es una victoria secundaria: el cartel final muestra quién llegó primero
+y, abajo, quiénes acertaron ("Ana y Beto acertaron la apuesta." o
+"Nadie acertó la apuesta."). Si hay empate, acierta quien apostó por
+cualquiera de los que empataron.
 
 **Más adelante, contra el GPS:** el GPS le da a cada familia una hora
 estimada de llegada según la ruta, la hora de salida y el tráfico, y
@@ -152,7 +155,8 @@ una hora. Mientras elige, ve qué tráfico encontraría. Después, con todos
 mirando, cada uno tira dos veces: primero el día real, después la hora real,
 cada una con su tarjeta ("Se quedaron dormidos", "Se olvidaron las llaves y
 tuvieron que volver", salidas anticipadas). Un cartel final muestra cuándo
-salió cada familia y con qué tráfico.
+salió cada familia y con qué tráfico, y después cada uno apuesta qué
+auto llega primero (ver "Apuesta contra el GPS").
 
 - **El día** se corre uno como mucho: el mismo día 60 %, uno después 30 %,
   uno antes 10 %.
@@ -383,7 +387,7 @@ juegos de karts con los objetos que reparten según el puesto.
 Gana el primero que llega a la casa. Los que le siguen en esa ronda juegan
 su turno igual, y si alguno también llega, empata. La partida termina al
 cerrar la ronda y el cartel final muestra a todos los ganadores, con fuegos
-artificiales de sus colores. Abajo dice
+artificiales de sus colores, y quiénes acertaron la apuesta. Abajo dice
 cuánto duró, cuántas rondas hubo y cuántas veces cambió el primero (contado
 al final de cada ronda; un empate adelante no cuenta), para anotarlo y
 ajustar el equilibrio.

@@ -34,6 +34,8 @@ var departure: Departure
 ## Their traffic now, one of DepartureRules.LEVELS; empty while it is
 ## still the one of their departure
 var level := ""
+## Index of the car they bet arrives first, -1 without a bet
+var bet := -1
 ## Cards they keep, up to Player.HAND_SIZE (one more until they drop one)
 var hand: Array[HandCard] = []
 ## Turns they still have to skip

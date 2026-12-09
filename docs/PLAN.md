@@ -103,7 +103,7 @@ conversación.
 - [x] Tráfico dinámico por jugador: se vuelve a sortear en algunos
   casilleros importantes, no en todos, y lo mueven las tarjetas (tramo
   despejado, ruta vacía con +1)
-- [ ] Apuesta al salir: qué auto llega primero (la del GPS, con reloj y
+- [x] Apuesta al salir: qué auto llega primero (la del GPS, con reloj y
   esperando a que lleguen todos, queda para más adelante; ver "Apuesta
   contra el GPS" en el GDD)
 - [x] El camino fantasma (GDD, "Más adelante", "Camino fantasma")

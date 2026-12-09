@@ -64,3 +64,22 @@ func test_each_one_picks_in_secret_then_everyone_rolls() -> void:
 	var beto := view.race.players[1].departure
 	assert_int(beto.planned_day).is_equal(2)
 	assert_str(beto.level).is_equal(view.rules().traffic(beto.day, beto.hour))
+
+
+func test_after_the_summary_each_one_bets_who_arrives_first() -> void:
+	var view := _view()
+	for i in 10:
+		view.next()
+	assert_str(_title(view)).is_equal("Así salen")
+	assert_str((view.get_node("%Next") as Button).text).is_equal("A apostar")
+	view.next()
+	assert_str(_title(view)).is_equal("Ana, ¿quién llega primero?")
+	assert_bool((view.get_node("%Next") as Control).visible).is_false()
+	var buttons := view.get_node("%Summary")
+	assert_int(buttons.get_child_count()).is_equal(2)
+	assert_str((buttons.get_child(1) as Button).text).is_equal("Beto")
+	# Ana bets on Beto, then it is Beto's turn to bet
+	(buttons.get_child(1) as Button).pressed.emit()
+	assert_int(view.race.players[0].bet).is_equal(1)
+	assert_str(_title(view)).is_equal("Beto, ¿quién llega primero?")
+	assert_int(view.race.players[1].bet).is_equal(-1)

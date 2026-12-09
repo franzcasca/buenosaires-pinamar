@@ -2,7 +2,8 @@
 ## The phone goes round: each player picks in secret a day of the month and
 ## an hour. Then, with everyone looking, each one rolls the day and the hour,
 ## each with its card, and a last sign shows when everyone left and the
-## traffic they found. One big button moves everything forward.
+## traffic they found. With more than one player, each then bets which car
+## arrives first, tapping its face. One big button moves everything forward.
 class_name DepartureView
 extends Control
 
@@ -15,7 +16,7 @@ const DEFAULT_DAY := 13
 const DEFAULT_HOUR := 9
 
 ## What the screen is showing
-enum Stage { PASS, PICK, ROLL_DAY, ROLL_HOUR, ROLLED, SUMMARY }
+enum Stage { PASS, PICK, ROLL_DAY, ROLL_HOUR, ROLLED, SUMMARY, BET }
 
 ## The race about to start
 var race: Match
@@ -97,10 +98,32 @@ func next() -> void:
 				player = 0
 				stage = Stage.SUMMARY
 		Stage.SUMMARY:
-			Match.next = race
-			get_tree().change_scene_to_file(GAME_SCENE)
+			if race.players.size() < 2:
+				_start()
+				return
+			player = 0
+			stage = Stage.BET
+		Stage.BET:
 			return
 	_show()
+
+
+## The player on screen bets that this car arrives first; after the last
+## bet, the race starts
+func bet(car: int) -> void:
+	if stage != Stage.BET:
+		return
+	race.players[player].bet = car
+	player += 1
+	if player < race.players.size():
+		_show()
+	else:
+		_start()
+
+
+func _start() -> void:
+	Match.next = race
+	get_tree().change_scene_to_file(GAME_SCENE)
 
 
 ## When and with what traffic a player left, like "sábado 6 a las 14 h"
@@ -114,8 +137,9 @@ func _show() -> void:
 	var body := %Body as Label
 	var next_button := %Next as Button
 	(%Picker as Control).visible = stage == Stage.PICK
-	(%Summary as Control).visible = stage == Stage.SUMMARY
-	(%FaceHolder as Control).visible = stage != Stage.SUMMARY
+	(%Summary as Control).visible = stage == Stage.SUMMARY or stage == Stage.BET
+	(%FaceHolder as Control).visible = stage != Stage.SUMMARY and stage != Stage.BET
+	next_button.visible = stage != Stage.BET
 	(%Back as Control).visible = stage == Stage.PASS and player == 0
 	body.visible = stage != Stage.PICK and stage != Stage.SUMMARY
 	_show_face(%Face as FaceIcon, p)
@@ -145,7 +169,10 @@ func _show() -> void:
 		Stage.SUMMARY:
 			title.text = "Así salen"
 			_show_summary()
-			next_button.text = "Al mapa"
+			next_button.text = "A apostar" if race.players.size() > 1 else "Al mapa"
+		Stage.BET:
+			title.text = "%s, ¿quién llega primero?" % p.name
+			_show_bets()
 
 
 func _show_face(face: FaceIcon, p: Player) -> void:
@@ -177,6 +204,32 @@ func _show_summary() -> void:
 		text.text = "%s\n%s, tráfico %s" % [p.name, when_text(p.departure), rules().level_name(p.departure.level)]
 		row.add_child(text)
 		box.add_child(row)
+
+
+## One big button per car, with its face, to bet on it
+func _show_bets() -> void:
+	var box := %Summary
+	for child in box.get_children():
+		box.remove_child(child)
+		child.queue_free()
+	for i in race.players.size():
+		var p := race.players[i]
+		var button := Button.new()
+		button.custom_minimum_size = Vector2(0, 96)
+		button.text = p.name
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.pressed.connect(bet.bind(i))
+		var face := FaceIcon.new()
+		face.custom_minimum_size = Vector2(80, 80)
+		face.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_show_face(face, p)
+		var holder := MarginContainer.new()
+		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		holder.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+		holder.add_theme_constant_override("margin_right", 8)
+		holder.add_child(face)
+		button.add_child(holder)
+		box.add_child(button)
 
 
 ## The calendar: weekday initials, blanks up to the 1st, one button per day;

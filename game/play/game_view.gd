@@ -1133,6 +1133,9 @@ func _show_winners() -> void:
 	else:
 		(%WinLabel as Label).text = "¡Empate!"
 		(%Arrived as Label).text = "%s llegaron a la casa en la misma ronda." % and_list(names)
+	var bets := bets_text(race)
+	(%Bets as Label).text = bets
+	(%Bets as Control).visible = not bets.is_empty()
 	var minutes := roundi((Time.get_ticks_msec() - _started_msec) / 60000.0)
 	(%Stats as Label).text = stats_text(minutes, race.rounds, race.lead_changes)
 	_fireworks()
@@ -1230,6 +1233,21 @@ func close_diary() -> void:
 ## The travel diary of player who, a paragraph per line
 func diary_text(who: int) -> String:
 	return "\n\n".join(PackedStringArray(TravelDiary.lines(race, who, _starts)))
+
+
+## Who guessed at the departure the car that arrived first, like "Ana y
+## Beto acertaron la apuesta."; empty when nobody bet
+static func bets_text(p_race: Match) -> String:
+	if p_race.players.all(func(p: Player) -> bool: return p.bet < 0):
+		return ""
+	var names: Array[String] = []
+	for i in p_race.bet_winners():
+		names.append(p_race.players[i].name)
+	if names.is_empty():
+		return "Nadie acertó la apuesta."
+	if names.size() == 1:
+		return "%s acertó la apuesta." % names[0]
+	return "%s acertaron la apuesta." % and_list(names)
 
 
 ## How long the race lasted and how often the first car changed, to write

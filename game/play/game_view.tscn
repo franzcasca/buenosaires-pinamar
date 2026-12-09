@@ -516,6 +516,14 @@ text = "Llegó primero a la casa."
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="Bets" type="Label" parent="Ui/Root/WinPanel/Column"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+text = "Ana acertó la apuesta."
+horizontal_alignment = 1
+autowrap_mode = 3
+
 [node name="Stats" type="Label" parent="Ui/Root/WinPanel/Column"]
 unique_name_in_owner = true
 layout_mode = 2
