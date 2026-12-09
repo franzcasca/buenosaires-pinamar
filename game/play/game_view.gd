@@ -62,6 +62,8 @@ const PAUSE_TIME := 4.0
 const TURN_GLIDE_TIME := 1.2
 ## Seconds each die change shows before the die takes it, and after
 const CHANGE_TIME := 0.5
+## Reason shown under each change to the die: traffic, gravel, the urge to pee
+const DIE_STEP_NAMES: Array[String] = ["Tráfico", "Ripio", "Ganas de hacer pis"]
 ## Color of a change that takes from the die
 const MINUS_COLOR := Color(0.85, 0.15, 0.15)
 ## Color of a change that adds to the die
@@ -505,6 +507,7 @@ func show_turn(turn: MatchTurn) -> void:
 	(%SkipArea as Control).visible = true
 	(%DiePanel as Control).visible = true
 	(%DieChange as Control).visible = false
+	(%DieWhy as Control).visible = false
 	var note := %DieNote as Label
 	note.visible = turn.toll_pay > 0
 	var token := tokens[turn.player]
@@ -542,27 +545,45 @@ static func die_steps(turn: MatchTurn) -> Array[int]:
 	return steps
 
 
-## Adds to the roll tween each change to the die, in red or blue, and the
-## die taking it, so a 4 with −1 and +2 reads 4, 3, 5
+## Why each change of die_steps happens, in the same order, like "Tráfico"
+static func die_step_names(turn: MatchTurn) -> Array[String]:
+	var names: Array[String] = []
+	var parts: Array[int] = [turn.traffic, turn.gravel, turn.urge]
+	for i in parts.size():
+		if parts[i] != 0:
+			names.append(DIE_STEP_NAMES[i])
+	if names.is_empty() and turn.change != 0:
+		names.append(DIE_STEP_NAMES[0])
+	return names
+
+
+## Adds to the roll tween each change to the die, in red or blue under its
+## reason, and the die taking it, so a 4 with −1 and +2 reads 4, 3, 5
 func _add_changes(turn: MatchTurn) -> void:
 	var steps := die_steps(turn)
+	var names := die_step_names(turn)
 	if steps.is_empty():
 		return
 	var total := turn.roll
 	for i in steps.size():
 		total += steps[i]
 		var value := turn.roll + turn.change if i == steps.size() - 1 else maxi(total, 1)
-		_roll_tween.tween_callback(_show_change.bind(steps[i]))
+		_roll_tween.tween_callback(_show_change.bind(steps[i], names[i]))
 		_roll_tween.tween_interval(CHANGE_TIME)
 		_roll_tween.tween_callback(func() -> void: (%DieNumber as Label).text = str(value))
 		_roll_tween.tween_interval(CHANGE_TIME)
 
 
-func _show_change(step: int) -> void:
+func _show_change(step: int, why: String) -> void:
+	var color := MINUS_COLOR if step < 0 else PLUS_COLOR
 	var label := %DieChange as Label
 	label.text = signed(step)
-	label.add_theme_color_override("font_color", MINUS_COLOR if step < 0 else PLUS_COLOR)
+	label.add_theme_color_override("font_color", color)
 	label.visible = true
+	var reason := %DieWhy as Label
+	reason.text = why
+	reason.add_theme_color_override("font_color", color)
+	reason.visible = true
 
 
 ## Adds to the roll tween a die that spins and stops on this face

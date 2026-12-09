@@ -16,10 +16,16 @@ func test_the_die_takes_each_change_in_turn() -> void:
 	turn.urge = 2
 	turn.change = 1
 	assert_array(GameView.die_steps(turn)).is_equal([-1, 2])
+	assert_array(GameView.die_step_names(turn)).is_equal(["Tráfico", "Ganas de hacer pis"])
 	turn.traffic = 0
+	turn.gravel = -1
 	turn.urge = 0
+	turn.change = -1
+	assert_array(GameView.die_step_names(turn)).is_equal(["Ripio"])
+	turn.gravel = 0
 	turn.change = 0
 	assert_array(GameView.die_steps(turn)).is_empty()
+	assert_array(GameView.die_step_names(turn)).is_empty()
 
 
 func test_a_tap_skips_the_pause_after_a_move() -> void:
