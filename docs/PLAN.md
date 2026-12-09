@@ -119,7 +119,9 @@ conversación.
 - [ ] Probar todo lo anterior en el celular y arreglar lo que salga:
   - [x] La apuesta, en secreto, pasando el celular: se puede cambiar
     hasta "Listo", se ve quién ya apostó y el mapa arranca con "A jugar"
-  - [ ] La salida entra en cualquier pantalla
+  - [x] La salida entra en cualquier pantalla (ya entraba: la pantalla
+    nunca es menor que 720 × 1280; las caras se cortaban por cómo
+    estaban pegadas al botón)
 
 ## Más adelante
 
