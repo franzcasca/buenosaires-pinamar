@@ -98,7 +98,7 @@ conversación.
   auto como "Seguir"; 4 s de espera al terminar de moverse, un toque la
   saltea; cambio de jugador más suave; cartas de la mano como íconos con
   cantidad, botón solo si se pueden usar; fuegos artificiales al ganador
-- [ ] "Tránsito" pasa a "tráfico" en todos los textos; más demoras al
+- [x] "Tránsito" pasa a "tráfico" en todos los textos; más demoras al
   salir (día y hora)
 - [ ] Tráfico dinámico por jugador: se vuelve a sortear en algunos
   casilleros importantes, no en todos, y lo mueven las tarjetas (tramo
