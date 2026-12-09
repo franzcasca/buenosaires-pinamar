@@ -74,6 +74,8 @@ var route_picked := ""
 var at_round := 0
 ## Tile the car was on before the turn
 var from_tile := 0
+## Route of the car when the turn started, empty before the fork
+var route_id := ""
 ## Whether the car found the ghost road where it stopped
 var ghost_found: bool
 ## Tile of the ghost road this turn moved the car to, from 1 to its tiles;

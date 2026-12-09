@@ -151,3 +151,11 @@ desgracia,Lo esquivan por un pelo. Nada.,neutra,nada,,,,,Un pozo enorme en el me
 suerte,Salen al mismo lugar que antes. Nada más.,neutra,nada,,,,,{acompañante} conoce un atajo por adentro del pueblo.
 baño,Está colgada al lado de la puerta. Nada más.,neutra,nada,,,,,Hay que pedir la llave del baño.
 nafta,Pasa a la primera. Nada más.,neutra,nada,,,,,Van a pagar con tarjeta.
+fantasma,La niebla es tan espesa que no se ven ni las manos sobre el volante.,neutra,nada,,,,
+fantasma,"Al costado corre un alambrado sin campo atrás. Solo el alambrado, kilómetros.",neutra,nada,,,,
+fantasma,"Les da uno más. Vuelven a contar y da bien. Nadie quiere contar una tercera vez.",neutra,nada,,,,,{acompañante} cuenta cuántos van en el auto.
+fantasma,Una vaca parada en el medio del camino los mira pasar. No parpadea.,neutra,nada,,,,
+fantasma,"La radio agarra una sola emisora: alguien lee números, despacio, en voz baja.",neutra,nada,,,,
+fantasma,"Por el espejo, una luz los sigue de lejos. Cuando se dan vuelta, no hay nada.",neutra,nada,,,,
+fantasma,Pasan un cartel con el nombre de un pueblo que no está en ningún mapa. Después nadie se acuerda cómo se llamaba.,neutra,nada,,,,
+fantasma,"Sacan una foto de la niebla. Sale borrosa, corrida, y en el medio hay algo que nadie vio.",neutra,nada,,,,

@@ -81,3 +81,21 @@ func test_only_the_first_finds_it() -> void:
 	race.move_current(1)
 	assert_bool(race.move_current(1).ghost_found).is_false()
 	assert_int(race.ghost.who).is_equal(0)
+
+
+func test_the_diary_tells_the_ghost_road_and_its_cards() -> void:
+	var race := _race(["ruta2"])
+	race.cards = CardRules.load_rules(["res://content"] as Array[String])
+	var player := race.players[0]
+	player.tile = race.ghost.entry - 1
+	race.move_current(1)
+	var first := race.take_turn()
+	assert_object(first.card).is_not_null()
+	race.take_turn()
+	race.take_turn()
+	race.take_turn()
+	var diary := "\n".join(PackedStringArray(TravelDiary.lines(race, 0)))
+	assert_str(diary).contains(TravelDiary.GHOST_FOUND)
+	assert_str(diary).contains("Camino de tierra, en la niebla")
+	assert_str(diary).contains("El motor se apagó")
+	assert_str(diary).contains(TravelDiary.GHOST_OUT)

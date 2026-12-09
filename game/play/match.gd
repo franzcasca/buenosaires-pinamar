@@ -198,6 +198,7 @@ func _new_turn(who: int) -> MatchTurn:
 	turn.player = who
 	turn.at_round = rounds
 	turn.from_tile = players[who].tile
+	turn.route_id = players[who].route_id
 	history.append(turn)
 	return turn
 

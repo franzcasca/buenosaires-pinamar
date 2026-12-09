@@ -5,6 +5,11 @@
 class_name TravelDiary
 extends RefCounted
 
+## Said where the car found the ghost road
+const GHOST_FOUND := "Al costado de la ruta encontró un camino de tierra que antes no estaba."
+## Said where the car came out of the ghost road
+const GHOST_OUT := "Salió del camino de tierra, que ya no aparece en ningún mapa. Las fotos de ese tramo salieron todas borrosas, corridas, y no se entiende nada."
+
 
 ## The lines of the diary of player who
 static func lines(race: Match, who: int, starts: Array[StartPlace] = []) -> Array[String]:
@@ -13,9 +18,11 @@ static func lines(race: Match, who: int, starts: Array[StartPlace] = []) -> Arra
 	for turn in race.history:
 		if turn.player != who and turn.by != who:
 			continue
-		# Up to the fork every board has the same tiles, so the car's board
-		# now tells every place it went through
-		said.append_array(turn_lines(race, who, turn, race.players[turn.player].board))
+		# Up to the fork every board has the same tiles, so before it the
+		# car's board now tells every place it went through; after it, the
+		# board of the route it was on (the ghost road may cross over)
+		var board: Board = race.boards.get(turn.route_id, race.players[turn.player].board)
+		said.append_array(turn_lines(race, who, turn, board))
 	if not player.arrived():
 		var left := player.tiles_left()
 		said.append("%s: se quedó a %d %s de la casa." % [place_text(player.board, player.tile), left, "casillero" if left == 1 else "casilleros"])
@@ -69,6 +76,9 @@ static func turn_lines(race: Match, who: int, turn: MatchTurn, board: Board) -> 
 		said.append("%s: pasó con un %d." % [at, turn.toll_roll])
 	if turn.path.is_empty():
 		return said
+	if turn.ghost_step > 0:
+		said.append(_ghost_line(race, turn, board))
+		return said
 	var stop := turn.path[-1]
 	var what: Array[String] = []
 	if board.tiles[stop].type == BoardTile.MANDATORY_STOP:
@@ -76,11 +86,24 @@ static func turn_lines(race: Match, who: int, turn: MatchTurn, board: Board) -> 
 	var card := _card_text(turn)
 	if not card.is_empty():
 		what.append(card)
+	if turn.ghost_found:
+		what.append(GHOST_FOUND)
 	if not what.is_empty():
 		said.append("%s: %s" % [place_text(board, stop), " ".join(what)])
 	if turn.won:
 		said.append("%s: ¡llegó a la casa, en la ronda %d!" % [place_text(board, turn.last_tile()), turn.at_round])
 	return said
+
+
+## A turn on the ghost road: its card, the engine dying, or the way out
+static func _ghost_line(race: Match, turn: MatchTurn, board: Board) -> String:
+	if race.ghost != null and turn.ghost_step > race.ghost.tiles:
+		var out: Board = race.boards.get(race.ghost.exit_route, board)
+		return "%s: %s" % [place_text(out, turn.path[-1]), GHOST_OUT]
+	var said := "Camino de tierra, en la niebla: %s" % _card_text(turn)
+	if turn.engine_off:
+		said += " El motor se apagó solo y tardó un turno en arrancar."
+	return said.strip_edges()
 
 
 ## Where a tile is, like "km 128, Magdalena" or "km 37" without a name

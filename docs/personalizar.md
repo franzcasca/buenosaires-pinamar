@@ -66,7 +66,9 @@ Columnas: `lista`, `texto`, `tipo`, `efecto`, `valor`, `causa`, `carta`,
 - `lista`: de qué casillero sale. `suerte`, `desgracia`, `atascado` (se
   suma a desgracia para el que salió con tráfico atascado, cerca de Buenos
   Aires), `baño` (sale a veces además de la de `nafta`), `nafta`, `foto`,
-  `parrilla`, `atalaya`, `pipinas`. Por ahora no se pueden sumar listas
+  `parrilla`, `atalaya`, `pipinas`, `fantasma` (una en cada casillero del
+  camino fantasma; las que mueven el auto no salen ahí). Por ahora no se
+  pueden sumar listas
   nuevas: las paradas solo aceptan estas.
 - `tipo`: `buena`, `neutra` o `mala`. La remontada hace pesar las buenas
   para los de atrás y las malas para el primero.
