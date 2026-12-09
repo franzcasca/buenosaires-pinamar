@@ -1,23 +1,29 @@
 tirada,texto,corre,peso
-día,Todo según lo planeado: salen el día que dijeron.,0,25
-día,El bolso estaba armado desde la semana pasada. Salen el día previsto.,0,20
-día,"Lista de cosas tildada, heladera vacía: salen el día que dijeron.",0,15
-día,Nadie se enfermó y el auto arrancó al primer intento. Salen el día previsto.,0,10
-día,El auto no arrancó y hubo que esperar al mecánico: salen un día después.,1,7
-día,Apareció trabajo de último momento: salen un día después.,1,7
+día,Todo según lo planeado: salen el día que dijeron.,0,22
+día,El bolso estaba armado desde la semana pasada. Salen el día previsto.,0,17
+día,"Lista de cosas tildada, heladera vacía: salen el día que dijeron.",0,12
+día,Nadie se enfermó y el auto arrancó al primer intento. Salen el día previsto.,0,9
+día,El auto no arrancó y hubo que esperar al mecánico: salen un día después.,1,6
+día,Apareció trabajo de último momento: salen un día después.,1,6
 día,Falta lavar la ropa de la playa y no se seca: salen un día después.,1,6
+día,Hubo un cumpleaños la noche anterior y nadie se levanta: salen un día después.,1,6
+día,"A la noche alguien amaneció con fiebre: salen un día después, ya sanos.",1,6
 día,"Con todo cargado en el baúl, no aguantaron: salen un día antes.",-1,5
 día,Se liberó la agenda de golpe y se escaparon: salen un día antes.,-1,5
-hora,Puntuales como nunca: salen a la hora planeada.,0,20
-hora,"Mate preparado, auto cargado: salen a horario.",0,15
-hora,"Último pis de todos, puerta cerrada: salen a horario.",0,10
-hora,El baúl cerró a la primera. Salen a la hora planeada.,0,10
-hora,Se quedaron dormidos: salen una hora tarde.,1,5
-hora,El baúl no cierra y hay que desarmarlo y armarlo de nuevo: una hora tarde.,1,5
+hora,Puntuales como nunca: salen a la hora planeada.,0,14
+hora,"Mate preparado, auto cargado: salen a horario.",0,10
+hora,"Último pis de todos, puerta cerrada: salen a horario.",0,8
+hora,El baúl cerró a la primera. Salen a la hora planeada.,0,8
+hora,Se quedaron dormidos: salen una hora tarde.,1,6
+hora,El baúl no cierra y hay que desarmarlo y armarlo de nuevo: una hora tarde.,1,6
+hora,Hubo que pasar por el cajero y había fila: una hora tarde.,1,6
 hora,Se olvidaron las llaves y tuvieron que volver: dos horas tarde.,2,5
 hora,Nadie encuentra el cargador del celular: dos horas tarde.,2,5
-hora,El perro se escapó justo antes de salir: tres horas tarde.,3,5
-hora,"Pasaron a buscar a alguien que ""ya bajaba"": tres horas tarde.",3,5
+hora,"Faltaba cerrar el gas, regar las plantas y dejarle comida al gato: dos horas tarde.",2,5
+hora,El perro se escapó justo antes de salir: tres horas tarde.,3,4
+hora,"Pasaron a buscar a alguien que ""ya bajaba"": tres horas tarde.",3,4
+hora,Se rompió un caño en casa y hubo que esperar al plomero: cuatro horas tarde.,4,2
+hora,El auto quedó encerrado en el garage hasta que apareció el vecino: cinco horas tarde.,5,2
 hora,Nadie pudo dormir de la ansiedad: salen una hora antes.,-1,5
 hora,"Despertador a las cinco, auto en marcha a las cinco y diez: una hora antes.",-1,3
 hora,El despertador sonó de más temprano: salen dos horas antes.,-2,4

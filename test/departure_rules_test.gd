@@ -84,8 +84,8 @@ func test_rolls_follow_the_card_weights() -> void:
 		assert_int(absi(departure.day - 15)).is_less_equal(1)
 		same_day += int(departure.day_card.shift == 0)
 		same_hour += int(departure.hour_card.shift == 0)
-	assert_float(float(same_day) / rolls).is_between(0.65, 0.75)
-	assert_float(float(same_hour) / rolls).is_between(0.50, 0.60)
+	assert_float(float(same_day) / rolls).is_between(0.55, 0.65)
+	assert_float(float(same_hour) / rolls).is_between(0.35, 0.45)
 
 
 func test_wrong_cards_are_skipped() -> void:
@@ -114,3 +114,29 @@ func test_cards_come_from_the_last_folder_and_wrong_ones_are_skipped() -> void:
 	assert_int(rules.hour_cards[0].shift).is_equal(-1)
 	assert_float(rules.hour_cards[0].weight).is_equal(0.5)
 	assert_int(rules.days).is_equal(31)
+
+
+## Percent of the weight of these cards that moves the departure later, keeps
+## it or moves it earlier
+func _shares(cards: Array[DepartureCard]) -> Array[int]:
+	var total := 0.0
+	var later := 0.0
+	var same := 0.0
+	for card in cards:
+		total += card.weight
+		if card.shift > 0:
+			later += card.weight
+		elif card.shift == 0:
+			same += card.weight
+	return [roundi(later * 100 / total), roundi(same * 100 / total), roundi((total - later - same) * 100 / total)]
+
+
+func test_the_chances_are_the_ones_in_the_gdd() -> void:
+	var rules := DepartureRules.load_rules(DepartureRules.PATH, ["res://content"] as Array[String])
+	# GDD, "Salida y tráfico": later, on time, earlier
+	assert_array(_shares(rules.day_cards)).is_equal([30, 60, 10])
+	assert_array(_shares(rules.hour_cards)).is_equal([45, 40, 15])
+	var biggest := 0
+	for card in rules.hour_cards:
+		biggest = maxi(biggest, card.shift)
+	assert_int(biggest).is_equal(5)

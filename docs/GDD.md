@@ -146,10 +146,11 @@ cada una con su tarjeta ("Se quedaron dormidos", "Se olvidaron las llaves y
 tuvieron que volver", salidas anticipadas). Un cartel final muestra cuándo
 salió cada familia y con qué tráfico.
 
-- **El día** se corre uno como mucho: el mismo día 70 %, uno después 20 %,
+- **El día** se corre uno como mucho: el mismo día 60 %, uno después 30 %,
   uno antes 10 %.
-- **La hora:** a horario 55 %, de 1 a 3 horas tarde 30 %, 1 o 2 horas
-  antes 15 %. La hora puede pasar de un día al otro.
+- **La hora:** a horario 40 %, de 1 a 3 horas tarde 41 %, 4 o 5 horas
+  tarde 4 %, 1 o 2 horas antes 15 %. La hora puede pasar de un día al
+  otro.
 
 **El tiempo es la excusa temática; en la práctica todos juegan a la vez, por
 turnos, en el mismo tablero.** El día y la hora reales solo definen el
