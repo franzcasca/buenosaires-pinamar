@@ -675,3 +675,30 @@ func test_the_idea_button_opens_the_window_and_back_cancels_it() -> void:
 	game.ask_quit()
 	assert_bool(panel.visible).is_false()
 	assert_bool((game.get_node("%QuitPanel") as Control).visible).is_false()
+
+
+func test_sending_an_idea_says_enviado_at_once_and_error_if_the_form_fails() -> void:
+	var queue := "user://test_game_ideas.json"
+	DirAccess.remove_absolute(queue)
+	var answers: Array[Callable] = []
+	var bodies: Array[String] = []
+	var sender: IdeaSender = auto_free(IdeaSender.new())
+	sender.setup(IdeaConfig.load_from("res://test/fixtures/ideas/ok.json"), queue)
+	sender.transport = func(_url: String, _headers: PackedStringArray, body: String, done: Callable) -> void:
+		bodies.append(body)
+		answers.append(done)
+	add_child(sender)
+	var game := _game_with_ideas("res://test/fixtures/ideas/ok.json")
+	game.idea_sender = sender
+	var panel := game.get_node("%IdeaPanel") as IdeaPanel
+	panel.open(Characters.load_all(), Characters.load_all()[0].id)
+	(panel.get_node("%IdeaText") as TextEdit).text = "Un perro en la ruta"
+	panel.send()
+	var notice := game.get_node("%Notice") as Control
+	assert_bool(notice.visible).is_true()
+	assert_str((game.get_node("%NoticeText") as Label).text).is_equal(GameView.SENT_TEXT)
+	assert_int(sender.pending().size()).is_equal(1)
+	assert_str(bodies[0]).contains(Characters.load_all()[0].name.uri_encode())
+	(answers[0]).call(HTTPRequest.RESULT_SUCCESS, 500)
+	assert_str((game.get_node("%NoticeText") as Label).text).is_equal(GameView.FAILED_TEXT)
+	DirAccess.remove_absolute(queue)

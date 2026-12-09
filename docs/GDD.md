@@ -371,8 +371,14 @@ mismo que Cancelar. Nada más: ni ruta, ni casillero, ni fecha.
 La idea va a un Google Form que el juego llena por detrás, y de ahí a una
 planilla donde Claude la convierte en una tarjeta o una carta. El form
 está en `content/private/ideas.json`: sin ese archivo el botón no
-aparece. Por ahora "Enviar" solo cierra la ventana; el envío viene en el
-paso siguiente del plan.
+aparece.
+
+Al tocar "Enviar", la idea se guarda en el celular en ese instante y sale
+el cartel "Enviado" por 3 segundos; el envío sigue por detrás, con el
+nombre del personaje como autor. Sin señal, la idea espera y se manda
+sola al abrir el juego o con la próxima idea. Si Google contesta mal (el
+form se borró o se cerró), sale "Error de envío" y la idea también
+queda guardada para más adelante. Ninguna idea se descarta.
 
 ## Equilibrio
 

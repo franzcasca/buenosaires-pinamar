@@ -48,6 +48,12 @@ const COMPANION_FACE_SIZE := 36.0
 const URGE_COLOR := Color(1.0, 0.85, 0.3)
 ## Train route file, shown at the fork but not playable
 const TRAIN_PATH := "res://content/routes/tren.json"
+## Seconds a sign like "Enviado" stays on screen
+const NOTICE_TIME := 3.0
+## Sign once an idea is saved to go
+const SENT_TEXT := "Enviado"
+## Sign when the form answered wrong
+const FAILED_TEXT := "Error de envío"
 
 ## The race being played
 var race: Match
@@ -60,6 +66,8 @@ var tokens: Array[PlayerToken] = []
 var idea_path := IdeaConfig.PATH
 ## Where ideas go, or null when they are off
 var ideas: IdeaConfig
+## Sends the ideas; the game's own when not set (tests set a fake one)
+var idea_sender: IdeaSender
 
 ## The turn being shown, or null
 var _turn: MatchTurn
@@ -85,6 +93,7 @@ var _hand_card: HandCard
 ## When the race started on this screen (Time.get_ticks_msec), to say how long
 ## it lasted
 var _started_msec := 0
+var _notice_tween: Tween
 
 
 func _ready() -> void:
@@ -100,6 +109,8 @@ func _ready() -> void:
 	ideas = IdeaConfig.load_from(idea_path)
 	if ideas != null:
 		map.on_idea = open_idea
+		(%IdeaPanel as IdeaPanel).sent.connect(send_idea)
+	(%Notice as Control).visible = false
 	for route_id in race.boards:
 		map.boards.append(race.boards[route_id])
 	add_child(map)
@@ -155,6 +166,35 @@ func ask_quit() -> void:
 func open_idea() -> void:
 	var player := race.current_player()
 	(%IdeaPanel as IdeaPanel).open(Characters.load_all(), player.character_id)
+
+
+## "Enviar": the idea is saved on the phone at once and "Enviado" shows;
+## it goes to the form behind, and "Error de envío" shows if the form
+## answers wrong. The author goes by the character's name.
+func send_idea(text: String, author_id: String) -> void:
+	if idea_sender == null:
+		idea_sender = IdeaSender.shared(get_tree(), ideas)
+	if not idea_sender.failed.is_connected(_on_idea_failed):
+		idea_sender.failed.connect(_on_idea_failed)
+	var author := Characters.find(Characters.load_all(), author_id)
+	idea_sender.add(text, author.name if author != null else author_id)
+	show_notice(SENT_TEXT)
+
+
+## A sign over the map for a few seconds
+func show_notice(text: String) -> void:
+	var notice := %Notice as Control
+	(%NoticeText as Label).text = text
+	notice.visible = true
+	if _notice_tween != null:
+		_notice_tween.kill()
+	_notice_tween = create_tween()
+	_notice_tween.tween_interval(NOTICE_TIME)
+	_notice_tween.tween_callback(func() -> void: notice.visible = false)
+
+
+func _on_idea_failed() -> void:
+	show_notice(FAILED_TEXT)
 
 
 ## Two players in the full trip, for when the game opens without setup

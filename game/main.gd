@@ -19,6 +19,15 @@ func _ready() -> void:
 	GoBack.attach(self, get_tree().quit)
 	resized.connect(_place_buttons)
 	_place_buttons()
+	_send_waiting_ideas()
+
+
+## Ideas saved without signal go as the game opens (only if the family's
+## form is there and something is waiting)
+func _send_waiting_ideas() -> void:
+	var config := IdeaConfig.load_from()
+	if config != null and FileAccess.file_exists(IdeaSender.QUEUE_PATH):
+		IdeaSender.shared(get_tree(), config)
 
 
 ## The rectangle where the cover image is drawn, inside this control.

@@ -645,3 +645,26 @@ text = "Salir al menú"
 unique_name_in_owner = true
 visible = false
 layout_mode = 1
+
+[node name="Notice" type="PanelContainer" parent="Ui/Root"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 140.0
+offset_right = 200.0
+offset_bottom = 240.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_card")
+
+[node name="NoticeText" type="Label" parent="Ui/Root/Notice"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.13, 0.22, 0.36, 1)
+theme_override_font_sizes/font_size = 40
+text = "Enviado"
+horizontal_alignment = 1
