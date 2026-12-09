@@ -90,9 +90,35 @@ static func turn_lines(race: Match, who: int, turn: MatchTurn, board: Board) -> 
 		what.append(GHOST_FOUND)
 	if not what.is_empty():
 		said.append("%s: %s" % [place_text(board, stop), " ".join(what)])
+	if turn.traffic_to != turn.traffic_from:
+		said.append("%s: %s" % [place_text(board, traffic_tile(turn, board)), traffic_news(race, turn)])
 	if turn.won:
 		said.append("%s: ¡llegó a la casa, en la ronda %d!" % [place_text(board, turn.last_tile()), turn.at_round])
 	return said
+
+
+## What a stop that rolled the traffic again did to it this turn, like "El
+## tráfico se largó: ahora liviano."; empty when no stop did
+static func traffic_news(race: Match, turn: MatchTurn) -> String:
+	if turn.traffic_to.is_empty():
+		return ""
+	var now := race.departures.level_name(turn.traffic_to)
+	var change := DepartureRules.LEVELS.find(turn.traffic_to) - DepartureRules.LEVELS.find(turn.traffic_from)
+	if change < 0:
+		return "El tráfico se largó: ahora %s." % now
+	if change > 0:
+		return "Se cargó el tráfico: ahora %s." % now
+	return "El tráfico sigue %s." % now
+
+
+## The last tile of a turn that rolled the traffic again, on its path or
+## the path of its card
+static func traffic_tile(turn: MatchTurn, board: Board) -> int:
+	var found := turn.from_tile
+	for tile in turn.path + turn.card_path:
+		if tile < board.size() and board.tiles[tile].resort:
+			found = tile
+	return found
 
 
 ## A turn on the ghost road: its card, the engine dying, or the way out

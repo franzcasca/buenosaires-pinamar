@@ -164,3 +164,20 @@ func test_a_toll_paid_and_a_card_are_two_lines() -> void:
 	var lines := TravelDiary.lines(race, 0)
 	assert_str(lines[1]).is_equal("%s: pasó con un 5." % TravelDiary.place_text(board, toll))
 	assert_str(lines[2]).is_equal("%s: Un perro los saluda." % TravelDiary.place_text(board, toll + 1))
+
+
+func test_the_traffic_changes_where_it_was_rolled_again() -> void:
+	var race := _race()
+	var board := race.players[0].board
+	var crotto := board.find_tile("esquina_de_crotto").index
+	var heavier := _turn(race, 0, crotto - 1, [crotto, crotto + 1])
+	heavier.traffic_from = DepartureRules.NORMAL
+	heavier.traffic_to = DepartureRules.HEAVY
+	var same := _turn(race, 0, crotto + 1, [crotto + 2])
+	same.traffic_from = DepartureRules.HEAVY
+	same.traffic_to = DepartureRules.HEAVY
+	race.players[0].tile = crotto + 2
+	var lines := TravelDiary.lines(race, 0)
+	assert_array(lines).contains(["%s: Se cargó el tráfico: ahora cargado." % TravelDiary.place_text(board, crotto)])
+	# Staying the same is not worth telling
+	assert_int(lines.size()).is_equal(3)

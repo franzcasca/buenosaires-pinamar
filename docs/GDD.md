@@ -179,7 +179,10 @@ arranca con el de su salida. Al pasar por algunos casilleros importantes (la
 bifurcación de Hudson, Atalaya o Pipinas y Esquina de Crotto, marcados con
 `traffic` en `content/boards/tablero.json`) se vuelve a sortear: un nivel
 más liviano 30 %, igual 50 %, un nivel más cargado 20 % (`resort` en
-`content/salidas.json`). No depende de la hora ni de la remontada.
+`content/salidas.json`). No depende de la hora ni de la remontada. El
+cartel después de moverse dice cómo quedó ("El tráfico se largó: ahora
+liviano", "Se cargó el tráfico: ahora cargado", "El tráfico sigue
+normal") y el diario de viaje cuenta dónde cambió.
 
 La Ruta 11 baja un nivel el
 tráfico en la región de la ruta (se atasca menos). Desde General Madariaga

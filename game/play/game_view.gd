@@ -904,6 +904,9 @@ func _after_move(turn: MatchTurn) -> void:
 		said += " y está en %s." % tile.name
 	else:
 		said += "."
+	var news := TravelDiary.traffic_news(race, turn)
+	if not news.is_empty():
+		said += " " + news
 	var effect := card_effect_text(turn)
 	if not effect.is_empty():
 		said += " " + effect

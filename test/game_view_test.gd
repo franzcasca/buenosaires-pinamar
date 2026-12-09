@@ -753,3 +753,15 @@ func test_the_turn_sign_fades_in() -> void:
 	assert_float(panel.modulate.a).is_less(1.0)
 	await await_millis(roundi(GameView.SIGN_FADE_TIME * 1000) + 200)
 	assert_float(panel.modulate.a).is_equal(1.0)
+
+
+func test_a_stop_that_changes_the_traffic_says_so() -> void:
+	var race := _race(["ruta2", "ruta11"])
+	race.departures.resort_weights = [1.0, 0.0, 0.0]
+	var game := _game(race)
+	var crotto := race.players[0].board.find_tile("esquina_de_crotto").index
+	race.players[0].tile = crotto - 1
+	var turn := race.move_current(1)
+	game.show_turn(turn)
+	game.finish_move()
+	assert_str((game.get_node("%Said") as Label).text).contains("El tráfico se largó: ahora liviano.")
