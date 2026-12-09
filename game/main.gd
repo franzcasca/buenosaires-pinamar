@@ -20,6 +20,7 @@ func _ready() -> void:
 	resized.connect(_place_buttons)
 	_place_buttons()
 	_send_waiting_ideas()
+	CardsDownload.start(get_tree())
 
 
 ## Ideas saved without signal go as the game opens (only if the family's
